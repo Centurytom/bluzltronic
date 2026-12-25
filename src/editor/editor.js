@@ -4,7 +4,7 @@
    It only reports changes (config-changed); saving is Home Assistant's own Save button. */
 import { SECTIONS, EXAMPLE_HOUSE } from './schema.js';
 import { validate, detect, getPath, setPath } from './detect.js';
-import { ED, t } from '../strings.js';
+import { ED, ROOM_DE, t } from '../strings.js';
 import { normalise, entitiesIn, DEFAULT_CONFIG } from '../config.js';
 import { PAGES } from '../core.js';
 import { esc } from '../util.js';
@@ -170,9 +170,13 @@ export class OrielShellEditor extends HTMLElement {
   }
 
   /* ---------- labels ---------- */
+  _text(key) {
+    const de = /^de/i.test(this._hass?.locale?.language || this._hass?.language || '');
+    return (de && ROOM_DE[key]) || ED[key];
+  }
   _label(sec, ctx, name) {
     const plain = ctx.replace(/\.\d+\./g, '.').replace(/\.\d+$/, '');
-    return ED[`${sec}.${plain}${name}`] || ED[`${sec}.${name}`] || ED['f.' + name] || human(name);
+    return this._text(`${sec}.${plain}${name}`) || this._text(`${sec}.${name}`) || ED['f.' + name] || human(name);
   }
 
   /* ---------- render ---------- */
@@ -192,13 +196,13 @@ export class OrielShellEditor extends HTMLElement {
   _section(s, i) {
     const box = document.createElement('div'); box.className = 'sec';
     const open = this._open === s.key;
-    box.innerHTML = `<div class="sh"><button type="button" class="tg" aria-expanded="${open}"><span class="num">${i + 1}</span><span class="tt"><b>${esc(ED['sec.' + s.key] || human(s.key))}</b><small></small></span><span class="chev" aria-hidden="true">${open ? '▴' : '▾'}</span></button>${s.key === 'nova' && !this._config.nova?.enabled ? '' : `<button type="button" class="link ad">${SVG.spark}${esc(ED.auto_detect)}</button>`}</div>`;
+    box.innerHTML = `<div class="sh"><button type="button" class="tg" aria-expanded="${open}"><span class="num">${i + 1}</span><span class="tt"><b>${esc(this._text('sec.' + s.key) || human(s.key))}</b><small></small></span><span class="chev" aria-hidden="true">${open ? '▴' : '▾'}</span></button>${s.key === 'rooms' || (s.key === 'nova' && !this._config.nova?.enabled) ? '' : `<button type="button" class="link ad">${SVG.spark}${esc(ED.auto_detect)}</button>`}</div>`;
     this._sums[s.key] = box.querySelector('.tt small');
     box.querySelector('.tg').addEventListener('click', () => { this._open = open ? '' : s.key; this._render(); });
     const ad = box.querySelector('.ad'); if (ad) ad.addEventListener('click', () => this._openDetect(s.key));
     if (!open) return box;
     const body = document.createElement('div'); body.className = 'body'; box.appendChild(body);
-    body.insertAdjacentHTML('beforeend', `<div class="hint">${esc(ED['hint.' + s.key] || '')}</div>`);
+    body.insertAdjacentHTML('beforeend', `<div class="hint">${esc(this._text('hint.' + s.key) || '')}</div>`);
     if (s.key === 'nova') body.appendChild(this._novaState());
     let g = s.groups[0];
     if (s.groups.length > 1) {
@@ -395,7 +399,7 @@ export class OrielShellEditor extends HTMLElement {
       box.appendChild(card);
     });
     const add = document.createElement('button'); add.type = 'button'; add.className = 'add';
-    add.textContent = '+ ' + (ED[`add.${sec}.${l.key}`] || ED.add_item);
+    add.textContent = '+ ' + (this._text(`add.${sec}.${l.key}`) || ED.add_item);
     add.disabled = !!l.max && items.length >= l.max;
     add.addEventListener('click', () => { const next = cur(); next.push({}); this._exp.add(path.concat([l.key, next.length - 1]).join('.')); write(next); });
     box.appendChild(add);
@@ -441,7 +445,14 @@ export class OrielShellEditor extends HTMLElement {
       const n = new Set(entitiesIn(this._config[s.key] || {})).size;
       const page = PAGES.find((p) => p.key === s.key);
       let shown = true;
-      if (page && norm) { try { shown = !!page.enabled.call({}, norm); } catch (e) { shown = false; } }
+      if (page && norm) { try { shown = !!page.enabled.call({ hass: this._hass }, norm); } catch (e) { shown = false; } }
+      if (s.key === 'rooms') {
+        const de = this._text('sec.rooms') === 'Räume';
+        el.textContent = !shown ? (de ? 'Ausgeblendet' : ED.page_hidden) :
+          norm.rooms.auto ? (de ? 'Automatische Bereichserkennung' : 'Automatic areas') :
+          (de ? 'Manuelle Auswahl' : 'Manual selection');
+        return;
+      }
       const bits = [];
       if (s.key === 'nova') bits.push(this._config.nova && this._config.nova.enabled ? ED.on : ED.off);
       bits.push(n ? t('n_set', { n }) : ED.not_set_up);

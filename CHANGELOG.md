@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.20.0] - 2026-12-25
+
+### Added in the Centurytom fork
+
+- Rooms menu, floor overview and room controls on tablet and phone.
+- Automatic Home Assistant areas with editor overrides and optional house plan links.
+- Separate air conditioning and heating controls with mode, setpoint and fan selection.
+
 ## [0.19.1] - 2026-12-23
 
 ### Fixed

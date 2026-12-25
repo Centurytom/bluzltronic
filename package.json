@@ -1,6 +1,6 @@
 {
   "name": "oriel",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "description": "Wall-tablet dashboard card for Home Assistant",
   "main": "dist/oriel.js",
   "scripts": {
@@ -21,6 +21,6 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/abz2much/oriel"
+    "url": "https://github.com/Centurytom/oriel"
   }
 }

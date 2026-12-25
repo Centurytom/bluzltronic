@@ -218,6 +218,7 @@ const LivingExt = {
     const tv = c.tv || {}, sp = c.speaker || {}, mm = c.movie_mode || {};
     L.lights = lights; L.devices = devices;
     // band: title and status chips
+    this._acChip($('lrChips'), 'lrAC', c.climate);
     $('lrTitle').textContent = c.title || S.page_living;
     this.tap($('lrPres'), () => this.moreInfo(c.presence)); $('lrPres').classList.toggle('hide', !isEnt(c.presence));
     [['lrT', c.temperature], ['lrH', c.humidity], ['lrL', c.illuminance]].forEach(([id, e]) => { this.tap($(id), () => this.moreInfo(e)); $(id).classList.toggle('hide', !isEnt(e)); });
@@ -473,6 +474,7 @@ const LivingExt = {
     const c = this._lvc, $ = L.$, css = (rgb) => (rgb ? `rgb(${rgb[0]},${rgb[1]},${rgb[2]})` : LIGHT.default);
     const sp = c.speaker, tvc = c.tv, mmc = c.movie_mode;
     // room status
+    this._paintAc('lrAC', c.climate);
     const pr = this.sv(c.presence) === 'on'; $('lrPres').classList.toggle('on', pr); $('lrPres').lastChild.textContent = pr ? S.someone_here : S.empty;
     const tt = this.num(c.temperature), h = this.num(c.humidity), lx = this.num(c.illuminance);
     $('lrT').lastChild.textContent = tt != null ? Math.round(tt) + '°' : '–';

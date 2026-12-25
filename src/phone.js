@@ -235,7 +235,7 @@ addMethods({
     $('moreX').addEventListener('click', close);
     $('more').addEventListener('click', (e) => { if (e.target === $('more')) close(); });
     let y0 = null; /* swipe down to close */
-    pn.addEventListener('pointerdown', (e) => { y0 = e.clientY; try { pn.setPointerCapture(e.pointerId); } catch (x) { /* not capturable */ } });
+    pn.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; y0 = e.clientY; try { pn.setPointerCapture(e.pointerId); } catch (x) { /* not capturable */ } });
     pn.addEventListener('pointermove', (e) => { if (y0 != null && e.clientY - y0 > 6) pn.style.transform = `translateY(${e.clientY - y0}px)`; });
     pn.addEventListener('pointerup', (e) => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; pn.style.transform = ''; if (dy > 70) close(); });
     pn.addEventListener('pointercancel', () => { y0 = null; pn.style.transform = ''; });
@@ -321,7 +321,7 @@ addMethods({
 
   /* the layout just flipped between phone and tablet */
   _phoneChanged() {
-    this._phoneHouse(); this._phoneMore(false); this._phoneMark(); this._phonePill(); this._phoneClock(); this._phoneTitles(); this._phoneChips(); this._phoneOverlays(); this._sheetsChanged(); this._navPlace(false); /* the rail or the tab bar just appeared: measure it */
+    this._closeRooms?.(); this._phoneHouse(); this._phoneMore(false); this._phoneMark(); this._phonePill(); this._phoneClock(); this._phoneTitles(); this._phoneChips(); this._phoneOverlays(); this._sheetsChanged(); this._navPlace(false); /* the rail or the tab bar just appeared: measure it */
     if (this._idle) this._idleSync();
     this._fsSync(); /* the full screen button is tablet only: the phone layout brings Home Assistant's header and sidebar back */
     requestAnimationFrame(() => { if (this._built && this._h) this._update(); }); /* pages re-measure at the new size */
@@ -338,7 +338,7 @@ addMethods({
     main.forEach((d) => {
       const a = document.createElement('a'); a.dataset.t = d.key; a.innerHTML = `${icon(d.icon)}<span class="lb"></span>`; a.lastChild.textContent = lab(d);
       a.setAttribute('aria-label', typeof d.label === 'function' ? d.label.call(this, this._c) : d.label);
-      this.tap(a, () => this._setPage(d.key)); nav.appendChild(a);
+      this._bindPageLink(a, d); nav.appendChild(a);
     });
     if (rest.length) {
       const a = document.createElement('a'); a.dataset.more = '1'; a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-expanded', 'false'); a.innerHTML = `${icon('more')}<span class="lb"></span>`; a.lastChild.textContent = S.more;
@@ -346,7 +346,7 @@ addMethods({
     }
     rest.forEach((d) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mt'; b.dataset.t = d.key; b.innerHTML = `${icon(d.icon)}<span></span>`; b.lastChild.textContent = lab(d);
-      b.addEventListener('click', () => this._setPage(d.key)); grid.appendChild(b);
+      this._bindPageLink(b, d); grid.appendChild(b);
     });
     this._phoneMark(); this._phonePill(); this._phoneOverlays();
   },

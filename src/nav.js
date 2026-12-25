@@ -139,7 +139,7 @@ addMethods({
   },
   /* the idle clock, a pop-up or sheet, a text field with focus, a hidden tab */
   _arBlocked() {
-    if (document.hidden) return true;
+    if (document.hidden || this._rooms?.anchor) return true;
     if (this._idle && this._idle.shown) return true;
     const r = this.shadowRoot;
     if (this._shopOpen || OVERLAYS.some((id) => { const el = r.getElementById(id); return !!el && el.classList.contains('show'); })) return true;

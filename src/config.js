@@ -11,11 +11,12 @@ export const DEFAULT_CONFIG = {
     auto_rotate: { enabled: false, idle_seconds: 60, after_touch_seconds: 300 },
     live_card: {}, /* the card for live camera video; empty: automatic (src/live-card.js) */
   },
+  rooms: { enabled: true, auto: true, include_plan: false, items: [] },
   home: {
     energy_card: { solar_power: '', house_power: '', battery_soc: '' },
     today: [], price: '', quick_actions: [], shopping: '', calendar: true,
     room_panel: {
-      title: '', motion: '', lights: [], heating: [],
+      title: '', motion: '', climate: '', lights: [], heating: [],
       boost: { start: '', cancel: '', timer: '', switch: '', label: '' },
       appliances: [], fridge: { door: '', fridge_temp: '', freezer_temp: '' },
     },
@@ -26,7 +27,7 @@ export const DEFAULT_CONFIG = {
     },
   },
   living: {
-    title: '', presence: '', temperature: '', humidity: '', illuminance: '', openings: [],
+    title: '', presence: '', climate: '', temperature: '', humidity: '', illuminance: '', openings: [],
     blinds: { cover: '', my_position: '', subtitle: '' },
     speaker: { media_player: '', label: '', night_sound: '', audio_format: '' },
     tv: { media_player: '', inputs: [], source_labels: {} },

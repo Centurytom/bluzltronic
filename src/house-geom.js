@@ -31,7 +31,7 @@ export function normalisePlan(house, ctx) {
   const roomOf = (r) => ({
     name: String(r.name == null ? '' : r.name), type: TYPES.includes(r.type) ? r.type : 'other',
     x: num(r.rect[0]), y: num(r.rect[1]), w: num(r.rect[2]), d: num(r.rect[3]),
-    temperature: r.temperature, presence: r.presence, pill: r.pill, pill_offset: r.pill_offset, colour: colourOk(r.colour) ? r.colour.trim() : undefined,
+    ...(r.area ? { area: r.area } : {}), temperature: r.temperature, presence: r.presence, pill: r.pill, pill_offset: r.pill_offset, colour: colourOk(r.colour) ? r.colour.trim() : undefined,
   });
   /* up to five floors, bottom first; each keeps its level (0 ground, 1 first...) even when another has no valid room yet.
      below_ground on the first floor makes it the basement (level -1), unless it is the only floor with rooms;

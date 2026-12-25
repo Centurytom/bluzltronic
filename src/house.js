@@ -50,7 +50,10 @@ addMethods({
       tx.textContent = r.name;
       const obj = { r, g: g0, rect, hit, s: sx, dot, p: [x.lx + (+off[0] || 0), x.ly + (+off[1] || 0)], on: null };
       g0.setAttribute('visibility', 'hidden'); g0.setAttribute('aria-hidden', 'true');
-      this.tap(g0, () => this.moreInfo(isEnt(r.temperature) ? r.temperature : r.presence));
+      this.tap(g0, () => {
+        if (r.area && this._rooms && this._roomByArea(r.area)) this._selectRoom('area:' + r.area);
+        else this.moreInfo(isEnt(r.temperature) ? r.temperature : r.presence);
+      });
       this._layoutPill(obj, '');
       this._pills.push(obj);
     });

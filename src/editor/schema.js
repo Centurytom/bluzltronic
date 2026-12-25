@@ -82,7 +82,7 @@ export const SECTIONS = [
       {
         key: 'room_panel',
         fields: [
-          txt('room_panel.title'), ent('room_panel.motion', 'binary_sensor', { dc: ['motion', 'occupancy', 'presence'] }),
+          txt('room_panel.title'), ent('room_panel.climate', 'climate'), ent('room_panel.motion', 'binary_sensor', { dc: ['motion', 'occupancy', 'presence'] }),
           ent('room_panel.boost.start', 'script', { w: ['boost'] }), ent('room_panel.boost.cancel', 'script', { w: ['boost', 'cancel'] }),
           ent('room_panel.boost.timer', 'timer', { w: ['boost'] }), ent('room_panel.boost.switch', ['switch', 'input_boolean'], { w: ['boost'] }), txt('room_panel.boost.label'),
           ent('room_panel.fridge.door', 'binary_sensor', { dc: ['door', 'opening'], w: ['fridge'] }),
@@ -116,7 +116,7 @@ export const SECTIONS = [
             note: (fl) => (fl.rooms && fl.rooms.length ? '' : ED.floor_empty), /* a floor with no rooms is left out of the drawing */
             lists: [{
               key: 'rooms', label: (i) => i.name,
-              item: { fields: [txt('name'), opts('type', TYPES, 'room'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'] }), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
+              item: { fields: [txt('name'), opts('type', TYPES, 'room'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'] }), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
             }],
           },
         }, {
@@ -127,12 +127,27 @@ export const SECTIONS = [
     ],
   },
   {
+    key: 'rooms',
+    groups: [{
+      key: 'main', fields: [bool('enabled'), bool('auto'), bool('include_plan')],
+      lists: [{
+        key: 'items', label: i => i.name || i.area,
+        item: { fields: [
+          { name: 'area', selector: { area: {} } }, txt('name'), txt('floor'), bool('hidden'),
+          ent('climate', 'climate'), ents('heating', 'climate'),
+          ent('temperature', 'sensor'), HUM, ents('presence', 'binary_sensor'),
+          ents('lights', 'light'), ents('covers', 'cover'), ents('openings', 'binary_sensor'), ents('media', 'media_player'),
+        ] },
+      }],
+    }],
+  },
+  {
     key: 'living',
     groups: [
       {
         key: 'room',
         fields: [
-          txt('title'), ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'], w: ['living'] }), ent('temperature', 'sensor', Object.assign({ w: ['living'] }, TEMP)),
+          txt('title'), ent('climate', 'climate'), ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'], w: ['living'] }), ent('temperature', 'sensor', Object.assign({ w: ['living'] }, TEMP)),
           ent('humidity', 'sensor', { dc: 'humidity', w: ['living'] }), ent('illuminance', 'sensor', { dc: 'illuminance', w: ['living'] }), bool('room_render'),
         ],
         lists: [{ key: 'openings', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', 'binary_sensor'), sel('icon', ['window', 'door'])] } }],

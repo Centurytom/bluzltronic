@@ -24,6 +24,13 @@ export function el(tag, attrs, parent) {
 
 /* Inline SVG icon paths used by the core and Home. Page modules keep their own sets where a path differs. */
 export const P = {
+  bed: 'M3 19V6M3 16h18v3M3 12h18v4M7 12V8h4v4M13 12V7h6a2 2 0 012 2v3',
+  desk: 'M4 3h16v12H4zM12 15v4M8 19h8M2 22h20',
+  play: 'M6 4l13 8-13 8z', pause: 'M8 5v14M16 5v14',
+  rooms: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  snow: 'M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M7 19l1-4-4-1M17 5l-1 4 4 1',
+  blinds: 'M4 3h16v16H4zM4 7h16M4 11h16M4 15h16M2 21h20',
+  music: 'M9 17V5l11-2v12M9 17a3 3 0 11-3-3h3M20 15a3 3 0 11-3-3h3',
   home: 'M3 11l9-8 9 8M5 10v10h14V10', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   door: 'M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17M4 21h16M14 12h.01', win: 'M5 3h14v18H5zM12 3v18M5 12h14',
   fsOn: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', fsOff: 'M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4', /* full screen: corners out, corners in */ offline: 'M2 8.5a15 15 0 0120 0M5 12a10 10 0 0114 0M8.5 15.5a5 5 0 017 0M12 19h.01M3 3l18 18', mic: 'M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v4',

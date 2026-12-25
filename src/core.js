@@ -104,6 +104,9 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,input:focus-vis
 .qa.primary{background:linear-gradient(150deg,rgba(var(--oriel-accent-hi),.95),rgba(var(--oriel-accent-lo),.8));color:rgb(var(--oriel-on-accent));border-color:rgba(var(--oriel-on-dark),.5)} .qa.primary span.s{color:rgb(var(--oriel-on-accent))}
 #room{right:24px;top:84px;width:344px;height:692px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;z-index:3}
 #room.fit{height:auto;max-height:692px}
+#room .h:has(#roomAC){gap:6px;min-height:44px}
+#room .h:has(#roomAC) b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#room #roomAC{cursor:pointer;min-height:44px;min-width:44px;font:inherit;white-space:nowrap;padding:0 10px}
 #room .h{display:flex;justify-content:space-between;align-items:center;padding:0 4px;min-height:30px} #room .h b{font-size:22px;font-weight:400}
 .sec{font-size:12px;color:rgba(var(--oriel-ink),var(--oriel-soft,.62));padding:0 4px;margin-bottom:-4px;display:flex;justify-content:space-between}
 #lights{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -159,7 +162,7 @@ const HTML = `
   <div id="pages">
   <div id="pgHome" class="page">
     <div id="greet" class="abs"><div class="d" id="gDate"></div><h1 id="gHi"></h1></div>
-    <div id="setup" class="abs glass hide"><b>${esc(S.setup_title)}</b><p>${esc(S.setup_text)}</p><a href="https://github.com/abz2much/oriel#quick-start" target="_blank" rel="noopener noreferrer">${esc(S.setup_link)}</a></div>
+    <div id="setup" class="abs glass hide"><b>${esc(S.setup_title)}</b><p>${esc(S.setup_text)}</p><a href="https://github.com/Centurytom/oriel#quick-start" target="_blank" rel="noopener noreferrer">${esc(S.setup_link)}</a></div>
     <svg id="stage" class="abs" viewBox="-320 -300 800 840"></svg>
     <div id="energy" class="abs black">
       <div class="t"><span>${esc(S.energy)}</span><span style="color:rgb(var(--oriel-accent))">${icon('bolt')}</span></div>
@@ -194,7 +197,7 @@ const HTML = `
 
 /* Page registry. Home is built in; the others come from src/pages/*.js. */
 export const PAGES = [];
-const DEFAULT_ORDER = ['home', 'living', 'energy', 'climate', 'family', 'security', 'vacuum', 'nova'];
+const DEFAULT_ORDER = ['home', 'rooms', 'living', 'energy', 'climate', 'family', 'security', 'vacuum', 'nova'];
 
 function loadFont() {
   if (document.getElementById('oriel-font')) return;
@@ -395,7 +398,7 @@ export class OrielShell extends HTMLElement {
       const lab = typeof d.label === 'function' ? d.label.call(this, this._c) : d.label; a.setAttribute('aria-label', lab); a.title = lab;
       const lb = document.createElement('span'); lb.className = 'lb'; lb.setAttribute('aria-hidden', 'true'); lb.textContent = lab; a.appendChild(lb);
       a.classList.toggle('on', d.key === this._page);
-      this.tap(a, () => this._setPage(d.key)); a.setAttribute('role', 'button'); a.setAttribute('tabindex', '0');
+      this._bindPageLink(a, d);
       box.appendChild(a); return a;
     };
     defs.filter((d) => this._pages[d.key] && !d.bottom).forEach((d) => mk(d, pl));
@@ -408,7 +411,38 @@ export class OrielShell extends HTMLElement {
     try { this._navBuild(); } catch (e) { console.warn('[oriel] nav indicator', e); }
     if (!this._pages[this._page]) this._setPage('home');
   }
+  _acChip(host, id, entity) {
+    if (!isEnt(entity) || !entity.startsWith('climate.')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = id; b.className = 'chip';
+    b.innerHTML = icon('snow') + '<span></span>';
+    b.addEventListener('click', () => this.moreInfo(entity));
+    host.appendChild(b);
+  }
+  _paintAc(id, entity) {
+    const b = this.$(id);
+    if (!b) return;
+    const st = this.st(entity), on = st && !bad(st.state) && st.state !== 'off';
+    b.classList.toggle('on', !!on);
+    b.title = this.name(entity);
+    b.lastChild.textContent = !st || bad(st.state) ? '–' : !on ? (/^de/i.test(this.lang()) ? 'Aus' : 'Off') :
+      Number.isFinite(st.attributes.temperature) ? st.attributes.temperature + '°' : st.state;
+    b.setAttribute('aria-label', b.title + ' · ' + b.lastChild.textContent);
+  }
+  _bindPageLink(el, def) {
+    if (def.menu) {
+      el.setAttribute('aria-expanded', 'false');
+      el.setAttribute('aria-controls', def.menu);
+    }
+    const open = () => def.open ? def.open.call(this, el) : this._setPage(def.key);
+    if (el.tagName === 'BUTTON') el.addEventListener('click', open);
+    else {
+      this.tap(el, open);
+      el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    }
+  }
   _setPage(key, opts) {
+    this._closeRooms?.();
     const pg = this._pages && this._pages[key]; if (!pg) return;
     const prev = this._page; /* opts.auto: auto rotation moved the page (a person did not) */
     this._page = key;
@@ -490,8 +524,9 @@ export class OrielShell extends HTMLElement {
   _buildRoomPanel() {
     const R = this._c.home.room_panel, $ = this.$;
     $('roomT').textContent = R.title || '';
+    this._acChip($('roomH'), 'roomAC', R.climate);
     $('mot').classList.toggle('hide', !isEnt(R.motion));
-    $('roomH').classList.toggle('hide', !R.title && !isEnt(R.motion));
+    $('roomH').classList.toggle('hide', !R.title && !isEnt(R.motion) && !isEnt(R.climate));
     const lw = $('lights'); this._lightEls = [];
     const lights = (R.lights || []).filter((l) => l && isEnt(l.entity));
     lights.forEach((l) => {
@@ -539,7 +574,7 @@ export class OrielShell extends HTMLElement {
     const hasFridge = [F.door, F.fridge_temp, F.freezer_temp].some(isEnt);
     $('fridge').classList.toggle('hide', !hasFridge);
     this.tap($('fridge'), () => this.moreInfo(F.door || F.fridge_temp));
-    this._roomHasContent = !!(R.title || isEnt(R.motion) || lights.length || this._heat.length || this._boost || this._apps.length || hasFridge);
+    this._roomHasContent = !!(R.title || isEnt(R.motion) || isEnt(R.climate) || lights.length || this._heat.length || this._boost || this._apps.length || hasFridge);
     this._syncRoomPanel();
   }
   /* the room panel shows when it has content; it is as tall as its content (the Coming up card sits under it) */
@@ -858,6 +893,7 @@ export class OrielShell extends HTMLElement {
         q.s.textContent = q.a.subtitle != null && q.a.subtitle !== '' ? q.a.subtitle : q.dom === 'script' ? '' : v && !bad(v) ? tidy(v) : '–';
       }
     });
+    this._paintAc('roomAC', R.climate);
     const m = this.sv(R.motion); $('motT').textContent = m === 'on' ? S.motion : S.clear; $('mot').classList.toggle('on', m === 'on');
     this._lightEls.forEach(({ l, b }) => b.classList.toggle('on', this.sv(l.entity) === 'on'));
     this._renderHeat(); this._renderBoost();

@@ -630,7 +630,32 @@ export const t = (key, vars) => {
 
 /* Visual editor labels. Keys: 'sec.<section>', 'g.<section>.<group>', '<section>.<path>' (list items without index),
    'f.<field>' for fields shared by many lists, 'add.<section>.<list>' for add buttons, 'hint.<section>'. */
+export const ROOM_DE = {
+  'sec.rooms': 'Räume', 'hint.rooms': 'Bereiche aus Home Assistant erscheinen automatisch. Wähle einen Bereich, um seine Geräte anzupassen. Ein Name ohne Bereich legt einen eigenen Raum an. Eine manuelle Auswahl ersetzt die erkannten Geräte derselben Kategorie.',
+  'rooms.enabled': 'Raummenü anzeigen', 'rooms.auto': 'Alle Bereiche aus Home Assistant übernehmen',
+  'rooms.include_plan': 'Alle Räume aus dem Hausplan übernehmen', 'rooms.items': 'Räume und Zuordnungen',
+  'add.rooms.items': 'Raum hinzufügen', 'rooms.items.area': 'Bereich in Home Assistant', 'rooms.items.name': 'Raumname',
+  'rooms.items.floor': 'Etage', 'rooms.items.hidden': 'Diesen Raum ausblenden', 'rooms.items.climate': 'Klimaanlage',
+  'rooms.items.heating': 'Heizung', 'rooms.items.lights': 'Beleuchtung', 'rooms.items.covers': 'Rollläden und Vorhänge',
+  'rooms.items.openings': 'Fenster und Türen', 'rooms.items.presence': 'Anwesenheit', 'rooms.items.media': 'Mediengeräte',
+  'rooms.items.temperature': 'Temperatursensor', 'rooms.items.humidity': 'Luftfeuchtigkeitssensor',
+  'home.house.floors.rooms.area': 'Bereich in Home Assistant', 'home.house.floors.rooms.climate': 'Klimaanlage',
+  'living.climate': 'Klimaanlage', 'home.room_panel.climate': 'Klimaanlage',
+};
+
 export const ED = {
+  'sec.rooms': 'Rooms',
+  'hint.rooms': 'Show Home Assistant areas automatically. Add a room to customise an area, or enter a name only for a separate room. Explicit selections replace the detected devices of that type.',
+  'rooms.enabled': 'Show room menu', 'rooms.auto': 'Include all Home Assistant areas',
+  'rooms.include_plan': 'Include all rooms on the house plan', 'rooms.items': 'Rooms and area overrides',
+  'add.rooms.items': 'Add room', 'rooms.items.area': 'Home Assistant area', 'rooms.items.floor': 'Floor name',
+  'rooms.items.hidden': 'Hide this room', 'rooms.items.climate': 'Air conditioner',
+  'rooms.items.heating': 'Heating', 'rooms.items.lights': 'Lights', 'rooms.items.covers': 'Blinds and curtains',
+  'rooms.items.openings': 'Windows and doors', 'rooms.items.presence': 'Presence sensors',
+  'rooms.items.temperature': 'Temperature sensor', 'rooms.items.humidity': 'Humidity sensor', 'rooms.items.media': 'Media players',
+  'home.house.floors.rooms.area': 'Link to Home Assistant area',
+  'living.climate': 'Air conditioner', 'home.room_panel.climate': 'Air conditioner',
+  'home.house.floors.rooms.climate': 'Air conditioner',
   no_form: "The visual editor needs Home Assistant's form components, which did not load. Use the code editor instead; every option is in the README.",
   auto_detect: 'Auto-detect', show: 'Show', hide: 'Hide', cancel: 'Cancel', on: 'On', off: 'Off',
   move_up: 'Move up', move_down: 'Move down', remove: 'Remove', add_item: 'Add item', drag_hint: 'Drag to reorder',

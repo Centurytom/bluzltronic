@@ -6,6 +6,7 @@ Every key is optional. The visual editor writes all of this for you, so you only
 type: custom:oriel-shell
 general: { ... }
 home: { ... }
+rooms: { ... }
 living: { ... }
 energy: { ... }
 climate: { ... }
@@ -38,7 +39,7 @@ A page appears in the side rail once at least one of its entities is set. System
 | `idle_clock` | object | off | `presence` (the sensor; empty means no idle clock) and `minutes` (how long the sensor must be off first, default 5, from 1 to 60). See [Idle clock](features.md#idle-clock). |
 | `auto_rotate` | object | off | `enabled` (default `false`), `idle_seconds` (default 60) and `after_touch_seconds` (default 300). See [Auto rotation](features.md#auto-rotation). |
 | `live_card` | object | empty | The card that shows live camera video in the camera pop-ups and on the Security page: any card config, in YAML. Oriel fills in the camera (`entity`). Empty: the WebRTC card, muted, if installed, else Home Assistant's picture card. See [Live camera video](features.md#live-camera-video). |
-| `pages_order` | list | home, living, energy, climate, family, security, vacuum, nova | Order of pages in the rail (YAML only). System always comes last. |
+| `pages_order` | list | home, rooms, living, energy, climate, family, security, vacuum, nova | Order of pages in the rail (YAML only). System always comes last. |
 
 ## home
 
@@ -63,6 +64,21 @@ A page appears in the side rail once at least one of its entities is set. System
 | `house` | object | The house drawing, see [The house](#the-house). |
 
 The Coming up card lists the next three events from `family.calendars`, soonest first, leaving out the ones that have finished. Each row has a coloured bar for its calendar, the title, the day (Today, Tomorrow or the weekday) and the time. If nothing is planned in the next 7 days it says "Nothing coming up" and gives the date of the next event within 14 days, if there is one. Tapping it opens the Household page. The card is hidden when there are no calendars, or when the room panel is so tall that not even one row fits. Rows are never cut in half; fewer rows are shown instead.
+
+## rooms
+
+Choose **Rooms** in the rail or tab bar to open the overview or select an area directly. See the [German guide with screenshots and an example](raeume.md).
+
+| Option | Default | Effect |
+|---|---|---|
+| `enabled` | `true` | Enables the room menu when rooms exist. |
+| `auto` | `true` | Includes all areas from Home Assistant. Entity area takes priority over device area. |
+| `include_plan` | `false` | Adds all house plan rooms. Rooms with an explicit `area` or `climate` are already included. |
+| `items` | `[]` | Overrides for specific areas or additional manual rooms. |
+
+Each item takes an `area` ID, or a `name` for a standalone room. Optional settings are `name`, `floor`, `hidden`, `temperature`, `humidity`, `climate` (an air conditioner), and lists of entity IDs for `heating`, `lights`, `covers`, `openings`, `presence` and `media`. Explicit choices replace automatic matches in that category. Cooling, heat/cool, drying and fan-only modes identify an AC automatically. Other climate entities appear under heating.
+
+Set `home.house.floors[].rooms[].area` to link a house label to a room, or set `climate` on a plan room to assign its AC. The optional `home.room_panel.climate` and `living.climate` fields show a shortcut to the AC's Home Assistant dialog. The original Climate page's `climate.rooms` list is unchanged.
 
 ## living
 

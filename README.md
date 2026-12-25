@@ -1,21 +1,32 @@
-# Oriel
+# Oriel with Rooms
+
+This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The new views follow Home Assistant's German or English language preference. The original pages remain available.
+
+**[Deutsche Anleitung mit Bildern](docs/raeume.md)** · **[Download oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js)**
+
+![Rooms overview with sample areas](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/rooms.jpg)
+
+[Room dropdown](docs/raeume.md#raumwahl) · [Room controls](docs/raeume.md#klimaanlage-auswählen) · [YAML](docs/raeume.md#yaml-beispiel)
+
+## Original Oriel features
 
 Oriel is a wall-tablet dashboard for Home Assistant, packed into one custom card. It has a frosted-glass look, thirteen colour themes, and a cut-away drawing of your own house on the home screen that shows who is in which room, the solar panels at work and the battery's charge.
 
 Every page and every section is optional. You set it up with a visual editor, and YAML still works if you prefer it.
 
-<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
+<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
 
-![Oriel home screen with example data](https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-home.jpg)
+![Oriel home screen with example data](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-home.jpg)
 
 ## Pages
 
-A page shows up in the side rail as soon as one of its entities is set.
+Rooms uses your Home Assistant areas automatically. Other optional pages appear when configured.
 
 | Page | What it shows |
 |---|---|
 | Every page | The time and date first in the header. |
 | Home | Greeting, weather and people; an energy card comparing today with yesterday; Today tiles and quick actions; a room panel for lights, heating, appliances and the fridge; a shopping list; the next three calendar events; camera pop-ups; and a drawing of your house (rooms with furniture, garden and driveway, solar panels and batteries) with room temperatures and presence. |
+| Rooms | Choose Overview or an individual area in one dropdown. Each room shows its sensors and controls for lights, shading, media, heating and air conditioning. |
 | Living room | A room band (drawing, status, doors and windows, blinds, scenes and a row of lights), then Watch (now playing, apps, TV inputs, movie mode) and Control (remote and speaker). Now playing opens a player pop-up, and opens it by itself when playback starts. |
 | Energy | A drawn house with a ring showing where its power comes from, source cards for solar, grid and battery with moving lines between them; the battery and its packs; today's totals; a house-use chart; the solar forecast; the biggest consumers from Home Assistant's Energy settings, with a list of every device; inverter health. Read-only. |
 | Climate | Weather with a 5-day row and a next-12-hours chart; thermostats with − and + and a heating boost; a 12-hour temperature graph; room temperatures with the coldest and warmest named. |
@@ -26,10 +37,10 @@ A page shows up in the side rail as soon as one of its entities is set.
 | System | A headline that says whether anything needs you, and a drawing of your server with its connections, backups and Nova, each green or amber. Around it: Home Assistant and host status, unavailable entities, tablet controls, low batteries, sensors you choose to watch, auto rotation, an optional Proxmox card (host updates and restart) and an optional debug panel. Always shown. |
 
 <table>
-<tr><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-living.jpg" alt="Living room page in the Midnight Signal theme"><br><sub>Living room · Midnight Signal</sub></td><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-energy.jpg" alt="Energy page in the Ember theme"><br><sub>Energy · Ember</sub></td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-climate.jpg" alt="Climate page in the Deep Teal theme"><br><sub>Climate · Deep Teal</sub></td><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-family.jpg" alt="Household page in the Berry Sky theme"><br><sub>Household · Berry Sky</sub></td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-security.jpg" alt="Security page in the Slate Harbour theme"><br><sub>Security · Slate Harbour</sub></td><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-vacuum.jpg" alt="Vacuum page in the Pine Mist theme"><br><sub>Vacuum · Pine Mist</sub></td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/full-system.jpg" alt="System page with the debug panel in the Plum Dusk theme"><br><sub>System · Plum Dusk</sub></td><td><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/screenshots/empty-home.jpg" alt="Home with nothing configured in the Quantum Ice theme"><br><sub>Home with nothing set · Quantum Ice</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-living.jpg" alt="Living room page in the Midnight Signal theme"><br><sub>Living room · Midnight Signal</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-energy.jpg" alt="Energy page in the Ember theme"><br><sub>Energy · Ember</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-climate.jpg" alt="Climate page in the Deep Teal theme"><br><sub>Climate · Deep Teal</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-family.jpg" alt="Household page in the Berry Sky theme"><br><sub>Household · Berry Sky</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-security.jpg" alt="Security page in the Slate Harbour theme"><br><sub>Security · Slate Harbour</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-vacuum.jpg" alt="Vacuum page in the Pine Mist theme"><br><sub>Vacuum · Pine Mist</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-system.jpg" alt="System page with the debug panel in the Plum Dusk theme"><br><sub>System · Plum Dusk</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/empty-home.jpg" alt="Home with nothing configured in the Quantum Ice theme"><br><sub>Home with nothing set · Quantum Ice</sub></td></tr>
 </table>
 
 All screenshots use made-up example data. The pages above each show a different colour theme; the picture at the top is the default, Classic.
@@ -38,18 +49,15 @@ All screenshots use made-up example data. The pages above each show a different 
 
 You need Home Assistant 2024.1 or newer, and a tablet or phone to show it on.
 
-### With HACS
+### Using the fork
 
-1. In Home Assistant, open HACS and search for Oriel.
-2. Download it, and reload your browser when asked. HACS adds the resource for you.
+The standard HACS listing installs upstream Oriel. To use this fork, follow the manual steps below. Keep only one Oriel resource active because the original and the fork register the same custom element.
 
-If Oriel does not show up in the search, add it as a custom repository: in HACS open the three-dot menu, then Custom repositories, add `https://github.com/abz2much/oriel` with the type Dashboard, then search again.
+### Manual installation
 
-### By hand
-
-1. Download `oriel.js` from the latest release.
-2. Copy it to `/config/www/oriel/oriel.js`.
-3. In Settings › Dashboards › ⋮ › Resources, add `/local/oriel/oriel.js?v=0.19.1` as a JavaScript module. Raise the `?v=` number each time you update the file, then hard-refresh the tablet.
+1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js).
+2. Copy it to `/config/www/oriel-rooms/oriel.js`.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.20.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 
@@ -87,7 +95,7 @@ Oriel loads nothing from the internet: the font is bundled and the icons are bui
 
 Oriel is free and stays free. If you would like to say thanks:
 
-<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/abz2much/oriel/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
+<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
 
 ## Licence
 
