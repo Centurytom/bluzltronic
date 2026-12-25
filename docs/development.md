@@ -3,17 +3,18 @@
 ```bash
 npm install
 npx playwright install chromium   # once, for the test harness
-npm run build                     # dist/oriel.js (minified); npm run dev for a readable build
+npm run build                     # automatic, German and English bundles in dist/
 npm test                          # every check CI runs, side by side (CHECK_JOBS=1 for one at a time)
 npm run shots                     # screenshots of every page into dev/out/
 ```
 
-`dist/oriel.js` is committed, because HACS installs from it. CI fails if it is out of date.
+Commit all three builds. HACS uses `dist/oriel.js`. The two pinned editions are `dist/oriel-de.js` and `dist/oriel-en.js`. CI compares the built directory with the committed files.
 
 ## Where things live
 
 - Pages are in `src/pages/` and the editor in `src/editor/`.
-- User-facing text is in `src/strings.js`, in UK English.
+- `src/locale.js` selects the language once, before the pages register. `src/strings.js` exposes the dictionaries from `src/i18n/de.js` and `src/i18n/en.js`. Add keys in both languages and keep placeholders identical. Rooms, room art and EV also have local bilingual labels selected by the same language flag. Keep YAML values and entity IDs unchanged.
+- `node dev/i18n.mjs` checks matching keys and placeholders, page navigation, the editor, and language selection on tablet and phone. Set `ORIEL_I18N_SHOTS=1` for screenshots and rendered text under `dev/out/`.
 - Colours are in `src/theme/`: `tokens.js` holds the CSS variables and Classic's values, `themes.js` the themes and the rules that build them from two seed colours, and `fixed.js` the colours that never change. No other file holds a colour.
 
 ## The test harness

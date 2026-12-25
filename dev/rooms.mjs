@@ -71,7 +71,7 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type()==='error' || m.type()==='warning') errors.push(m.text()); });
     await page.setContent('<!doctype html><body style="margin:0"><oriel-shell style="display:block;width:100vw"></oriel-shell></body>');
-    await page.addScriptTag({path:'dist/oriel.js',type:'module'});
+    await page.addScriptTag({path:'dist/oriel-de.js',type:'module'});
     await page.waitForFunction(()=>customElements.get('oriel-shell'));
     await page.evaluate(({hass,full,theme,ws,api}) => {
       window.card = document.querySelector('oriel-shell');

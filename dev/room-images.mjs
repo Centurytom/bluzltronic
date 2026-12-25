@@ -38,7 +38,7 @@ try {
     return route.fulfill({ path:'src/room-images/office.webp', contentType:'image/webp' });
   });
   await page.setContent('<!doctype html><body style="margin:0"><oriel-shell style="display:block;width:100vw"></oriel-shell></body>');
-  await page.addScriptTag({path:'dist/oriel.js',type:'module'});
+  await page.addScriptTag({path:'dist/oriel-de.js',type:'module'});
   await page.waitForFunction(()=>customElements.get('oriel-shell'));
   await page.evaluate(({full,states,ws,api,rooms})=>{
     window.card = document.querySelector('oriel-shell');

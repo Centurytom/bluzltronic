@@ -3,6 +3,7 @@
    Every part is optional. Forecasts come from weather.get_forecasts (websocket call_service with a response), cached.
    History: one request WITH attributes for the thermostats and the weather entity (current_temperature, hvac_action and
    the outside temperature are attributes), and one minimal request for the room sensors (the trend arrows). */
+import { fixed } from '../locale.js';
 import { registerPage } from '../core.js';
 import { S, t, HVAC, WX } from '../strings.js';
 import { hasEntities } from '../config.js';
@@ -98,7 +99,7 @@ const HTML = () => `<div class="pgc" id="clWrap"><div id="clGrid">
 </div></div>`;
 
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
-const deg1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+const deg1 = (v) => fixed((Math.round(v * 10) / 10), 1);
 
 const ClimateExt = {
   _clInit() {

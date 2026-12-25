@@ -71,7 +71,7 @@ try {
     page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
     page.on('console',m=>{ if(['warning','error'].includes(m.type())) errors.push(m.text()); });
     await page.setContent('<!doctype html><body style="margin:0"><oriel-shell style="display:block;width:100vw"></oriel-shell></body>');
-    await page.addScriptTag({path:'dist/oriel.js',type:'module'});
+    await page.addScriptTag({path:'dist/oriel-de.js',type:'module'});
     await page.waitForFunction(()=>customElements.get('oriel-shell'));
     await page.evaluate(({states,full,ev,ws,api,phone})=>{
       window.card=document.querySelector('oriel-shell');window.ev=ev;
@@ -138,7 +138,7 @@ try {
       card.setConfig({ev:mapped});card._setPage('ev');
     });
     assert.equal(await page.locator('#pgEV [data-key]').count(),0);
-    assert.match(await page.textContent('#evPower'),/3\.70kW/);
+    assert.match(await page.textContent('#evPower'),/3,70kW/);
     await page.evaluate(()=>{card.setConfig({ev:{...mapped,controls:true}});card._setPage('ev')});
     await page.click('#evMax [data-dir="-1"]');
     await page.click('#evSwitch button');
@@ -154,7 +154,7 @@ try {
         editor.addEventListener('config-changed',e=>window.saved=e.detail.config);
         card.replaceWith(editor);
       });
-      const section=page.locator('.sec').filter({hasText:'EV · Electric car'});
+      const section=page.locator('.sec').filter({hasText:'EV · Elektroauto'});
       await section.locator('.ad').click();await page.click('.dlg .ok');
       assert.equal(await page.evaluate(()=>saved.ev.power),ev.power);
       assert.equal(await page.evaluate(()=>saved.ev.controls),undefined);

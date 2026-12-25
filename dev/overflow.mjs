@@ -69,7 +69,7 @@ const EN_LAYOUT = (ZOOM) => {
   const cons = r.getElementById('enCons');
   if (shown(cons)) { const c = R(cons); [...cons.children].filter(shown).forEach((e) => { const q = R(e); const by = Math.max(c.top - q.top, q.bottom - c.bottom, c.left - q.left, q.right - c.right); if (by > TOL) out.push(`${e.id ? '#' + e.id : e.className} is outside #enCons by ${px(by)}`); }); }
   if (shown(cons)) { const n = [...r.querySelectorAll('#enMach .ap2')].filter(shown).length; if (ZOOM === 1 && n < 2) out.push(`Big consumers shows ${n} appliance rows at normal text, room for 2`); }
-  const sc = [...r.querySelectorAll('#enToday *')].find((e) => shown(e) && e.children.length === 0 && /0\.97/.test(e.textContent));
+  const sc = [...r.querySelectorAll('#enToday *')].find((e) => shown(e) && e.children.length === 0 && /0[.,]97/.test(e.textContent));
   if (!sc) out.push('the standing charge (0.97) is not shown on the Today card');
   else if (sc.scrollWidth > sc.clientWidth + 1 || sc.scrollHeight > sc.clientHeight + 1) out.push(`the standing charge "${sc.textContent}" is cut`);
   if (ZOOM === 1) r.querySelectorAll('#enTg .tl small').forEach((s) => { const t = s.closest('.tl'), cs = getComputedStyle(t), inner = R(t).right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth), sp = s.querySelector('span');

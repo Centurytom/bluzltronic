@@ -1,3 +1,4 @@
+import { GERMAN } from '../locale.js';
 import { SCENES, isScene, sceneFor } from '../room-images/catalog.js';
 import { IMAGES } from '../room-images/view.js';
 import { HA } from '../theme/fixed.js';
@@ -22,7 +23,7 @@ export const GALLERY_CSS = `
 `;
 
 export function gallery(editor, objOf, living) {
-  const de = /^de/i.test(editor._hass?.locale?.language || editor._hass?.language || '');
+  const de = GERMAN;
   const labels = Object.fromEntries(SCENES.map(([key, german, english]) => [key, de ? german : english]));
   labels.auto = de ? 'Automatisch' : 'Automatic';
   labels.none = de ? 'Kein Bild' : 'No image';

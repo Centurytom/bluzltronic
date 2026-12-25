@@ -1,18 +1,32 @@
-# Oriel with Rooms & EV
+# Oriel mit Räumen und EV · Oriel with Rooms & EV
 
 Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
 
 **[Installation und Einrichtung](docs/raeume.md#installation)** · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
+## Deutsch oder Englisch wählen
+
+Ab **[v0.23.0](https://github.com/Centurytom/oriel/releases/tag/v0.23.0)** verwenden Dashboard und Karteneditor durchgehend dieselbe Sprache. Wähle **eine** Datei und ersetze bei einer vorhandenen Installation den bisherigen Ressourceneintrag. Der Kartentyp `custom:oriel-shell` bleibt gleich.
+
+| Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
+| --- | --- | --- |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.23.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.23.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.23.0` |
+
+[Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/energie-de-handy.jpg)
+
+![Energie auf Deutsch mit PV-Anlage, Netz, Speicher und Tagesverbrauch. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/energie-de.jpg)
+
 ## Was ist neu in diesem Fork?
 
 ### EV · Elektroauto laden
 
-Die neue Seite **EV** zeigt dein Fahrzeug im Stil der Energy-Karte. Der Ring um das Auto zeigt den Akkustand. Daneben siehst du die Wallbox, den Solaranteil des Ladevorgangs, die Reichweite und das Ladeziel. Darunter findest du die geladene Energie, die Kosten und den Ladeverlauf der letzten vier Stunden.
+Die neue Seite **EV** zeigt dein Fahrzeug im Stil der Energiekarte. Der Ring um das Auto zeigt den Akkustand. Daneben siehst du die Wallbox, den Solaranteil des Ladevorgangs, die Reichweite und das Ladeziel. Darunter findest du die geladene Energie, die Kosten und den Ladeverlauf der letzten vier Stunden.
 
 ![EV im Oriel-Dashboard mit Auto, Ladeleistung, Wallbox, Solaranteil, Ladeziel und Verlauf](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/ev.jpg)
 
-Wähle im Karteneditor unter **EV · Elektroauto** die Entitäten deiner Wallbox und deines Fahrzeugs. Für EVCC kannst du **Auto-detect** verwenden. Nach der ersten Zuordnung erscheint der Menüpunkt **EV**. Ladefreigabe, Modus, Ladeziel und Stromlimit lassen sich bei Bedarf unter **Steuerung** aktivieren.
+Wähle im Karteneditor unter **EV · Elektroauto** die Entitäten deiner Wallbox und deines Fahrzeugs. Für EVCC kannst du **Erkennen** verwenden. Nach der ersten Zuordnung erscheint der Menüpunkt **EV**. Ladefreigabe, Modus, Ladeziel und Stromlimit lassen sich bei Bedarf unter **Steuerung** aktivieren.
 
 [Einrichtung mit und ohne EVCC](docs/ev.md) · [EV auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/ev-phone.jpg)
 
@@ -58,7 +72,7 @@ In der Raumansicht kannst du die Solltemperatur, die Betriebsart und die Lüfter
 - **Automatische Erkennung** übernimmt die Bereichszuordnung der Entität. Fehlt diese, verwendet Oriel den Bereich des Geräts.
 - **Räume → Raum hinzufügen** im Karteneditor öffnet die manuelle Zuordnung. Wähle einen bestehenden Bereich und unter **Klimaanlage** die passende `climate.*`-Entität. Heizkörper oder Fußbodenheizung ordnest du unter **Heizung** zu.
 - **Hausplan** und Raumansicht lassen sich verknüpfen. Weise dem gezeichneten Raum einen Bereich zu. Ein Tipp auf die sichtbare Raumbeschriftung öffnet dann die Detailseite.
-- **Home → Room panel** und **Living room → Room** haben ein zusätzliches Feld für die Klimaanlage. Über die Schneeflocke öffnest du den zugehörigen Home-Assistant-Dialog.
+- **Startseite → Raumsteuerung** und **Wohnzimmer → Raum** haben ein zusätzliches Feld für die Klimaanlage. Über die Schneeflocke öffnest du den zugehörigen Home-Assistant-Dialog.
 
 Die Bilder zeigen Beispieldaten. Die neuen Ansichten und Editorfelder erscheinen je nach Spracheinstellung auf Deutsch oder Englisch. [Zur vollständigen Anleitung](docs/raeume.md)
 
@@ -66,7 +80,7 @@ Die Bilder zeigen Beispieldaten. Die neuen Ansichten und Editorfelder erscheinen
 
 ## Original Oriel features
 
-This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The [EV page](docs/configuration.md#ev) shows charging data from EVCC or other Home Assistant entities and offers optional controls. Choose one of 13 bundled room illustrations or upload a photo through **Rooms → Room image** in the card editor. The new views follow Home Assistant's German or English language preference. The original pages remain available.
+This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The [EV page](docs/configuration.md#ev) shows charging data from EVCC or other Home Assistant entities and offers optional controls. Choose one of 13 bundled room illustrations or upload a photo through **Rooms → Room image** in the card editor. All pages and the card editor use one language. Download **oriel-en.js** for English, **oriel-de.js** for German or **oriel.js** for automatic selection from the [release](https://github.com/Centurytom/oriel/releases/latest). Only register one module. The original pages remain available.
 
 Oriel is a wall-tablet dashboard for Home Assistant, packed into one custom card. It has a frosted-glass look, thirteen colour themes, and a cut-away drawing of your own house on the home screen that shows who is in which room, the solar panels at work and the battery's charge.
 
@@ -115,7 +129,7 @@ The standard HACS listing installs upstream Oriel. To use this fork, follow the 
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.22.0`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.23.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 

@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.23.0] - 2026-12-25
+
+### Deutsch und Englisch · German and English
+
+- Alle Oriel-Seiten, Raumwahl, EV, Karteneditor, Hilfetexte und Meldungen verwenden dieselbe Sprache. Die deutschen Anzeigen nutzen ein Dezimalkomma.
+- Choose `oriel-de.js` for German, `oriel-en.js` for English or `oriel.js` for automatic selection. Load one file only. Existing YAML, device names, units and service calls stay unchanged.
+
 ## [0.22.0] - 2026-12-25
 
 ### Added in the Centurytom fork

@@ -1,12 +1,12 @@
 # Räume in Oriel
 
-Der Fork [Centurytom/oriel](https://github.com/Centurytom/oriel) erweitert Oriel 0.19.1. Der Kartentyp bleibt `custom:oriel-shell`. Die vorhandenen Seiten und Einstellungen bleiben nutzbar. Die neue Raumansicht und ihre Editorfelder verwenden Deutsch, wenn Home Assistant auf Deutsch eingestellt ist. Andernfalls verwenden sie Englisch.
+Der Fork [Centurytom/oriel](https://github.com/Centurytom/oriel) erweitert Oriel 0.19.1. Der Kartentyp bleibt `custom:oriel-shell`. Die vorhandenen Seiten und Einstellungen bleiben nutzbar. Die [Sprachwahl](deutsch.md) gilt für die gesamte Karte und den Editor.
 
 ## Installation
 
 1. Sichere bei einer vorhandenen Oriel-Installation die bisherige JavaScript-Datei und die Kartenkonfiguration.
-2. Lade [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) herunter und speichere sie als `/config/www/oriel-rooms/oriel.js` auf dem Home-Assistant-System. Der Ordner `www` ist für statische Dateien gedacht. Lege dort keine Zugangsdaten ab.
-3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel.js?v=0.22.0`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da beide denselben Kartentyp registrieren.
+2. Lade [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel-de.js) herunter und speichere sie als `/config/www/oriel-rooms/oriel-de.js` auf dem Home-Assistant-System. Der Ordner `www` ist für statische Dateien gedacht. Lege dort keine Zugangsdaten ab.
+3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel-de.js?v=0.23.0`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da alle Ausgaben denselben Kartentyp registrieren.
 4. Lade den Browser und das Wandtablet vollständig neu. Verwende für ein neues Dashboard eine Ansicht vom Typ **Panel** mit einer einzigen Oriel-Karte. Bei einer vorhandenen Karte kannst du die Konfiguration beibehalten.
 
 Für den Rückweg stellst du die ursprüngliche Ressource wieder ein und lädst den Browser neu. Die Installation über den HACS-Eintrag des Originalprojekts enthält diese Erweiterung nicht.
@@ -70,9 +70,9 @@ Ergänze vorhandene Einträge unter `rooms.items`, damit deine Gerätezuordnunge
 | Heizraum | `boiler` | Vorratsraum | `pantry` |
 | Bar | `bar` | | |
 
-**Hausplan** und **Wohnzimmerseite** haben ebenfalls eine Bildauswahl. Unter **Home → House → Floors → Rooms** legst du das Bild für die Raumansicht des verknüpften Raums fest. Eine eigene Bildwahl unter **Räume** hat Vorrang. Die Möbel im Hausplan richten sich weiter nach dem Raumtyp.
+**Hausplan** und **Wohnzimmerseite** haben ebenfalls eine Bildauswahl. Unter **Startseite → Hausplan → Etagen → Räume** legst du das Bild für die Raumansicht des verknüpften Raums fest. Eine eigene Bildwahl unter **Räume** hat Vorrang. Die Möbel im Hausplan richten sich weiter nach dem Raumtyp.
 
-Auf der separaten Tablet-Seite **Living room → Room** bleibt die ursprüngliche Wohnzimmerzeichnung mit ihren Lichteffekten bei **Automatisch** aktiv. Ein ausgewähltes Motiv oder Foto ersetzt sie durch ein statisches Bild. Die Anzeige setzt voraus, dass **Show the room drawing** eingeschaltet ist.
+Auf der separaten Tablet-Seite **Wohnzimmer → Raum** bleibt die ursprüngliche Wohnzimmerzeichnung mit ihren Lichteffekten bei **Automatisch** aktiv. Ein ausgewähltes Motiv oder Foto ersetzt sie durch ein statisches Bild. Die Anzeige setzt voraus, dass **Show the room drawing** eingeschaltet ist.
 
 ## Klimaanlage auswählen
 
@@ -91,9 +91,9 @@ Lampen lassen sich direkt umschalten. Bei passender Geräteunterstützung kannst
 ## Weitere Einstellungen
 
 - Unter **Räume** blendest du das Menü aus oder deaktivierst die automatische Übernahme aller Bereiche. Mit **Diesen Raum ausblenden** entfernst du einzelne Bereiche aus der Anzeige.
-- Unter **Home → House → Floors → Rooms** kannst du einem gezeichneten Raum einen Bereich und eine Klimaanlage zuordnen. Tippe auf die sichtbare Beschriftung eines verknüpften Raums, um die Raumseite zu öffnen. Die Beschriftungen im Haus erscheinen wie bisher bei erkannter Anwesenheit. Die Übersicht bleibt auch bei Abwesenheit verfügbar.
+- Unter **Startseite → Hausplan → Etagen → Räume** kannst du einem gezeichneten Raum einen Bereich und eine Klimaanlage zuordnen. Tippe auf die sichtbare Beschriftung eines verknüpften Raums, um die Raumseite zu öffnen. Die Beschriftungen im Haus erscheinen wie bisher bei erkannter Anwesenheit. Die Übersicht bleibt auch bei Abwesenheit verfügbar.
 - **Alle Räume aus dem Hausplan übernehmen** ergänzt auch nicht verknüpfte Räume. Bei einer eindeutigen Namensübereinstimmung verbindet Oriel den Raum mit dem gleichnamigen Bereich. Bei abweichenden Namen wähle den Bereich direkt aus.
-- **Home → Room panel → Klimaanlage** und **Living room → Room → Klimaanlage** ergänzen die bestehenden Seiten um eine Schneeflocke mit Solltemperatur bzw. Status. Ein Tipp darauf öffnet den Dialog der Klimaanlage.
+- **Startseite → Raumsteuerung → Klimaanlage** und **Wohnzimmer → Raum → Klimaanlage** ergänzen die bestehenden Seiten um eine Schneeflocke mit Solltemperatur bzw. Status. Ein Tipp darauf öffnet den Dialog der Klimaanlage.
 - Wenn du die Reihenfolge der Seiten selbst festlegst, füge `rooms` unter `general.pages_order` an der gewünschten Stelle ein.
 
 ## YAML-Beispiel

@@ -8,14 +8,14 @@ Die Abbildung zeigt simulierte Werte. Das Auto lädt mit 7,35 kW. Der Akku steht
 
 ## Einrichtung
 
-1. [Installiere oder aktualisiere Oriel](raeume.md#installation). Die Ressource für diese Version lautet `/local/oriel-rooms/oriel.js?v=0.22.0`. Das Auto und die weiteren Grafiken sind in der Datei enthalten.
+1. [Installiere oder aktualisiere Oriel](raeume.md#installation). Für die deutsche Ausgabe lautet die Ressource `/local/oriel-rooms/oriel-de.js?v=0.23.0`. Das Auto und die weiteren Grafiken sind in der Datei enthalten.
 2. Öffne **Dashboard bearbeiten → Oriel-Karte bearbeiten → EV · Elektroauto**.
 3. Wähle im Reiter **Fahrzeug** den Sensor für **Ladeleistung** und den **Akkustand**. Den Fahrzeugnamen kannst du frei vergeben. Trage unter **Ladevorgang** die verfügbaren Werte deiner Wallbox ein.
-4. Speichere die Karte. Der Menüpunkt **EV** erscheint ab der ersten zugewiesenen Entität. Er folgt standardmäßig auf **Energy**. Auf dem Smartphone findest du ihn je nach Seitenzahl direkt unten oder unter **More**. Mit `general.pages_order` kannst du `ev` nach vorne setzen.
+4. Speichere die Karte. Der Menüpunkt **EV** erscheint ab der ersten zugewiesenen Entität. Er folgt standardmäßig auf **Energie**. Auf dem Smartphone findest du ihn je nach Seitenzahl direkt unten oder unter **Mehr**. Mit `general.pages_order` kannst du `ev` nach vorne setzen.
 
 ### Mit EVCC
 
-Nutze **Auto-detect** beim Abschnitt **EV**. Oriel sucht in Home Assistant nach passenden Entitäts-IDs und schlägt Zuordnungen vor. Prüfe die Vorschläge und übernimm sie mit **Apply**. Hast du mehrere Ladepunkte, wähle zuerst den Sensor für die Ladeleistung des gewünschten Anschlusses und starte die Erkennung erneut. Oriel grenzt die Vorschläge auf denselben Namensanfang ein. Abweichend benannte Entitäten kannst du jederzeit selbst auswählen.
+Nutze **Erkennen** beim Abschnitt **EV**. Oriel sucht in Home Assistant nach passenden Entitäts-IDs und schlägt Zuordnungen vor. Prüfe die Vorschläge und übernimm sie mit **Auswahl übernehmen**. Hast du mehrere Ladepunkte, wähle zuerst den Sensor für die Ladeleistung des gewünschten Anschlusses und starte die Erkennung erneut. Oriel grenzt die Vorschläge auf denselben Namensanfang ein. Abweichend benannte Entitäten kannst du jederzeit selbst auswählen.
 
 Das Beispiel verwendet den Namensanfang `evcc_garage_`. Ersetze die IDs durch die tatsächlichen IDs deiner Installation. Den Abschnitt `ev` fügst du direkt auf der obersten Ebene der bestehenden Karte ein.
 

@@ -3,6 +3,7 @@
    Home Assistant and the host on the left, the tablet's buttons, low batteries and the optional debug panel on the
    right. Unavailable entities are plain information in the Home Assistant card and never count as a problem. */
 import { registerPage, VERSION } from '../core.js';
+import { decimal } from '../locale.js';
 import { S, t } from '../strings.js';
 import { entitiesIn } from '../config.js';
 import { isEnt, bad, pad, esc } from '../util.js';
@@ -367,7 +368,7 @@ const SystemExt = {
     const hv = {};
     const bar = (k, warn, hi) => {
       if (!isEnt(H[k])) return;
-      const v = num(st(H[k])); hv[k] = v; set('sy_' + k, v == null ? '-' : (k === 'cpu_temperature' ? Math.round(v) + '°C' : v.toFixed(v < 10 ? 1 : 0).replace(/\.0$/, '') + '%'));
+      const v = num(st(H[k])); hv[k] = v; set('sy_' + k, v == null ? '-' : (k === 'cpu_temperature' ? Math.round(v) + '°C' : decimal(+v.toFixed(v < 10 ? 1 : 0)) + '%'));
       const b = $('sy_' + k + 'B'); if (b) { b.style.transform = `translateX(${(v == null ? 0 : Math.max(0, Math.min(100, v))) - 100}%)`; b.className = v != null && v >= hi ? 'hi' : v != null && v >= warn ? 'mid' : ''; }
     };
     bar('cpu', 60, 85); bar('memory', 75, 90); bar('disk', 75, 90); bar('cpu_temperature');

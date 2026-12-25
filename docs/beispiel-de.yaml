@@ -1,0 +1,363 @@
+# Beispiel mit fiktiven Entitäten. Ersetze die IDs und entferne nicht benötigte Abschnitte.
+type: "custom:oriel-shell"
+general:
+  theme: classic            # oder midnight-signal, plum-dusk, cocoa-bark, forest-mint, deep-teal, slate-harbour, violet-mist, berry-sky, quantum-ice, pine-mist, ember
+  # accent: "#2457ff"       # optionale Akzentfarbe
+  weather: weather.home
+  people: [person.alex, person.sam]
+  people_display: initial
+  alarm: alarm_control_panel.house
+  front_door: binary_sensor.front_door
+  windows: [binary_sensor.living_room_window, binary_sensor.kitchen_window]
+  # layout: auto                         # auto (Handyansicht unter 700 Pixeln), tablet oder phone
+  # idle_clock:                          # Uhr bei längerer Abwesenheit im Raum
+  #   presence: binary_sensor.room_presence   # on bei Anwesenheit, ohne Sensor keine Ruheuhr
+  #   minutes: 5                                  # 1 bis 60
+  # auto_rotate:                         # automatischer Seitenwechsel (standardmäßig aus)
+  #   enabled: true
+  #   idle_seconds: 60                   # Anzeigedauer in Sekunden (5 bis 3600)
+  #   after_touch_seconds: 300           # Wartezeit nach Berührung oder Seitenwechsel in Sekunden (5 bis 86400)
+home:
+  energy_card:
+    solar_power: sensor.solar_power
+    house_power: sensor.house_power
+    battery_soc: sensor.battery_level
+  today:
+    - label: Solar
+      icon: sun
+      entity: sensor.solar_energy_today
+    - label: Prognose
+      icon: cloud
+      entity: sensor.forecast_remaining_today
+    - label: Morgen
+      icon: sun
+      entity: sensor.forecast_tomorrow
+    - label: Bezug
+      icon: down
+      entity: sensor.grid_import_today
+      tone: bad
+    - label: Einspeisung
+      icon: up
+      entity: sensor.grid_export_today
+      tone: good
+    - label: Kosten
+      icon: eur
+      entity: sensor.energy_cost_today
+      tone: bad
+    - label: Wasser
+      icon: drop
+      entity: sensor.water_today
+  price: input_number.electricity_price
+  quick_actions:
+    - type: script
+      label: "Essen fertig"
+      icon: dish
+      entity: script.dinner_ready
+      subtitle: Ansage
+    - type: shopping
+    - type: more_info
+      entity: vacuum.robot
+      label: Saugen
+    - type: more_info
+      entity: alarm_control_panel.house
+      label: Alarm
+  shopping: todo.shopping
+  calendar: true            # „Demnächst“ benötigt family.calendars. Zum Ausblenden false setzen.
+  room_panel:
+    title: Küche
+    motion: binary_sensor.kitchen_occupancy
+    lights:
+      - name: Decke
+        entity: light.kitchen
+      - name: Arbeitsfläche
+        entity: light.kitchen_counter
+      - name: Abzug
+        entity: switch.kitchen_hood
+        icon: hood
+        all_off: false
+    heating:
+      - name: Erdgeschoss
+        entity: climate.home
+      - name: Obergeschoss
+        entity: climate.upstairs
+    boost:
+      start: script.heating_boost
+      cancel: script.heating_boost_cancel
+      timer: timer.heating_boost
+      label: "1 Std."
+    appliances:
+      - name: Waschmaschine
+        icon: washer
+        colour: "#4aa3ff"
+        state: sensor.washer_state
+        finish: sensor.washer_finish
+      - name: Geschirrspüler
+        icon: dish
+        colour: "#ffb02e"
+        state: sensor.dishwasher_state
+      - name: Backofen
+        icon: oven
+        colour: "#ff6a3d"
+        state: sensor.oven_state
+        temperature: sensor.oven_current_temp
+        setpoint: sensor.oven_target_temp
+    fridge:
+      door: binary_sensor.fridge_door
+      fridge_temp: sensor.fridge_temperature
+      freezer_temp: sensor.freezer_temperature
+  house:
+    floors:
+      - name: "Erdgeschoss"
+        rooms:
+          - name: "Wohnzimmer"
+            rect: [0, 0, 5, 6]
+            temperature: sensor.living_room_temperature
+            presence: binary_sensor.living_room_presence
+          - name: Küche
+            rect: [5, 0, 5, 3.5]
+            temperature: sensor.kitchen_temperature
+            presence: binary_sensor.room_presence
+          - name: Flur
+            rect: [5, 3.5, 5, 2.5]
+      - name: "Obergeschoss"
+        rooms:
+          - name: Schlafzimmer
+            rect: [0, 0, 5, 6]
+            temperature: sensor.bedroom_temperature
+            presence: binary_sensor.bedroom_presence
+          - name: "Schlafzimmer 2"
+            rect: [5, 0, 5, 3.2]
+          - name: Badezimmer
+            rect: [5, 3.2, 5, 2.8]
+energy:
+  solar_power: sensor.solar_power
+  pv_strings:
+    - name: Ost
+      entity: sensor.pv_east_power
+      panels: 8
+    - name: West
+      entity: sensor.pv_west_power
+      panels: 4
+  panels:
+    rows: 3
+    columns: 4
+  house_power: sensor.house_power
+  battery_power: sensor.battery_power
+  grid:
+    mode: entity
+    entity: sensor.grid_power
+    positive: import
+  battery:
+    soc: [sensor.battery_level]
+    capacity_kwh: 9.5
+    reserve_pct: 10
+  today:
+    solar_yield: sensor.solar_energy_today
+    grid_import: sensor.grid_import_today
+    grid_export: sensor.grid_export_today
+    net_cost: sensor.energy_cost_today
+  price: input_number.electricity_price
+  forecast:
+    days: [sensor.forecast_today, sensor.forecast_tomorrow, sensor.forecast_day_3, sensor.forecast_day_4]
+    remaining_today: sensor.forecast_remaining_today
+  consumers:
+    heat_pump:
+      power: sensor.heatpump_power
+      today: sensor.heat_pump_energy_today
+      month: sensor.heat_pump_energy_month
+    appliances: [Waschmaschine, Geschirrspüler]
+  health:
+    inverter_online_from: [sensor.solar_power]
+    frequency: sensor.grid_frequency
+living:
+  title: "Wohnzimmer"
+  presence: binary_sensor.living_room_presence
+  temperature: sensor.living_room_temperature
+  humidity: sensor.living_room_humidity
+  openings:
+    - name: Fenster
+      entity: binary_sensor.living_room_window
+      icon: window
+    - name: "Terrassentür"
+      entity: binary_sensor.patio_door
+      icon: door
+  blinds:
+    cover: cover.lounge_blinds
+  speaker:
+    media_player: media_player.living_room_speaker
+    label: Lautsprecher
+  tv:
+    media_player: media_player.tv
+    inputs:
+      - label: "HDMI 1"
+        script: script.tv_hdmi_1
+        source: "HDMI 1"
+      - label: "HDMI 2"
+        script: script.tv_hdmi_2
+        source: "HDMI 2"
+  streamers:
+    devices:
+      - name: Streamer
+        media_player: media_player.streamer
+        remote: remote.streamer
+        launch: android
+  scenes:
+    - name: Entspannen
+      icon: fire
+      colour: "#e8892b"
+      scene: scene.relax
+    - name: Hell
+      icon: bulb
+      colour: "#e0a02e"
+      scene: scene.bright
+  lights:
+    - name: Decke
+      entity: light.living_room_ceiling
+      colour: true
+      render: ceiling
+    - name: "Stehlampe"
+      entity: light.living_room_lamp
+      icon: lamp
+      colour: true
+      render: floor_lamp
+  apps:
+    - name: Video
+      icon: play
+      colour: "#e5483d"
+      package: com.example.video
+    - name: Musik
+      icon: music
+      colour: "#1ed760"
+      package: com.example.music
+    - name: Alle schließen
+      icon: close
+      close_all: true
+climate:
+  weather: weather.home
+  thermostats:
+    - { entity: climate.ground_floor, name: Erdgeschoss, step: 0.5 }
+    - { entity: climate.first_floor, name: Obergeschoss }
+  # boost: { start: script.heating_boost, cancel: script.heating_boost_cancel, timer: timer.heating_boost, label: 1 Std. }   # leer übernimmt das Schnellheizen von der Startseite
+  rooms:                    # leer übernimmt die Raumtemperaturen aus dem Hausplan
+    - { name: Wohnzimmer, temperature: sensor.living_room_temperature }
+    - { name: Küche, temperature: sensor.kitchen_temperature }
+family:
+  shopping: todo.shopping
+  todo: todo.chores         # zweite Liste, nur bei Angabe sichtbar
+  calendars:
+    - { entity: calendar.household, name: Haushalt }
+    - { entity: calendar.birthdays, name: Geburtstage }
+  bins:
+    - { entity: calendar.bin_black, label: Restmüll, colour: black }
+    - { entity: calendar.bin_brown, label: Biomüll, colour: brown }
+    - { entity: calendar.bin_green, label: Grüne Tonne, colour: "#3f7a3a" }   # black, brown, green oder Hex-Farbwert
+  reminders: true           # Erinnerungen nur mit aktiviertem Nova-Assistenten
+security:
+  openings:
+    - area: Türen
+      sensors:
+        - name: Eingang
+          label: "Haustür"
+          entity: binary_sensor.front_door
+        - name: Terrasse
+          label: "Terrassentür"
+          entity: binary_sensor.patio_door
+    - area: "Wohnzimmer"
+      sensors:
+        - name: Fenster
+          label: "Wohnzimmerfenster"
+          entity: binary_sensor.living_room_window
+  presence:
+    - floor: "Erdgeschoss"
+      rooms:
+        - name: "Wohnzimmer"
+          entities: [binary_sensor.living_room_presence]
+        - name: Küche
+          entities: [binary_sensor.room_presence]
+    - floor: "Obergeschoss"
+      rooms:
+        - name: Schlafzimmer
+          entities: [binary_sensor.bedroom_presence]
+        - name: Flur
+          entities: [binary_sensor.landing_motion]
+          wording: motion
+  cameras:
+    - name: Eingang
+      camera: camera.front
+      motion: binary_sensor.front_motion
+      person: binary_sensor.front_person
+    - name: Garten
+      camera: camera.garden
+      motion: binary_sensor.garden_motion
+  doorbell: binary_sensor.doorbell
+  batteries:
+    - name: "Haustürsensor"
+      entity: sensor.front_door_battery
+    - name: "Bewegungsmelder Flur"
+      entity: sensor.landing_motion_battery
+  hubs:
+    - name: "Alarmzentrale"
+      entity: binary_sensor.alarm_hub_connected
+      ok_state: "on"
+      ok_label: Online
+vacuum:
+  vacuums:
+    - name: "Saugroboter"
+      entity: vacuum.robot
+      settings:
+        - label: Saugstärke
+          entity: select.robot_suction
+          kind: opt
+      schedule:
+        - automation: automation.vacuum_weekdays
+          label: "Werktags um 10 Uhr"
+          at: "10:00"
+          weekdays: [1, 2, 3, 4, 5]
+          detail: "when everyone is out"
+      last_run: sensor.robot_last_clean
+    - name: "Saugroboter oben"
+      entity: vacuum.upstairs
+system:
+  host:
+    uptime: sensor.uptime
+    cpu: sensor.processor_use
+    memory: sensor.memory_use
+    disk: sensor.disk_use
+    cpu_temperature: sensor.processor_temperature
+  updates:
+    core: update.home_assistant_core_update
+  backups:
+    last: sensor.backup_last
+    next: sensor.backup_next
+  connections:
+    - name: Internet
+      entity: binary_sensor.internet
+      ok_state: "on"
+      ok_label: Online
+      other_label: Offline
+  watch:
+    - name: Regeneriersalz
+      entity: sensor.example_softener_salt
+      below: 20
+    - name: Heizungsdruck
+      entity: sensor.example_boiler_pressure
+      below: 1
+      above: 2.5
+  proxmox:
+    enabled: true
+    updates: sensor.example_host_updates
+    install_script: script.example_install_host_updates # eigenes Skript
+    restart_needed: binary_sensor.example_host_restart_needed
+    restart: button.example_host_restart
+  debug_panel: true
+
+
+# Die Raumübersicht verwendet die in Home Assistant angelegten Bereiche.
+rooms:
+  auto: true
+
+# Ladepunkt mit beispielhaften EVCC-Sensoren. Andere Entitäten sind ebenfalls möglich.
+ev:
+  power: sensor.evcc_garage_charge_power
+  soc: sensor.evcc_garage_vehicle_soc
+  controls: false

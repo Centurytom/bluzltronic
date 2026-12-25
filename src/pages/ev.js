@@ -1,4 +1,5 @@
 /* One Home Assistant charge point. All controls are opt-in, like the editor mappings. */
+import { GERMAN } from '../locale.js';
 import { registerPage } from '../core.js';
 import { esc, icon, isEnt, bad, hm } from '../util.js';
 import { ENERGY as E } from '../theme/fixed.js';
@@ -29,7 +30,7 @@ const EN = {
   pv:'Solar only', minpv:'Min. + solar', now:'Fast charge', smart:'Smart', auto:'Automatic',
   solarKwh:'from solar', active:'Active', current:'Current', sessionKwh:'Session', details:'Details',
 };
-const words = s => /^de\b/i.test(s.lang()) ? DE : EN;
+const words = () => GERMAN ? DE : EN;
 const label = (t, value) => Object.hasOwn(t, value) ? t[value] : String(value).replaceAll('_',' ');
 const fmt = (s, n, digits = 1, min = 0) => n == null ? '–' :
   n.toLocaleString(s.lang(), {maximumFractionDigits:digits, minimumFractionDigits:min});

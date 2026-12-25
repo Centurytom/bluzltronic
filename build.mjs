@@ -1,4 +1,4 @@
-/* Bundles src/ into dist/oriel.js (minified). Usage: node build.mjs [--watch] [--dev]
+/* Bundles src/ into automatic, German and English modules (minified). Usage: node build.mjs [--watch] [--dev]
    --dev keeps the output readable. */
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
@@ -20,9 +20,13 @@ const opts = {
   logLevel: 'info',
 };
 
-if (process.argv.includes('--watch')) {
-  const ctx = await esbuild.context(opts);
-  await ctx.watch();
-} else {
-  await esbuild.build(opts);
+for (const lang of ['auto', 'de', 'en']) {
+  const options = { ...opts, define: { __ORIEL_LANGUAGE__: JSON.stringify(lang) },
+    outfile: lang === 'auto' ? opts.outfile : `dist/oriel-${lang}.js` };
+  if (process.argv.includes('--watch')) {
+    const ctx = await esbuild.context(options);
+    await ctx.watch();
+  } else {
+    await esbuild.build(options);
+  }
 }

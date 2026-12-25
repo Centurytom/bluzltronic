@@ -1,5 +1,6 @@
 /* System page: pure logic, no DOM. How each watched thing is drawn, whether a connection is OK, host values running
    high, low batteries and unavailable entities, the things to watch, what "needs you", the headline, and where things sit round the tower. */
+import { decimal, GERMAN } from '../locale.js';
 import { S, t } from '../strings.js';
 import { bad, isEnt } from '../util.js';
 
@@ -74,7 +75,7 @@ export function watchRows(list, st) {
   const lim = (v) => (v === undefined || v === null || String(v).trim() === '' || !Number.isFinite(Number(v)) ? null : Number(v));
   const rows = (Array.isArray(list) ? list : []).filter((x) => x && isEnt(x.entity)).map((x) => {
     const s = st(x.entity), a = (s && s.attributes) || {}, v = lim(s && s.state), lo = lim(x.below), hi = lim(x.above), u = a.unit_of_measurement || '';
-    return { name: x.name || a.friendly_name || x.entity, entity: x.entity, text: v === null ? S.not_reporting_cap : +v.toFixed(2) + (u && !/^[%°]/.test(u) ? ' ' : '') + u,
+    return { name: x.name || a.friendly_name || x.entity, entity: x.entity, text: v === null ? S.not_reporting_cap : decimal(+v.toFixed(2)) + (u && !/^[%°]/.test(u) ? ' ' : '') + u,
       state: v === null ? 'gone' : (lo !== null && v < lo) || (hi !== null && v > hi) ? 'past' : 'ok' };
   });
   return rows.filter((r) => r.state === 'past').concat(rows.filter((r) => r.state !== 'past'));
@@ -89,7 +90,7 @@ export function needs({ updates = 0, stale = false, conns = [], high = [], low =
   if (px && px.updates && px.updates.kind === 'bad') out.push(S.px_item_bad);
   if (px && px.restart === 'yes') out.push(S.px_item_restart);
   if (stale) out.push(S.backups_stale);
-  conns.filter((c) => !c.ok).forEach((c) => out.push(t('sy_item_conn', { n: c.name, s: c.reporting ? String(c.other || S.offline).toLowerCase() : S.not_reporting_cap.toLowerCase() })));
+  conns.filter((c) => !c.ok).forEach((c) => out.push(t('sy_item_conn', { n: c.name, s: GERMAN ? (c.reporting ? c.other || S.offline : S.not_reporting_cap) : c.reporting ? String(c.other || S.offline).toLowerCase() : S.not_reporting_cap.toLowerCase() })));
   high.forEach((h) => out.push(t('sy_item_host', { what: HOST_WORD()[h.key] || h.key, v: Math.round(h.v) })));
   if (low.length === 1) out.push(t('sy_item_batt', { n: low[0][0], v: Math.round(low[0][1]) }));
   else if (low.length > 1) out.push(t('sy_item_batts', { n: low.length }));

@@ -1,9 +1,10 @@
 /* Energy page: live flow, battery, today, house use chart, solar forecast, big consumers and a health strip.
    Read-only: it never calls a service. Everything comes from config.energy. */
+import { fixed } from '../locale.js';
 import { registerPage } from '../core.js';
 import { S, t } from '../strings.js';
 import { hasEntities } from '../config.js';
-import { isEnt, cap, pad, hm, esc, el, parseHistory, binsOf, wattHours } from '../util.js';
+import { isEnt, tidy, pad, hm, esc, el, parseHistory, binsOf, wattHours } from '../util.js';
 import { ENERGY, STRING_COL } from '../theme/fixed.js';
 import { houseArt, solarArt, gridArt, battArt, battLevel } from './energy-art.js';
 import { flowSplit, rankConsumers, sumChanges, sumDevices, fmtPower, isHeatPump } from './energy-data.js';
@@ -26,10 +27,10 @@ const P = {
 const devIcon = (n) => { const s = n.toLowerCase(); return /heat ?pump/.test(s) ? 'heatp' : /wash/.test(s) ? 'washer' : /dry/.test(s) ? 'dryer' : /dish/.test(s) ? 'dish' : /oven|cook|hob/.test(s) ? 'oven' : /fridge|freez/.test(s) ? 'fridge' : 'plug'; };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || P.bolt}"/></svg>`;
 const sv = el;
-const k2 = (v) => v.toFixed(2);
+const k2 = (v) => fixed(v, 2);
 /* an amount that shows as zero (0.00 kW, £0.00) gets the class z: dimmed on the phone */
 const zero = (el) => el.classList.toggle('z', /\d/.test(el.textContent) && !/[1-9]/.test(el.textContent));
-const nice = (s) => cap(String(s).replace(/_/g, ' '));
+const nice = tidy;
 
 const CSS = `
 #pgEnergy .abs{position:absolute}
@@ -105,6 +106,8 @@ const CSS = `
 #enTg .tl{height:auto;border-radius:20px;padding:7px 14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;min-width:0;color:rgb(var(--oriel-ink))}
 #enTg .tl small{font-size:12px;line-height:1.2;color:rgba(var(--oriel-ink),var(--oriel-soft,.62));display:flex;align-items:center;gap:6px;white-space:nowrap}
 #enTg .tl small i{width:7px;height:7px;border-radius:50%;display:block;flex:none} #enTg .tl small span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#enTg .tl:has(#enSc:not(.hide)){padding-inline:9px}
+#enTg .tl small:has(#enSc:not(.hide)){gap:4px}
 #enTg .tl small .stc{flex:none;margin-left:auto}
 #enTg .tl b{font-weight:300;font-size:23px;line-height:1;white-space:nowrap}
 #enTg .tl b em{font-style:normal;font-size:12px;color:rgba(var(--oriel-ink),var(--oriel-soft,.62));margin-left:3px}
@@ -116,7 +119,7 @@ const CSS = `
 #enFTxt span{position:relative;cursor:pointer}
 #enFc .bands{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;color:rgba(var(--oriel-ink),var(--oriel-soft,.62))}
 #enFc .bands span{display:flex;align-items:center;gap:5px}#enFc .bands i{width:9px;height:9px;border-radius:50%;display:block}
-#enChart .k{font-size:12.5px;margin-top:4px;display:flex;gap:10px;white-space:nowrap;color:rgba(var(--oriel-on-dark),.6)}
+#enChart .k{font-size:12.5px;margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 10px;white-space:nowrap;color:rgba(var(--oriel-on-dark),.6)}
 #enChart .k b{font-weight:400;color:rgb(var(--oriel-on-dark))}
 #enChart .k small{font-size:12.5px}
 #enChart .u{color:rgb(var(--oriel-accent))}
@@ -340,7 +343,7 @@ const EnergyExt = {
     this._enConsRows(top.map((x) => ({ kind: 'dev', name: x.name, icon: devIcon(x.name), entity: x.power || x.energy, energy: x.energy, power: x.power })), S.en_from_energy, all.length);
     const max = Math.max(0.01, ...top.map((x) => x.kwh || 0));
     E.rows.forEach((r, i) => { const x = top[i]; if (!x || r.kind !== 'dev') return;
-      r.s.innerHTML = (x.kwh === null ? '–' : x.kwh.toFixed(1) + ' kWh') + `<em>${x.kw === null ? '' : esc(k2(x.kw) + ' kW')}</em>`;
+      r.s.innerHTML = (x.kwh === null ? '–' : fixed(x.kwh, 1) + ' kWh') + `<em>${x.kw === null ? '' : esc(k2(x.kw) + ' kW')}</em>`;
       r.fill.style.width = (x.kwh === null ? 0 : Math.round(x.kwh / max * 100)) + '%'; r.bar.classList.toggle('hide', x.kwh === null); r.d.classList.toggle('run', x.kw !== null && x.kw > 0.05); });
   },
 
@@ -373,11 +376,11 @@ const EnergyExt = {
     const max = Math.max(0.01, ...list.map((x) => x.kwh || 0)), sum = sumDevices(list), mo = this._enKwh(hp.month);
     E.all.rows.forEach((r) => {
       const x = list.find((y) => y.energy === r.id);
-      r.kw.textContent = x.kw === null ? '–' : fmtPower(x.kw); r.kwh.textContent = x.kwh === null ? '–' : x.kwh.toFixed(1) + ' kWh';
+      r.kw.textContent = x.kw === null ? '–' : fmtPower(x.kw); r.kwh.textContent = x.kwh === null ? '–' : fixed(x.kwh, 1) + ' kWh';
       r.fill.style.width = Math.round((x.kwh || 0) / max * 100) + '%'; r.d.classList.toggle('run', x.kw !== null && x.kw > 0.05);
       if (r.m) r.m.textContent = mo === null ? '–' : t('en_kwh_month', { n: +mo.toFixed(1) });
     });
-    $('enAllS').textContent = [sum.kw === null ? '' : t('en_kw_now', { v: fmtPower(sum.kw) }), sum.kwh === null ? '' : t('kwh_today', { v: sum.kwh.toFixed(1) })].filter(Boolean).join(' · ');
+    $('enAllS').textContent = [sum.kw === null ? '' : t('en_kw_now', { v: fmtPower(sum.kw) }), sum.kwh === null ? '' : t('kwh_today', { v: fixed(sum.kwh, 1) })].filter(Boolean).join(' · ');
   },
 
   /* ---------- helpers ---------- */
@@ -456,12 +459,12 @@ const EnergyExt = {
     $('enBLv').setAttribute('points', battLevel(soc || 0));
     $('enBRes').style.left = res + '%'; $('enBRes').classList.toggle('hide', !res); $('enBResT').textContent = res ? t('reserve_pct', { n: res }) : '';
     $('enBState').textContent = B === null ? '–' : B > T ? t('charging_kw', { kw: k2(B) }) : B < -T ? t('discharging_kw', { kw: k2(-B) }) : S.idle;
-    $('enBKwh').textContent = soc === null || !capk ? '' : t('kwh_of', { a: (soc / 100 * capk).toFixed(1), b: Math.round(capk * 10) / 10 });
+    $('enBKwh').textContent = soc === null || !capk ? '' : t('kwh_of', { a: fixed((soc / 100 * capk), 1), b: Math.round(capk * 10) / 10 });
     let est = '';
     if (capk && soc !== null && B !== null && B > T && soc < 99.5) { const m = Math.round((100 - soc) / 100 * capk / B * 60); est = t('full_in', { h: Math.floor(m / 60), m: pad(m % 60), at: hm(new Date(now.getTime() + m * 60000)) }); }
     else if (capk && soc !== null && B !== null && B < -T && soc > res) { const m = Math.round((soc - res) / 100 * capk / -B * 60); est = t('reserve_in', { h: Math.floor(m / 60), m: pad(m % 60), at: hm(new Date(now.getTime() + m * 60000)) }); }
     $('enEst').textContent = est;
-    const kwhT = (id) => { const v = this._enKwh(id); return v === null ? '–' : v.toFixed(1) + ' kWh'; };
+    const kwhT = (id) => { const v = this._enKwh(id); return v === null ? '–' : fixed(v, 1) + ' kWh'; };
     $('enBCh').textContent = kwhT(c.today.battery_charged); $('enBDis').textContent = kwhT(c.today.battery_discharged);
     let cyc = null;
     E.packs.forEach((pk) => {
@@ -480,7 +483,7 @@ const EnergyExt = {
       if (tl.x[3]) { tl.d.classList.toggle('good', (tl.x[3] === 'good') !== (v < 0)); tl.d.classList.toggle('bad', (tl.x[3] === 'bad') !== (v < 0)); }
       if (tl.kind === 'money') tl.b.textContent = this.money(v);
       else if (tl.kind === 'price') tl.b.innerHTML = esc(this.money(v)) + '<em>/kWh</em>';
-      else tl.b.innerHTML = v.toFixed(1) + '<em>kWh</em>';
+      else tl.b.innerHTML = fixed(v, 1) + '<em>kWh</em>';
       zero(tl.b);
     });
     const sc = Number(c.today.standing_charge), scEl = $('enSc'); /* the standing charge belongs to Net cost: shown only with that tile */
@@ -489,7 +492,7 @@ const EnergyExt = {
     // consumers
     if (E.cons) this._enConsDraw();
     (E.rows || []).forEach((r) => {
-      if (r.kind === 'hp') { const HP = c.consumers.heat_pump, kw = this._enKw(HP.power), kd = this.num(HP.today); r.s.innerHTML = (kw === null ? '–' : k2(kw) + ' kW') + (isEnt(HP.today) && kd !== null ? `<em>${esc(t('kwh_today', { v: kd.toFixed(1) }))}</em>` : ''); r.bar.classList.add('hide'); r.d.classList.toggle('run', kw !== null && kw > T); }
+      if (r.kind === 'hp') { const HP = c.consumers.heat_pump, kw = this._enKw(HP.power), kd = this.num(HP.today); r.s.innerHTML = (kw === null ? '–' : k2(kw) + ' kW') + (isEnt(HP.today) && kd !== null ? `<em>${esc(t('kwh_today', { v: fixed(kd, 1) }))}</em>` : ''); r.bar.classList.add('hide'); r.d.classList.toggle('run', kw !== null && kw > T); }
       else if (r.kind === 'app') { const s = this._appState(r.a); r.s.textContent = s.text; r.bar.classList.add('hide'); r.d.classList.toggle('run', !!s.run); }
     });
     this._enAllDraw();
@@ -503,7 +506,7 @@ const EnergyExt = {
     H2.mode.textContent = nice(sm(HL.operating_mode));
     H2.grid.textContent = sm(HL.grid_mode) === 'grid' ? S.grid_connected : t('grid_mode', { v: sm(HL.grid_mode).replace(/_/g, ' ') });
     H2.feed.textContent = t('feed_in', { v: sm(HL.feed_in_mode).replace(/_/g, ' ') });
-    H2.hz.textContent = [isEnt(HL.frequency) ? (hz === null ? '–' : hz.toFixed(2) + ' Hz') : '', isEnt(HL.voltage) ? (vt === null ? '–' : Math.round(vt) + ' V') : ''].filter(Boolean).join(' · ');
+    H2.hz.textContent = [isEnt(HL.frequency) ? (hz === null ? '–' : fixed(hz, 2) + ' Hz') : '', isEnt(HL.voltage) ? (vt === null ? '–' : Math.round(vt) + ' V') : ''].filter(Boolean).join(' · ');
     H2.tmp.textContent = t('inverter_temp', { v: it === null ? '–' : Math.round(it) + '°C' });
     H2.fos.innerHTML = ic('leaf') + esc(t('fossil', { v: fo === null ? '–' : Math.round(fo) + '%' }));
     if (!E.busy && isEnt(this._enHouse()) && (!E.hist || now - E.histAt > 300000)) this._enLoad();
@@ -518,8 +521,8 @@ const EnergyExt = {
     const fh = pw ? 142 : this._enFit($('enFc'), $('enFcS'), 86);
     const vals = days.map((id) => this._enKwh(id)), sig = vals.map((v) => (v === null ? '' : v.toFixed(1))).join() + '|' + (this._enKwh(solY) || 0).toFixed(1) + '|' + now.getDate() + '|' + pw + '|' + fh;
     const left = this._enKwh(FC.remaining_today), tom = vals[1];
-    $('enFLeft').textContent = t('left_today', { v: left === null ? '–' : left.toFixed(1) });
-    $('enFTom').textContent = t('tomorrow_kwh', { v: tom === null || tom === undefined ? '–' : tom.toFixed(1) });
+    $('enFLeft').textContent = t('left_today', { v: left === null ? '–' : fixed(left, 1) });
+    $('enFTom').textContent = t('tomorrow_kwh', { v: tom === null || tom === undefined ? '–' : fixed(tom, 1) });
     const p0 = Date.parse(this.sv(FC.peak_today)), p1 = Date.parse(this.sv(FC.peak_tomorrow));
     let txt = '–';
     if (Number.isFinite(p0) && p0 > now.getTime()) txt = t('best_time', { t: hm(new Date(p0)) });
@@ -538,7 +541,7 @@ const EnergyExt = {
         sv('rect', { x, y: base - h, width: bw, height: h, rx: 6, fill: col(vv), opacity: .9 }, s);
         if (i === 0 && gen !== null && gen > 0.05) { const h0 = Math.min(gen, vv) / max * BH; sv('rect', { x, y: base - h0, width: bw, height: h0, rx: 6, fill: 'rgba(var(--oriel-glass),.55)' }, s); }
       }
-      const tx = sv('text', { x: x + bw / 2, y: base - h - 6, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 500, 'font-family': 'Outfit,sans-serif', fill: 'rgb(var(--oriel-ink))' }, s); tx.textContent = v === null ? '–' : vv.toFixed(1);
+      const tx = sv('text', { x: x + bw / 2, y: base - h - 6, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 500, 'font-family': 'Outfit,sans-serif', fill: 'rgb(var(--oriel-ink))' }, s); tx.textContent = v === null ? '–' : fixed(vv, 1);
       const d = new Date(now.getTime() + i * 86400000), l = sv('text', { x: x + bw / 2, y: base + 18, 'text-anchor': 'middle', 'font-size': 12, 'font-family': 'Outfit,sans-serif', fill: 'rgba(var(--oriel-ink),var(--oriel-soft,.62))' }, s);
       let wd; try { wd = d.toLocaleDateString(this.lang(), { weekday: 'short' }); } catch (e) { wd = ''; }
       l.textContent = i === 0 ? S.today : wd;
@@ -574,9 +577,9 @@ const EnergyExt = {
     const pw = this._phone ? Math.max(260, ($('enChart').clientWidth || 342) - 32) : 0; /* phone: drawn at the card's real width so the labels stay 12 px */
     const ch = pw ? 122 : this._enFit($('enChart'), $('enCh'), 88);
     if (!h) { if (!pw) { $('enCh').setAttribute('height', ch); $('enCh').setAttribute('viewBox', `0 0 340 ${ch}`); } return; } /* no history yet: the empty drawing still fits its card */
-    const bin = Math.floor((now.getHours() * 60 + now.getMinutes()) / 180), sig = bin + '|' + h.total.toFixed(1) + '|' + E.histAt + '|' + pw + '|' + ch;
+    const bin = Math.floor((now.getHours() * 60 + now.getMinutes()) / 180), sig = bin + '|' + fixed(h.total, 1) + '|' + E.histAt + '|' + pw + '|' + ch;
     if (E.chartSig === sig) return; E.chartSig = sig;
-    $('enCTot').textContent = h.total.toFixed(1); zero($('enCTot'));
+    $('enCTot').textContent = fixed(h.total, 1); zero($('enCTot'));
     const up = $('enCUp');
     if (h.ySoFar > 0.05) { const pct = Math.round((h.total / h.ySoFar - 1) * 100); up.textContent = t(pct < 0 ? 'vs_yesterday_less' : 'vs_yesterday_more', { pct: Math.abs(pct) }); up.style.color = pct <= 0 ? ENERGY.trendDown : ENERGY.trendUp; } else up.textContent = '';
     const s = $('enCh'); s.innerHTML = '';

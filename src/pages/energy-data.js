@@ -4,6 +4,7 @@
 const T = 0.05; /* kW under this counts as nothing */
 const pos = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
 
+import { fixed } from '../locale.js';
 /* solar, house: kW (null when unknown); battery: kW, + charging; grid: kW, + importing.
    Returns each flow in kW, the spare solar going to the grid, and each source's share of the house's use (0..1; they add to 1 when every source is known). */
 export function flowSplit({ solar, house, battery, grid }) {
@@ -64,6 +65,6 @@ export function sumDevices(rows) {
 }
 export function fmtPower(kw) {
   if (!Number.isFinite(kw)) return '–'; const w = Math.round(kw * 1000);
-  return Math.abs(w) < 1000 ? `${w} W` : `${(w / 1000).toFixed(2)} kW`;
+  return Math.abs(w) < 1000 ? `${w} W` : `${fixed((w / 1000), 2)} kW`;
 }
 export function isHeatPump(row, hp) { return (!!hp.power && row.power === hp.power) || (!!hp.today && row.energy === hp.today); }

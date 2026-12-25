@@ -1,6 +1,7 @@
 /* Oriel core: the custom element, header, rail, page switcher and the Home page.
    Renders a fixed 1280x800 canvas, widened up to 1700 and scaled to fit the panel view.
    Pages register themselves with registerPage(); a page shows in the rail only when it is configured. */
+import { language, fixed, decimal, GERMAN } from './locale.js';
 import { VERSION } from './version.js';
 import { S, t } from './strings.js';
 import { normalise, hasEntities } from './config.js';
@@ -162,7 +163,7 @@ const HTML = `
   <div id="pages">
   <div id="pgHome" class="page">
     <div id="greet" class="abs"><div class="d" id="gDate"></div><h1 id="gHi"></h1></div>
-    <div id="setup" class="abs glass hide"><b>${esc(S.setup_title)}</b><p>${esc(S.setup_text)}</p><a href="https://github.com/Centurytom/oriel#quick-start" target="_blank" rel="noopener noreferrer">${esc(S.setup_link)}</a></div>
+    <div id="setup" class="abs glass hide"><b>${esc(S.setup_title)}</b><p>${esc(S.setup_text)}</p><a href="https://github.com/Centurytom/oriel${GERMAN ? '/blob/main/docs/deutsch.md' : '#quick-start'}" target="_blank" rel="noopener noreferrer">${esc(S.setup_link)}</a></div>
     <svg id="stage" class="abs" viewBox="-320 -300 800 840"></svg>
     <div id="energy" class="abs black">
       <div class="t"><span>${esc(S.energy)}</span><span style="color:rgb(var(--oriel-accent))">${icon('bolt')}</span></div>
@@ -330,23 +331,23 @@ export class OrielShell extends HTMLElement {
   override(key, val, ms = 2000) { this._ov[key] = { val, until: Date.now() + ms }; }
   /* an override holds until Home Assistant reports the same value (or its time runs out); then the real value shows again */
   ov(key, real) { const o = this._ov[key]; if (o && o.until > Date.now() && real != null && Number(real) === Number(o.val)) { delete this._ov[key]; return real; } return o && o.until > Date.now() ? o.val : real; }
-  lang() { const h = this._h; return (h && ((h.locale && h.locale.language) || h.language)) || 'en-GB'; }
+  lang() { return language(this._h); }
   currency() { const c = this._c.general.currency; return c && c !== 'auto' ? c : (this._h && this._h.config && this._h.config.currency) || ''; }
   money(v, digits = 2) {
     const cur = this.currency();
-    if (!cur) return v.toFixed(digits);
+    if (!cur) return fixed(v, digits);
     try { return new Intl.NumberFormat(this.lang(), { style: 'currency', currency: cur, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v); }
-    catch (e) { return v.toFixed(digits); }
+    catch (e) { return fixed(v, digits); }
   }
   fmt(id) {
     const s = this.st(id); if (!s) return { n: '–', u: '' };
     const v = parseFloat(s.state); if (!Number.isFinite(v)) return { n: '–', u: '' };
     const u = s.attributes.unit_of_measurement || '';
-    if (u === 'W') return { n: (v / 1000).toFixed(2), u: 'kW' };
-    if (u === 'kWh') return { n: v < 10 ? v.toFixed(2) : v.toFixed(1), u };
+    if (u === 'W') return { n: fixed((v / 1000), 2), u: 'kW' };
+    if (u === 'kWh') return { n: v < 10 ? fixed(v, 2) : fixed(v, 1), u };
     if (/^[€$£¥₹]$|^[A-Z]{3}$/.test(u)) return { n: this.money(v), u: '' };
     if (u === 'L') return { n: String(Math.round(v)), u };
-    return { n: Math.abs(v) < 10 ? v.toFixed(1) : String(Math.round(v)), u };
+    return { n: Math.abs(v) < 10 ? fixed(v, 1) : String(Math.round(v)), u };
   }
   /* tap and keyboard (Enter/Space) on a non-button element */
   tap(node, fn) {
@@ -425,8 +426,8 @@ export class OrielShell extends HTMLElement {
     const st = this.st(entity), on = st && !bad(st.state) && st.state !== 'off';
     b.classList.toggle('on', !!on);
     b.title = this.name(entity);
-    b.lastChild.textContent = !st || bad(st.state) ? '–' : !on ? (/^de/i.test(this.lang()) ? 'Aus' : 'Off') :
-      Number.isFinite(st.attributes.temperature) ? st.attributes.temperature + '°' : st.state;
+    b.lastChild.textContent = !st || bad(st.state) ? '–' : !on ? S.off :
+      Number.isFinite(st.attributes.temperature) ? decimal(st.attributes.temperature) + '°' : tidy(st.state);
     b.setAttribute('aria-label', b.title + ' · ' + b.lastChild.textContent);
   }
   _bindPageLink(el, def) {
@@ -696,7 +697,7 @@ export class OrielShell extends HTMLElement {
   _heatRead(id) {
     const s = this.st(id); if (!s) return { v: '–', sub: '–' };
     const tt = this.ov('t:' + id, s.attributes.temperature), cur = s.attributes.current_temperature, act = s.attributes.hvac_action;
-    return { v: tt != null ? Number(tt).toFixed(1) + '°' : '–', sub: (act ? cap(act) : cap(s.state)) + (cur != null ? ' · ' + t('now_temp', { t: Number(cur).toFixed(1) }) : '') };
+    return { v: tt != null ? fixed(Number(tt), 1) + '°' : '–', sub: tidy(act || s.state) + (cur != null ? ' · ' + t('now_temp', { t: fixed(Number(cur), 1) }) : '') };
   }
   _renderHeat() {
     (this._heat || []).forEach(({ h, sub, v }) => { const r = this._heatRead(h.entity); v.textContent = r.v; sub.textContent = r.sub; });
@@ -769,7 +770,7 @@ export class OrielShell extends HTMLElement {
   }
   _renderEnergy() {
     const e = this._energy; if (!e || !this._built) return;
-    this.$('eKwh').textContent = e.todayTotal.toFixed(1);
+    this.$('eKwh').textContent = fixed(e.todayTotal, 1);
     const up = this.$('eUp');
     if (e.yesterdaySoFar > 0.05) {
       const pct = Math.round((e.todayTotal / e.yesterdaySoFar - 1) * 100);
@@ -870,8 +871,8 @@ export class OrielShell extends HTMLElement {
   _updateHome() {
     const H = this._c.home, R = H.room_panel, E = H.energy_card, $ = this.$;
     const sol = this.num(E.solar_power), pw = this.num(E.house_power), bat = this.num(E.battery_soc);
-    $('vSolar').textContent = sol != null ? (sol / 1000).toFixed(2) : '–';
-    $('vHome').textContent = pw != null ? (pw / 1000).toFixed(2) : '–';
+    $('vSolar').textContent = sol != null ? fixed((sol / 1000), 2) : '–';
+    $('vHome').textContent = pw != null ? fixed((pw / 1000), 2) : '–';
     $('vBat').textContent = bat != null ? Math.round(bat) : '–';
     $('batBar').style.transform = `translateX(${(bat != null ? clamp(bat, 0, 100) : 0) - 100}%)`;
     const price = this.num(H.price); $('price').textContent = price != null ? t('per_kwh', { price: this.money(price) }) : '–';

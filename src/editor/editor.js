@@ -5,7 +5,9 @@
 import { gallery, GALLERY_CSS } from './room-images.js';
 import { SECTIONS, EXAMPLE_HOUSE } from './schema.js';
 import { validate, detect, getPath, setPath } from './detect.js';
-import { ED, ROOM_DE, t } from '../strings.js';
+import { themeNames } from '../i18n/editor-de.js';
+import { GERMAN } from '../locale.js';
+import { ED, t } from '../strings.js';
 import { normalise, entitiesIn, DEFAULT_CONFIG } from '../config.js';
 import { PAGES } from '../core.js';
 import { esc } from '../util.js';
@@ -173,8 +175,7 @@ export class OrielShellEditor extends HTMLElement {
 
   /* ---------- labels ---------- */
   _text(key) {
-    const de = /^de/i.test(this._hass?.locale?.language || this._hass?.language || '');
-    return (de && ROOM_DE[key]) || ED[key];
+    return ED[key];
   }
   _label(sec, ctx, name) {
     const plain = ctx.replace(/\.\d+\./g, '.').replace(/\.\d+$/, '');
@@ -238,16 +239,17 @@ export class OrielShellEditor extends HTMLElement {
       const stops = [...(t.role.page || CLASSIC_PAGE).matchAll(/(rgb\(\d+,\d+,\d+\)|#[0-9a-f]{6})\s+\d+%/gi)].map((m) => m[1]);
       return `<span class="sw" aria-hidden="true" style="background:linear-gradient(160deg,${stops.join(',')})"><i style="background:rgba(${t.role.glass || ROLE.glass},${dark ? 0.35 : 0.55})"></i><u style="background:${r('accent')}"></u><s style="background:${r('dark-b')}"></s></span>`;
     };
+    const themeName = id => (GERMAN && themeNames[id]) || THEMES[id].name;
     const tagOf = (id) => (THEMES[id].style === 'dark' ? ED.theme_dark : ED.theme_light);
     const paintButton = () => {
       const raw = gen().theme, id = THEMES[raw] ? raw : DEFAULT_THEME, unknown = raw != null && raw !== '' && !THEMES[raw];
-      ddb.innerHTML = `${swatch(id)}<span class="nm"><b>${esc(unknown ? ED.theme_unknown.split('{id}').join(raw) : THEMES[id].name)}</b><span>${esc(tagOf(id))}${id === DEFAULT_THEME ? ' · ' + esc(ED.theme_default) : ''}</span></span><span aria-hidden="true">▾</span>`;
+      ddb.innerHTML = `${swatch(id)}<span class="nm"><b>${esc(unknown ? ED.theme_unknown.split('{id}').join(raw) : themeName(id))}</b><span>${esc(tagOf(id))}${id === DEFAULT_THEME ? ' · ' + esc(ED.theme_default) : ''}</span></span><span aria-hidden="true">▾</span>`;
     };
     const setOpen = (open) => {
       list.hidden = !open; ddb.setAttribute('aria-expanded', String(open));
       if (!open) return;
       const cur = THEMES[gen().theme] ? gen().theme : DEFAULT_THEME, ids = Object.keys(THEMES);
-      const opt = (id) => `<button type="button" class="opt" role="option" data-id="${id}" aria-selected="${id === cur}"><span class="tick" aria-hidden="true">${id === cur ? '✓' : ''}</span>${swatch(id)}<span class="nm"><b>${esc(THEMES[id].name)}</b></span><span class="ttag">${esc(tagOf(id))}</span></button>`;
+      const opt = (id) => `<button type="button" class="opt" role="option" data-id="${id}" aria-selected="${id === cur}"><span class="tick" aria-hidden="true">${id === cur ? '✓' : ''}</span>${swatch(id)}<span class="nm"><b>${esc(themeName(id))}</b></span><span class="ttag">${esc(tagOf(id))}</span></button>`;
       list.innerHTML = `<div class="lh">${esc(ED.theme_light)}</div>${ids.filter((i) => THEMES[i].style !== 'dark').map(opt).join('')}<div class="lh">${esc(ED.theme_dark)}</div>${ids.filter((i) => THEMES[i].style === 'dark').map(opt).join('')}`;
       list.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => {
         setPath(this._config, 'general.theme', b.dataset.id === DEFAULT_THEME ? undefined : b.dataset.id);
@@ -416,8 +418,8 @@ export class OrielShellEditor extends HTMLElement {
     if (!this._warnBox || !this._config) return;
     const ws = validate(this._config, this._hass);
     this._ws = ws;
-    const msg = (w) => t(w.kind === 'missing' ? 'w_missing' : w.kind === 'domain' ? 'w_domain' : w.kind === 'theme' ? 'w_theme' : w.kind === 'accent' ? 'w_accent' : 'w_format', { id: w.id, domains: (w.domains || []).join(' or ') });
-    const where = (w) => [ED['sec.' + w.where[0]] || w.where[0]].concat(w.where.slice(1).filter((x) => typeof x === 'string').map(human)).join(' › ');
+    const msg = (w) => t(w.kind === 'missing' ? 'w_missing' : w.kind === 'domain' ? 'w_domain' : w.kind === 'theme' ? 'w_theme' : w.kind === 'accent' ? 'w_accent' : 'w_format', { id: w.id, domains: (w.domains || []).join(GERMAN ? ' oder ' : ' or ') });
+    const where = (w) => [ED['sec.' + w.where[0]] || w.where[0]].concat(w.where.slice(1).filter((x) => typeof x === 'string').map(k => this._label(w.where[0], '', k))).join(' › ');
     const box = this._warnBox; box.innerHTML = '';
     box.style.display = ws.length ? '' : 'none';
     if (ws.length) {
@@ -452,7 +454,7 @@ export class OrielShellEditor extends HTMLElement {
       let shown = true;
       if (page && norm) { try { shown = !!page.enabled.call({ hass: this._hass }, norm); } catch (e) { shown = false; } }
       if (s.key === 'rooms') {
-        const de = this._text('sec.rooms') === 'Räume';
+        const de = GERMAN;
         el.textContent = !shown ? (de ? 'Ausgeblendet' : ED.page_hidden) :
           norm.rooms.auto ? (de ? 'Automatische Bereichserkennung' : 'Automatic areas') :
           (de ? 'Manuelle Auswahl' : 'Manual selection');
@@ -487,7 +489,7 @@ export class OrielShellEditor extends HTMLElement {
     const rows = dlg.querySelector('.rows');
     D.list.forEach((x, i) => {
       const r = document.createElement('div'); r.className = 'row';
-      const label = x.kind === 'items' ? this._label(D.sec, '', x.path) : this._label(D.sec, '', x.path);
+      const label = x.path.endsWith('.humidity') ? ED['suggest.humidity'] : this._label(D.sec, '', x.path);
       r.innerHTML = `<label><input type="checkbox"></label><b></b><div class="v"></div>`;
       const cb = r.querySelector('input'); cb.checked = !!x.on; cb.setAttribute('aria-label', t('use_for', { f: label }));
       cb.addEventListener('change', () => { x.on = cb.checked; paintOk(); });
@@ -500,7 +502,8 @@ export class OrielShellEditor extends HTMLElement {
         [x.value].concat(x.alts).forEach((id) => { const o = document.createElement('option'); o.value = id; o.textContent = this._ename(id); s.appendChild(o); });
         s.addEventListener('change', () => { x.pick = s.value; }); v.appendChild(s);
       } else v.textContent = this._ename(x.value);
-      const why = document.createElement('small'); why.textContent = x.why; v.appendChild(why);
+      const why = document.createElement('small'); why.textContent = !GERMAN || ['Proxmox','EVCC'].includes(x.why) ? x.why
+        : x.kind === 'items' ? ED['suggest.items'] : x.strong ? ED['suggest.match'] : ED['suggest.check']; v.appendChild(why);
       rows.appendChild(r);
       void i;
     });

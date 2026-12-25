@@ -1,9 +1,10 @@
 /* Shared helpers. No Home Assistant specifics live here. */
+import { stateLabel } from './locale.js';
 export const NS = 'http://www.w3.org/2000/svg';
 
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : '');
-export const tidy = (s) => cap(String(s).replace(/_/g, ' ').trim());
+export const tidy = (s) => stateLabel(s) || cap(String(s).replace(/_/g, ' ').trim());
 export const pad = (n) => ('0' + n).slice(-2);
 export const hm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
 export const hhmm = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : hm(d); };

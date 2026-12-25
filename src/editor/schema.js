@@ -4,6 +4,8 @@
    falls back to the path in plain words. `d` on an entity field is the auto-detect rule:
    dc = device_class(es), unit = units, w = words in the entity ID or name. */
 import { P } from '../util.js';
+import { choices } from '../i18n/editor-de.js';
+import { GERMAN } from '../locale.js';
 import { ED } from '../strings.js';
 import { TYPES } from '../house-geom.js';
 
@@ -21,7 +23,10 @@ const bool = (name, when) => ({ name, selector: { boolean: {} }, ...(when ? { wh
 export const pic = (name) => ({ name, selector: { media: { accept: ['image/*'], image_upload: true, hide_content_type: true } }, media: true });
 /* a YAML box: Home Assistant's object selector (a card config) */
 const obj = (name) => ({ name, selector: { object: {} } });
-const sel = (name, options) => ({ name, selector: { select: { mode: 'dropdown', options } } });
+// Translate only display labels. Home Assistant still receives the original option values.
+const sel = (name, options) => ({ name, selector: { select: { mode: 'dropdown',
+  options: GERMAN ? options.map(v => typeof v === 'string' ? {value:v, label:choices[v] || v} : v) : options,
+} } });
 /* a dropdown whose choices show in words: ED['opt.<key>.<value>'] */
 const opts = (name, values, key) => sel(name, values.map((v) => ({ value: v, label: ED[`opt.${key || name}.${v}`] || v })));
 const SIDE4 = ['back', 'front', 'left', 'right'];
@@ -76,7 +81,7 @@ export const SECTIONS = [
       {
         key: 'quick_actions',
         fields: [ent('shopping', 'todo', { w: ['shopping'] })],
-        lists: [{ key: 'quick_actions', max: 4, label: (i) => i.label || i.type, item: { fields: [sel('type', ['script', 'shopping', 'more_info']), txt('label'), icon('icon'), ent('entity', null), txt('subtitle'), bool('primary')] } }],
+        lists: [{ key: 'quick_actions', max: 4, label: (i) => i.label || (GERMAN && choices[i.type]) || i.type, item: { fields: [sel('type', ['script', 'shopping', 'more_info']), txt('label'), icon('icon'), ent('entity', null), txt('subtitle'), bool('primary')] } }],
       },
       { key: 'coming_up', fields: [bool('calendar')] },
       {
@@ -352,7 +357,7 @@ export const SECTIONS = [
 /* Generic two-storey layout for "Start from example". No entities. */
 export const EXAMPLE_HOUSE = {
   floors: [
-    { name: 'Ground floor', rooms: [{ name: 'Living room', type: 'living', rect: [0, 0, 5, 6] }, { name: 'Kitchen', type: 'kitchen', rect: [5, 0, 5, 3.5] }, { name: 'Hall', type: 'hall', rect: [5, 3.5, 5, 2.5] }] },
-    { name: 'First floor', rooms: [{ name: 'Bedroom 1', type: 'bedroom', rect: [0, 0, 5, 6] }, { name: 'Bedroom 2', type: 'bedroom', rect: [5, 0, 5, 3.2] }, { name: 'Bathroom', type: 'bathroom', rect: [5, 3.2, 5, 2.8] }] },
+    { name: ED['example.Ground floor'], rooms: [{ name: ED['example.Living room'], type: 'living', rect: [0, 0, 5, 6] }, { name: ED['example.Kitchen'], type: 'kitchen', rect: [5, 0, 5, 3.5] }, { name: ED['example.Hall'], type: 'hall', rect: [5, 3.5, 5, 2.5] }] },
+    { name: ED['example.First floor'], rooms: [{ name: ED['example.Bedroom 1'], type: 'bedroom', rect: [0, 0, 5, 6] }, { name: ED['example.Bedroom 2'], type: 'bedroom', rect: [5, 0, 5, 3.2] }, { name: ED['example.Bathroom'], type: 'bathroom', rect: [5, 3.2, 5, 2.8] }] },
   ],
 };

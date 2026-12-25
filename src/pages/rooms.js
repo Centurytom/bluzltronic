@@ -1,3 +1,4 @@
+import { GERMAN } from '../locale.js';
 import { registerPage } from '../core.js';
 import { esc, icon } from '../util.js';
 import { live, roomList, roomReading, roomsAvailable, supports, targetFor } from './rooms-data.js';
@@ -26,7 +27,7 @@ const DE = {
   idle: 'Bereit', playing: 'Wiedergabe', paused: 'Pausiert', standby: 'Standby',
   low: 'Niedrig', medium: 'Mittel', high: 'Hoch', opening: 'Öffnet', closing: 'Schließt',
 };
-const words = s => /^de\b/i.test(s.lang()) ? DE : EN;
+const words = () => GERMAN ? DE : EN;
 const symbols = { climate: 'snow', heating: 'thermo', lights: 'bulb', covers: 'blinds', openings: 'win', presence: 'user', media: 'music' };
 const display = (t, value) => Object.prototype.hasOwnProperty.call(t, value) ? t[value] : String(value ?? '–').replaceAll('_', ' ');
 const tempUnit = s => s.hass.config?.unit_system?.temperature || '°C';

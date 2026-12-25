@@ -47,6 +47,7 @@ const configs = fs.readdirSync('dev/configs').filter((f) => f.endsWith('.json'))
 const BAD_SHOT = /service calls [1-9]|Nova websocket calls [1-9]|PAGEERROR/;
 /* [script, what failed, what passed]: the slowest first, so none is left running alone at the end */
 const CHECKS = [
+  ['i18n', 'Language editions (dev/i18n.mjs)', 'German, English and automatic language, dashboard and editor checks pass'],
   ['ev', 'EV page checks (dev/ev.mjs)', 'EV dashboard, EVCC suggestions, alternate entities, charging and permission checks pass'],
   ['room-images', 'Room image selection and custom photos', 'Room image matching, gallery, media and fallback checks pass (dev/room-images.mjs)'],
   ['rooms', 'Room navigation and device controls', 'Room registry, editor, navigation, climate and controls pass (dev/rooms.mjs)'],

@@ -1,5 +1,6 @@
 /* Editor helpers: dotted-path get/set, validation (missing or wrong-domain entities) and auto-detect suggestions.
    Nothing here changes the config by itself: the editor applies suggestions only after the user accepts them. */
+import { ED } from '../strings.js';
 import { evSuggestions } from '../pages/ev-data.js';
 import { SECTIONS } from './schema.js';
 import { THEMES } from '../theme/themes.js';
@@ -198,8 +199,8 @@ function listDetect(l, obj, hass, inUse) {
     const zb = ids.find((id) => /^binary_sensor\..*_bridge_connection_state$/.test(id));
     const zw = ids.find((id) => /^sensor\..*_status$/.test(id) && /zwa|zwave|z_wave/.test(id) && S[id].state === 'ready');
     if (zb) items.push({ name: 'Zigbee', entity: zb, ok_state: 'on', ok_label: 'Online', kind: 'zigbee' });
-    if (zw) items.push({ name: 'Z-Wave', entity: zw, ok_state: 'ready', ok_label: 'Ready', kind: 'zwave' });
-    if (ids.includes('binary_sensor.remote_ui')) items.push({ name: 'Remote access', entity: 'binary_sensor.remote_ui', ok_state: 'on', ok_label: 'Connected', other_label: 'Offline', kind: 'remote' });
+    if (zw) items.push({ name: 'Z-Wave', entity: zw, ok_state: 'ready', ok_label: ED['suggest.ready'], kind: 'zwave' });
+    if (ids.includes('binary_sensor.remote_ui')) items.push({ name: ED['suggest.remote'], entity: 'binary_sensor.remote_ui', ok_state: 'on', ok_label: ED['suggest.connected'], other_label: 'Offline', kind: 'remote' });
   } else if (l.detect === 'vacuums') {
     items = ids.filter((id) => id.startsWith('vacuum.')).slice(0, 4).map((id) => ({ name: fname(S[id]), entity: id }));
   }
