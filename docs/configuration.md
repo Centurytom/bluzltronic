@@ -39,7 +39,7 @@ A page appears in the side rail once at least one of its entities is set. System
 | `idle_clock` | object | off | `presence` (the sensor; empty means no idle clock) and `minutes` (how long the sensor must be off first, default 5, from 1 to 60). See [Idle clock](features.md#idle-clock). |
 | `auto_rotate` | object | off | `enabled` (default `false`), `idle_seconds` (default 60) and `after_touch_seconds` (default 300). See [Auto rotation](features.md#auto-rotation). |
 | `live_card` | object | empty | The card that shows live camera video in the camera pop-ups and on the Security page: any card config, in YAML. Oriel fills in the camera (`entity`). Empty: the WebRTC card, muted, if installed, else Home Assistant's picture card. See [Live camera video](features.md#live-camera-video). |
-| `pages_order` | list | home, rooms, living, energy, climate, family, security, vacuum, nova | Order of pages in the rail (YAML only). System always comes last. |
+| `pages_order` | list | home, rooms, living, energy, ev, climate, family, security, vacuum, nova | Order of pages in the rail (YAML only). System always comes last. |
 
 ## home
 
@@ -123,6 +123,28 @@ In **Rooms**, expand an item or add one and select the existing Home Assistant a
 | `forecast` | object | `days` (list, today first, up to 8), `remaining_today`, `peak_today`, `peak_tomorrow`, `bands` (default `[10, 20]` kWh). |
 | `consumers` | object | `heat_pump` (`power`, `today`, `month`) and `appliances` (names from `home.room_panel.appliances`). Used only when Home Assistant's Energy settings list no devices: Big consumers otherwise shows the three devices there that used the most today, leaving out a device counted inside another and a home battery. With more than three devices there, an All button opens the full list. There, `month` is added to the device whose power or energy sensor is the heat pump's `power` or `today`. |
 | `health` | object | `inverter_online_from` (list), `fault_count`, `operating_mode`, `grid_mode`, `feed_in_mode`, `frequency`, `voltage`, `inverter_temperature`, `fossil_share`. Each chip shows only when it is set. |
+
+## ev
+
+Add a top-level `ev` section. The **EV** menu item appears once you assign at least one entity. Use **Auto-detect** for EVCC or map your own entities. With multiple charging points, choose the power sensor first and run detection again. Suggestions share the power sensor's prefix and are saved only after confirmation.
+
+| Key | What to assign |
+|---|---|
+| `enabled`, `vehicle` | Show the page (default true) and set a vehicle label. |
+| `power` | Charging power in W or kW. The chart uses the last four hours of Home Assistant history for this entity. |
+| `soc`, `range` | Vehicle battery percentage and range in the sensor's own unit. |
+| `connected`, `charging`, `status` | Cable connection, active charging and optional display text. A disconnected cable stops the flow animation. |
+| `current`, `phases` | Charging current in A and active phases. |
+| `energy`, `solar_share` | Session energy in Wh or kWh and session solar share in percent. |
+| `duration`, `remaining`, `remaining_energy` | Elapsed and remaining duration (s, min or h) and energy remaining to the target (Wh or kWh). |
+| `cost`, `price` | Session cost and average unit price. If price is missing, Oriel divides cost by positive session energy. |
+| `controls` | Direct controls are disabled by default. Set to `true` after checking the assignments. |
+| `mode`, `charge_switch` | Mode selector and an optional charging permission switch. |
+| `limit_soc`, `max_current` | Target percentage and current limit in A. Number entities use their advertised bounds and step. Select entities offer their own options. |
+
+Values come from entity states. If a value lives in an attribute, expose it as a template sensor. Read-only sensors can display mode and limits. Direct control uses only the mapped `select`, `input_select`, `number`, `input_number`, `switch` or `input_boolean` entity. Helpers need a corresponding automation to operate hardware. No direct connection to an EVCC server is required.
+
+[German guide, screenshots and YAML examples](ev.md)
 
 ## climate
 

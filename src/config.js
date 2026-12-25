@@ -35,6 +35,11 @@ export const DEFAULT_CONFIG = {
     movie_mode: { start: '', stop: '', flag: '', on_text: '' },
     scenes: [], lights: [], scene_off_lights: [], apps: [], room_render: true,
   },
+  ev: {
+    enabled: true, controls: false, vehicle: '', power: '', connected: '', charging: '', status: '',
+    soc: '', range: '', current: '', phases: '', energy: '', duration: '', remaining: '', remaining_energy: '',
+    solar_share: '', cost: '', price: '', charge_switch: '', mode: '', limit_soc: '', max_current: '',
+  },
   energy: {
     solar_power: '', pv_strings: [], panels: { rows: 3, columns: 5 }, house_power: '',
     battery_power: '', battery_power_positive: 'charging',

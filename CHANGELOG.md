@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.22.0] - 2026-12-25
+
+### Added in the Centurytom fork
+
+- EV page with an isometric car, battery ring, live charging information, session totals and four hours of charging history.
+- EVCC suggestions in the visual editor and free mapping of Home Assistant entities for other chargers.
+- Optional controls for mode, charge permission, target charge and current limit. Direct controls are off by default.
+
 ## [0.21.0] - 2026-12-25
 
 ### Added in the Centurytom fork

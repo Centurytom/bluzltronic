@@ -1,5 +1,6 @@
 /* Editor helpers: dotted-path get/set, validation (missing or wrong-domain entities) and auto-detect suggestions.
    Nothing here changes the config by itself: the editor applies suggestions only after the user accepts them. */
+import { evSuggestions } from '../pages/ev-data.js';
 import { SECTIONS } from './schema.js';
 import { THEMES } from '../theme/themes.js';
 import { isHex } from '../theme/colour.js';
@@ -73,6 +74,7 @@ const used = (config) => new Set(JSON.stringify(config || {}).match(/[a-z_]+\.[a
 /* Suggestions for one section: [{ kind: 'field' | 'items', path, field, value, items, why, strong, alts }] */
 export function detect(sectionKey, config, hass) {
   const sec = SECTIONS.find((s) => s.key === sectionKey); if (!sec || !hass) return [];
+  if (sectionKey === 'ev') return evSuggestions(config?.ev || {}, hass, sec.groups.flatMap(g => g.fields));
   const obj = (config && config[sectionKey]) || {}, inUse = used(config), out = [];
   sec.groups.forEach((g) => {
     (g.fields || []).forEach((f) => {

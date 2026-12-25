@@ -212,7 +212,7 @@ export class OrielShellEditor extends HTMLElement {
       const tabs = document.createElement('div'); tabs.className = 'tabs'; tabs.setAttribute('role', 'tablist');
       s.groups.forEach((x) => {
         const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(x === g));
-        b.textContent = ED[`g.${s.key}.${x.key}`] || human(x.key);
+        b.textContent = this._text(`g.${s.key}.${x.key}`) || human(x.key);
         b.addEventListener('click', () => { this._tab[s.key] = x.key; this._render(); }); tabs.appendChild(b);
       });
       body.appendChild(tabs);
@@ -519,7 +519,7 @@ export class OrielShellEditor extends HTMLElement {
     setTimeout(() => { try { (rows.querySelector('input') || okBtn).focus(); } catch (e) { /* gone */ } }, 30);
     return ov;
   }
-  _ename(id) { const s = this._hass && this._hass.states && this._hass.states[id]; return s && s.attributes.friendly_name ? `${s.attributes.friendly_name} · ${id}` : id; }
+  _ename(id) { const name = this._hass?.states?.[id]?.attributes?.friendly_name; return name ? `${name} · ${id}` : id; }
 }
 
 export function defineEditor() {

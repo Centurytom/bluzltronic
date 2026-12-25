@@ -10,6 +10,7 @@ import './fullscreen.js';
 import './pages/rooms.js';
 import './pages/living.js';
 import './pages/energy.js';
+import './pages/ev.js';
 import './pages/climate.js';
 import './pages/family.js';
 import './pages/security.js';

@@ -197,7 +197,7 @@ const HTML = `
 
 /* Page registry. Home is built in; the others come from src/pages/*.js. */
 export const PAGES = [];
-const DEFAULT_ORDER = ['home', 'rooms', 'living', 'energy', 'climate', 'family', 'security', 'vacuum', 'nova'];
+const DEFAULT_ORDER = ['home', 'rooms', 'living', 'energy', 'ev', 'climate', 'family', 'security', 'vacuum', 'nova'];
 
 function loadFont() {
   if (document.getElementById('oriel-font')) return;

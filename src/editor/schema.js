@@ -227,6 +227,21 @@ export const SECTIONS = [
     ],
   },
   {
+    key: 'ev',
+    groups: [
+      { key: 'vehicle', fields: [
+        bool('enabled'), txt('vehicle'), ent('power'), ent('soc'), ent('range'),
+        ent('connected'), ent('charging'), ent('status'), ent('current'), ent('phases'),
+      ] },
+      { key: 'session', fields: [
+        ent('energy'), ent('duration'), ent('remaining'), ent('remaining_energy'), ent('solar_share'), ent('cost'), ent('price'),
+      ] },
+      { key: 'control', fields: [
+        bool('controls'), ent('mode'), ent('limit_soc'), ent('max_current'), ent('charge_switch', ['switch', 'input_boolean']),
+      ] },
+    ],
+  },
+  {
     key: 'climate',
     groups: [
       { key: 'weather', fields: [ent('weather', 'weather', {})] },

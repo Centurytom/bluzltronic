@@ -631,6 +631,17 @@ export const t = (key, vars) => {
 /* Visual editor labels. Keys: 'sec.<section>', 'g.<section>.<group>', '<section>.<path>' (list items without index),
    'f.<field>' for fields shared by many lists, 'add.<section>.<list>' for add buttons, 'hint.<section>'. */
 export const ROOM_DE = {
+  'sec.ev': 'EV · Elektroauto',
+  'hint.ev': 'Wähle die Entitäten eines Ladepunkts. Auto-detect schlägt EVCC-Sensoren vor. Bei mehreren Ladepunkten wähle zuerst die Ladeleistung. Andere Wallboxen und Fahrzeuge lassen sich direkt zuordnen. Schalte die Steuerung erst nach Prüfung der Zuordnung ein.',
+  'g.ev.vehicle': 'Fahrzeug', 'g.ev.session': 'Ladevorgang', 'g.ev.control': 'Steuerung',
+  'ev.enabled': 'EV im Menü anzeigen', 'ev.vehicle': 'Fahrzeugname', 'ev.power': 'Ladeleistung (W oder kW)',
+  'ev.soc': 'Akkustand (%)', 'ev.range': 'Reichweite', 'ev.connected': 'Kabel verbunden', 'ev.charging': 'Ladevorgang aktiv',
+  'ev.status': 'Statustext der Ladestation', 'ev.current': 'Ladestrom (A)', 'ev.phases': 'Aktive Phasen',
+  'ev.energy': 'Geladene Energie (Wh oder kWh)', 'ev.duration': 'Ladedauer', 'ev.remaining': 'Restzeit',
+  'ev.remaining_energy': 'Energie bis zum Ziel (Wh oder kWh)', 'ev.solar_share': 'Solaranteil (%)',
+  'ev.cost': 'Kosten des Ladevorgangs', 'ev.price': 'Durchschnittspreis pro kWh',
+  'ev.controls': 'Direkte Steuerung erlauben', 'ev.mode': 'Lademodus', 'ev.limit_soc': 'Ladeziel (%)',
+  'ev.max_current': 'Stromlimit (A)', 'ev.charge_switch': 'Ladefreigabe (Schalter)',
   'sec.rooms': 'Räume', 'hint.rooms': 'Bereiche aus Home Assistant erscheinen automatisch. Wähle einen Bereich, um seine Geräte anzupassen. Ein Name ohne Bereich legt einen eigenen Raum an. Eine manuelle Auswahl ersetzt die erkannten Geräte derselben Kategorie.',
   'rooms.enabled': 'Raummenü anzeigen', 'rooms.auto': 'Alle Bereiche aus Home Assistant übernehmen',
   'rooms.include_plan': 'Alle Räume aus dem Hausplan übernehmen', 'rooms.items': 'Räume und Zuordnungen',
@@ -644,6 +655,17 @@ export const ROOM_DE = {
 };
 
 export const ED = {
+  'sec.ev': 'EV · Electric car',
+  'hint.ev': 'Choose entities for one charge point. Auto-detect suggests EVCC sensors. For multiple chargers, choose charging power first. Other chargers and vehicles can be mapped directly. Verify assignments before allowing controls.',
+  'g.ev.vehicle': 'Vehicle', 'g.ev.session': 'Session', 'g.ev.control': 'Controls',
+  'ev.enabled': 'Show EV in the menu', 'ev.vehicle': 'Vehicle name', 'ev.power': 'Charging power (W or kW)',
+  'ev.soc': 'State of charge (%)', 'ev.range': 'Range', 'ev.connected': 'Cable connected', 'ev.charging': 'Charging active',
+  'ev.status': 'Charger status text', 'ev.current': 'Charging current (A)', 'ev.phases': 'Active phases',
+  'ev.energy': 'Energy charged (Wh or kWh)', 'ev.duration': 'Charging duration', 'ev.remaining': 'Time remaining',
+  'ev.remaining_energy': 'Energy to target (Wh or kWh)', 'ev.solar_share': 'Solar share (%)',
+  'ev.cost': 'Session cost', 'ev.price': 'Average price per kWh',
+  'ev.controls': 'Allow direct control', 'ev.mode': 'Charging mode', 'ev.limit_soc': 'Target charge (%)',
+  'ev.max_current': 'Current limit (A)', 'ev.charge_switch': 'Charging permission switch',
   'sec.rooms': 'Rooms',
   'hint.rooms': 'Show Home Assistant areas automatically. Add a room to customise an area, or enter a name only for a separate room. Explicit selections replace the detected devices of that type.',
   'rooms.enabled': 'Show room menu', 'rooms.auto': 'Include all Home Assistant areas',
