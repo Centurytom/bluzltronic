@@ -2,7 +2,7 @@
 
 [Deutsche Anleitung](deutsch.md) · [Beispiel auf Deutsch](beispiel-de.yaml)
 
-Choose one module from [Releases](https://github.com/Centurytom/oriel/releases/latest). Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
+Choose one module from [dist](../dist) for 0.24.0. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
 
 Every key is optional. The visual editor writes all of this for you, so you only need this page if you prefer YAML or want to know what a field does. Entity fields take an entity ID, and the expected domain is in brackets. A full example with made-up entities is in [`example.yaml`](example.yaml).
 
@@ -84,6 +84,20 @@ Each item takes an `area` ID, or a `name` for a standalone room. Optional settin
 
 Set `home.house.floors[].rooms[].area` to link a house label to a room, or set `climate` on a plan room to assign its AC. The optional `home.room_panel.climate` and `living.climate` fields show a shortcut to the AC's Home Assistant dialog. The original Climate page's `climate.rooms` list is unchanged.
 
+### Presence and timed room labels
+
+In **Rooms**, edit an existing entry or add an override for the selected area. Set `presence` to a binary sensor, an input boolean or a list of these. Set `presence_minutes` to an integer from 1 to 60 to keep the room occupied after the last sensor turns off. Leave it unset for immediate clearing. New activity cancels the countdown. Missing or unavailable sensors do not start a countdown. This does not change the idle clock under General.
+
+```yaml
+rooms:
+  items:
+    - area: living_room
+      presence: [binary_sensor.living_room_presence, input_boolean.sofa]
+      presence_minutes: 5
+```
+
+Link the room in the house plan using the same area ID. The plan entry also supports `presence` and `presence_minutes`. An explicit room setting overrides the corresponding plan setting. Keep `pill` enabled to display the label. When an area has only one matching name, Oriel can match the room by name instead.
+
 ### Room images
 
 In **Rooms**, expand an item or add one and select the existing Home Assistant area. Open **Room image** to pick an illustration, select or upload a **Custom image**, or choose **No image**. All 13 illustrations ship in the card. The same selection applies to the overview and room detail.
@@ -94,6 +108,8 @@ In **Rooms**, expand an item or add one and select the existing Home Assistant a
 - These options also work on `home.house.floors[].rooms[]` for rooms included in the room list. An explicit image choice on a matching `rooms.items[]` entry takes precedence. The room type still controls the furniture on the house plan.
 
 ## living
+
+Existing media dashboards keep this YAML block. Their fields now appear under **Rooms**. Use **Media room → Linked area** if the room name differs. A configured room sensor takes priority over the old `living.presence` field.
 
 | Key | Type | What it does |
 |---|---|---|
@@ -340,7 +356,7 @@ home:
   ```
 
 - **Humidity.** A room's `humidity` sensor is shown on the Climate page's room list, next to its temperature. It is not drawn on the house.
-- **Labels.** A room with a presence sensor gets a soft glow on its floor and a label with its name and temperature, both only while someone is there; with nobody home the house has no labels. The label sits above the room's back wall. Rooms without a presence sensor have no label (their temperature is on the Climate page). `pill: false` hides a room's label and `pill_offset: [x, y]` nudges it.
+- **Labels.** A room with a presence sensor gets a soft glow on its floor and a label with its name and temperature, both while occupied and during the optional delay. The label sits above the room's back wall. Rooms without a presence sensor have no label (their temperature is on the Climate page). `pill: false` hides a room's label and `pill_offset: [x, y]` nudges it.
 - Two rooms can share a presence sensor (a kitchen and a dining area, say) so they light up together.
 - **Solar panels** sit on the roof when a solar power entity is set (`solar_panels: auto`), or on the slope you choose; they light up while the panels produce. **The inverter and batteries** appear on the `kit` wall, starting at `kit.at` (measured like `openings`; empty: the middle of the ground floor's wall), when the matching energy entities are set, one cabinet per battery charge sensor (up to three), each filling with its charge and coloured by charging or powering the house (`energy_kit: false` hides them). Tap the panels for solar power and the batteries for their charge.
 - `view: back` turns the house round. `mirror: true` flips the plan left to right, sides and driveway included. `roof: false` hides the roof. `colour` sets a room's floor shade (a colour such as `#e8dccb` or `rgb(232, 220, 203)`; anything else is ignored).

@@ -50,6 +50,7 @@ const CHECKS = [
   ['i18n', 'Language editions (dev/i18n.mjs)', 'German, English and automatic language, dashboard and editor checks pass'],
   ['ev', 'EV page checks (dev/ev.mjs)', 'EV dashboard, EVCC suggestions, alternate entities, charging and permission checks pass'],
   ['room-images', 'Room image selection and custom photos', 'Room image matching, gallery, media and fallback checks pass (dev/room-images.mjs)'],
+  ['room-presence', 'Room presence and delay', 'Room sensors, timed labels, media page and editor pass (dev/room-presence.mjs)'],
   ['rooms', 'Room navigation and device controls', 'Room registry, editor, navigation, climate and controls pass (dev/rooms.mjs)'],
   ['ux', 'UX review checks (dev/ux.mjs)', 'UX review: Home and Living room text reads on pixels, small controls take taps across 44 x 44, hourly figures, shopping focus, battery labels'],
   ['climate', 'Climate page checks (dev/climate.mjs)', 'Climate page checks pass'],

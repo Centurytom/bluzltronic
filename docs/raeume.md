@@ -5,8 +5,8 @@ Der Fork [Centurytom/oriel](https://github.com/Centurytom/oriel) erweitert Oriel
 ## Installation
 
 1. Sichere bei einer vorhandenen Oriel-Installation die bisherige JavaScript-Datei und die Kartenkonfiguration.
-2. Lade [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel-de.js) herunter und speichere sie als `/config/www/oriel-rooms/oriel-de.js` auf dem Home-Assistant-System. Der Ordner `www` ist für statische Dateien gedacht. Lege dort keine Zugangsdaten ab.
-3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel-de.js?v=0.23.0`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da alle Ausgaben denselben Kartentyp registrieren.
+2. Lade [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) herunter und speichere sie als `/config/www/oriel-rooms/oriel-de.js` auf dem Home-Assistant-System. Der Ordner `www` ist für statische Dateien gedacht. Lege dort keine Zugangsdaten ab.
+3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel-de.js?v=0.24.0`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da alle Ausgaben denselben Kartentyp registrieren.
 4. Lade den Browser und das Wandtablet vollständig neu. Verwende für ein neues Dashboard eine Ansicht vom Typ **Panel** mit einer einzigen Oriel-Karte. Bei einer vorhandenen Karte kannst du die Konfiguration beibehalten.
 
 Für den Rückweg stellst du die ursprüngliche Ressource wieder ein und lädst den Browser neu. Die Installation über den HACS-Eintrag des Originalprojekts enthält diese Erweiterung nicht.
@@ -24,6 +24,23 @@ Oriel verwendet die Bereiche und Etagen von Home Assistant. Eine eigene Bereichs
 Die Kacheln zeigen Temperatur, Luftfeuchte und je nach Ausstattung Anwesenheit, Licht, Fenster und Türen, Beschattung, Medien, Heizung und Klimaanlage. **1/2** am Lampensymbol bedeutet, dass eine von zwei Lampen eingeschaltet ist. Gelb markiert offene Fenster oder Türen. Bei einem Bereich mit mehreren Sensoren verwendet Oriel bevorzugt den im Bereich festgelegten Sensor. Ansonsten wird der erste verfügbare Messwert in der Reihenfolge der Entitäts-IDs verwendet.
 
 ![Übersicht mit Beispieldaten](screenshots/rooms.jpg)
+
+## Anwesenheit pro Raum
+
+1. Öffne im Karteneditor **Räume** und klappe den gewünschten Raum auf. Falls der Raum nur automatisch erkannt wurde, wähle **Raum hinzufügen** und denselben Home-Assistant-Bereich.
+2. Wähle unter **Anwesenheitssensoren** einen oder mehrere Bewegungs- oder Präsenzmelder. Auch ein Helfer vom Typ `input_boolean` ist möglich. Ein aktiver Sensor genügt für **Belegt**.
+3. Trage bei **Ruhezeit bis zum Ausblenden** 1 bis 60 Minuten ein. Bei 5 Minuten bleibt die Raumbeschriftung nach dem letzten Wechsel auf „Aus“ noch fünf Minuten sichtbar. Erneute Anwesenheit bricht den Ablauf ab. Ohne Eingabe reagiert die Anzeige sofort.
+4. Öffne **Startseite → Hausplan → Etagen → Räume**. Wähle am gezeichneten Raum denselben Bereich und aktiviere **Raumnamen anzeigen**. Alternativ kannst du Sensor und Zeit dort direkt festlegen. Pro Einstellung hat der Eintrag unter **Räume** Vorrang.
+
+### Wenn im Wohnzimmer keine Beschriftung erscheint
+
+Prüfe, ob der Melder in Home Assistant wirklich auf `on` steht und der Raum im Hausplan eingezeichnet ist. Die Beschriftung („Pill“) und die farbige Markierung werden gemeinsam aktiviert. Bei `pill: false` bleibt die Beschriftung verborgen. Ohne Hausplan siehst du die Anwesenheit in Übersicht und Raumdetails. Ein fehlender oder nicht verfügbarer Sensor löst keine Anwesenheit aus. Nach einem Neuladen beginnt ein Nachlauf erst wieder nach erkannter Anwesenheit.
+
+Verknüpfe den Raum bevorzugt über seine Bereichs-ID. Ohne ID kann Oriel einen eindeutigen Namen zuordnen. Das gilt auch für ein einzelnes „Living room“ im Beispielplan und ein „Wohnzimmer“ in Home Assistant. Bei mehreren gleichnamigen Räumen sind Bereichs-IDs nötig.
+
+Der eigene Abschnitt **Wohnzimmer** entfällt. Vorhandene Medienseiten behalten ihre Einstellungen unter **Räume → Medienraum** und den benachbarten Reitern. Bei abweichenden Namen wählst du dort den verknüpften Bereich. Ein bisher unter `living.presence` eingetragener Sensor bleibt als Rückfall erhalten.
+
+Die Ruhezeit der Raumanzeige ist unabhängig von der Ruheuhr unter **Allgemein**. Sie schaltet keine Geräte und verdunkelt das Tablet nicht.
 
 ## Raumbilder
 
@@ -72,7 +89,7 @@ Ergänze vorhandene Einträge unter `rooms.items`, damit deine Gerätezuordnunge
 
 **Hausplan** und **Wohnzimmerseite** haben ebenfalls eine Bildauswahl. Unter **Startseite → Hausplan → Etagen → Räume** legst du das Bild für die Raumansicht des verknüpften Raums fest. Eine eigene Bildwahl unter **Räume** hat Vorrang. Die Möbel im Hausplan richten sich weiter nach dem Raumtyp.
 
-Auf der separaten Tablet-Seite **Wohnzimmer → Raum** bleibt die ursprüngliche Wohnzimmerzeichnung mit ihren Lichteffekten bei **Automatisch** aktiv. Ein ausgewähltes Motiv oder Foto ersetzt sie durch ein statisches Bild. Die Anzeige setzt voraus, dass **Show the room drawing** eingeschaltet ist.
+Bei einer bestehenden Medienseite unter **Räume → Medienraum** bleibt die ursprüngliche Wohnzimmerzeichnung mit ihren Lichteffekten bei **Automatisch** aktiv. Ein ausgewähltes Motiv oder Foto ersetzt sie durch ein statisches Bild. Die Anzeige setzt voraus, dass **Raumzeichnung anzeigen** eingeschaltet ist.
 
 ## Klimaanlage auswählen
 
@@ -93,7 +110,7 @@ Lampen lassen sich direkt umschalten. Bei passender Geräteunterstützung kannst
 - Unter **Räume** blendest du das Menü aus oder deaktivierst die automatische Übernahme aller Bereiche. Mit **Diesen Raum ausblenden** entfernst du einzelne Bereiche aus der Anzeige.
 - Unter **Startseite → Hausplan → Etagen → Räume** kannst du einem gezeichneten Raum einen Bereich und eine Klimaanlage zuordnen. Tippe auf die sichtbare Beschriftung eines verknüpften Raums, um die Raumseite zu öffnen. Die Beschriftungen im Haus erscheinen wie bisher bei erkannter Anwesenheit. Die Übersicht bleibt auch bei Abwesenheit verfügbar.
 - **Alle Räume aus dem Hausplan übernehmen** ergänzt auch nicht verknüpfte Räume. Bei einer eindeutigen Namensübereinstimmung verbindet Oriel den Raum mit dem gleichnamigen Bereich. Bei abweichenden Namen wähle den Bereich direkt aus.
-- **Startseite → Raumsteuerung → Klimaanlage** und **Wohnzimmer → Raum → Klimaanlage** ergänzen die bestehenden Seiten um eine Schneeflocke mit Solltemperatur bzw. Status. Ein Tipp darauf öffnet den Dialog der Klimaanlage.
+- **Startseite → Raumsteuerung → Klimaanlage** und bei bestehenden Medienseiten **Räume → Medienraum → Klimaanlage** ergänzen die bestehenden Seiten um eine Schneeflocke mit Solltemperatur bzw. Status. Ein Tipp darauf öffnet den Dialog der Klimaanlage.
 - Wenn du die Reihenfolge der Seiten selbst festlegst, füge `rooms` unter `general.pages_order` an der gewünschten Stelle ein.
 
 ## YAML-Beispiel
@@ -108,10 +125,14 @@ rooms:
   include_plan: false
   items:
     - area: wohnzimmer
+      presence: [binary_sensor.wohnzimmer_praesenz]
+      presence_minutes: 5
       climate: climate.wohnzimmer_split
       heating:
         - climate.wohnzimmer_heizung
     - area: schlafzimmer
+      presence: [binary_sensor.schlafzimmer_bewegung]
+      presence_minutes: 2
       climate: climate.schlafzimmer_klima
     - area: technikraum
       hidden: true
@@ -134,6 +155,6 @@ Für einen Raum ohne Bereich kannst du beispielsweise diesen Eintrag an die List
 
 ## Testumgebung
 
-Die Abbildungen zeigen das gebaute Dashboard mit fiktiven Daten. `node dev/rooms.mjs` prüft die Navigation, den Editor und die aufgerufenen Dienste mit dem Home-Assistant-Testmodell. `node dev/room-images.mjs` prüft die Motive, die Medienauswahl und den Rückfall bei nicht erreichbaren Bildern. Mit `ROOM_SHOTS=1` schreiben die Tests zusätzlich Bilder nach `dev/out`.
+Die Abbildungen zeigen das gebaute Dashboard mit fiktiven Daten. `node dev/room-presence.mjs` prüft die Anwesenheitsanzeige mit simulierter Zeit. `node dev/rooms.mjs` prüft die Navigation, den Editor und die aufgerufenen Dienste mit dem Home-Assistant-Testmodell. `node dev/room-images.mjs` prüft die Motive, die Medienauswahl und den Rückfall bei nicht erreichbaren Bildern. Mit `ROOM_SHOTS=1` schreiben die Tests zusätzlich Bilder nach `dev/out`.
 
 [Mobile Detailansicht](screenshots/room-phone.jpg) · [Konfiguration aller Oriel-Seiten](configuration.md)

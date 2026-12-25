@@ -4,13 +4,13 @@ Oriel ist eine Dashboard-Karte für Home Assistant. Sie zeigt auf einem Wandtabl
 
 ## Installation und Sprachwahl
 
-Lade unter [Releases](https://github.com/Centurytom/oriel/releases/latest) **eine** JavaScript-Datei herunter. Du kannst sie auch direkt aus dem Ordner [dist](../dist) beziehen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Lade für Version 0.24.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/oriel/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.23.0` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.23.0` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/v0.23.0/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.23.0` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.24.0` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.24.0` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.24.0` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
@@ -22,7 +22,7 @@ Lade unter [Releases](https://github.com/Centurytom/oriel/releases/latest) **ein
 type: custom:oriel-shell
 ```
 
-Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.23.0&lang=de` oder `&lang=en` festlegen.
+Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.24.0&lang=de` oder `&lang=en` festlegen.
 
 ![Energieansicht auf dem Tablet mit Beispieldaten](screenshots/energie-de.jpg)
 
@@ -37,7 +37,7 @@ Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danac
 | Allgemein | Wähle Wetter, Personen, Darstellung, Farbschema und Seitenwechsel. |
 | Startseite | Richte Energiekarte, Tageskacheln, Schnellzugriff und Raumsteuerung ein. Unter **Hausplan** kannst du mit einem zweistöckigen Beispiel beginnen. |
 | [Räume](raeume.md) | Nutze Bereiche und Etagen aus Home Assistant. Wähle in der Raumwahl die Übersicht oder einen Raum. Ordne Klimaanlage und Heizung getrennt zu und wähle ein Raumbild oder ein eigenes Foto. |
-| Wohnzimmer | Ordne Licht, Beschattung, Szenen, Fernseher, Lautsprecher und Fernbedienung zu. Der Raumtitel bestimmt auch den Menüeintrag. |
+| [Anwesenheit](raeume.md#anwesenheit-pro-raum) | Wähle unter **Räume** je Raum einen oder mehrere Sensoren und optional eine Ruhezeit von 1 bis 60 Minuten. Auch das Wohnzimmer wird hier eingerichtet. Bei bestehenden Medienseiten liegen TV, Apps, Licht und Beschattung nun in den Reitern unter **Räume**. |
 | Energie | Hinterlege PV-Leistung, Netzbezug, Einspeisung, Speicher und Verbraucher. Prüfe, welche Flussrichtung bei deinem Sensor positiv ist. |
 | [EV · Elektroauto](ev.md) | Verknüpfe den Ladepunkt mit EVCC oder frei wählbaren Home-Assistant-Entitäten. Die Steuerung ist standardmäßig aus. |
 | Klima | Wähle Wetter, Thermostate und Raumsensoren für Vorhersagen, Sollwerte und Temperaturverlauf. |
@@ -51,7 +51,7 @@ Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danac
 
 Oriel übersetzt eigene Texte und bekannte Gerätezustände. Übernommene Namen, Kalendertermine, Einkaufslisten, Medien und frei vergebene Beschriftungen bleiben erhalten. Die Dialoge von Home Assistant und eingebettete Fremdkarten verwenden ihre eigenen Spracheinstellungen.
 
-Bei einer älteren Beispielkonfiguration kann etwa **Living room** als fester Titel gespeichert sein. Ändere ihn im Abschnitt **Wohnzimmer** oder entferne `living.title`, damit die Übersetzung der gewählten Ausgabe greift. Kontrolliere ebenso `home.room_panel.title`, die Beschriftungen in `home.today` und `home.quick_actions` und die Namen der Home-Assistant-Bereiche.
+Bei einer älteren Beispielkonfiguration kann etwa **Living room** als fester Titel gespeichert sein. Ändere ihn unter **Räume → Medienraum** oder entferne `living.title`, damit die Übersetzung der gewählten Ausgabe greift. Kontrolliere ebenso `home.room_panel.title`, die Beschriftungen in `home.today` und `home.quick_actions` und die Namen der Home-Assistant-Bereiche.
 
 ```yaml
 living:

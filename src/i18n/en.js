@@ -664,6 +664,9 @@ export const ED = {
   'rooms.items.hidden': 'Hide this room', 'rooms.items.climate': 'Air conditioner',
   'rooms.items.heating': 'Heating', 'rooms.items.lights': 'Lights', 'rooms.items.covers': 'Blinds and curtains',
   'rooms.items.openings': 'Windows and doors', 'rooms.items.presence': 'Presence sensors',
+  'g.rooms.main': 'Rooms', 'living.area': 'Linked area',
+  'f.presence_minutes': 'Delay before hiding the label (1–60 min)',
+  presence_delay_help: 'Keeps the room occupied after the last sensor turns off. Leave blank to clear immediately.',
   'rooms.items.temperature': 'Temperature sensor', 'rooms.items.humidity': 'Humidity sensor', 'rooms.items.media': 'Media players',
   'home.house.floors.rooms.area': 'Link to Home Assistant area',
   'living.climate': 'Air conditioner', 'home.room_panel.climate': 'Air conditioner',
@@ -689,7 +692,7 @@ export const ED = {
   'sec.security': 'Security', 'sec.vacuum': 'Vacuum', 'sec.system': 'System', 'sec.nova': 'Nova',
   'hint.general': 'Header chips, alarm and door buttons, clock and currency. Everything here is optional.',
   'hint.home': 'The Home page. Each part hides when nothing in it is set.',
-  'hint.living': 'A second room page. It appears in the side rail once any entity is set.',
+  'hint.living': 'These settings belong to an existing media page. Presence sensors and the delay in the linked room take priority.',
   'hint.energy': 'Read-only energy page. The house drawing on Home uses the same power entities.',
   'hint.security': 'Read-only. Oriel never arms, disarms or unlocks anything.',
   'hint.vacuum': 'The first vacuum gets the full page; any others get a small card. Integration “dreame” adds the room map.',
@@ -697,7 +700,7 @@ export const ED = {
   'hint.nova': 'Nova is a separate Home Assistant integration, a general AI assistant. Off by default.',
 
   'g.home.energy_card': 'Energy card', 'g.home.today': 'Today tiles', 'g.home.quick_actions': 'Quick actions', 'g.home.room_panel': 'Room panel', 'g.home.camera_popups': 'Camera pop-ups', 'g.home.house': 'House',
-  'g.living.room': 'Room', 'g.living.sound': 'Blinds and sound', 'g.living.tv': 'TV and streamers', 'g.living.lights': 'Lights and scenes', 'g.living.apps': 'Apps',
+  'g.living.room': 'Media room', 'g.living.sound': 'Blinds and sound', 'g.living.tv': 'TV and streamers', 'g.living.lights': 'Lights and scenes', 'g.living.apps': 'Apps',
   'g.energy.power': 'Live power', 'g.energy.battery': 'Battery', 'g.energy.today': 'Today and price', 'g.energy.forecast': 'Forecast', 'g.energy.consumers': 'Consumers and health',
   'g.security.status': 'Status', 'g.security.openings': 'Doors and windows', 'g.security.presence': 'Presence', 'g.security.cameras': 'Cameras and batteries',
 

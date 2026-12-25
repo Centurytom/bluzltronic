@@ -1,7 +1,8 @@
 import { GERMAN } from '../locale.js';
 import { registerPage } from '../core.js';
 import { esc, icon } from '../util.js';
-import { live, roomList, roomReading, roomsAvailable, supports, targetFor } from './rooms-data.js';
+import { updatePresence } from './room-presence.js';
+import { live, resolveRooms, roomReading, roomsAvailable, supports, targetFor } from './rooms-data.js';
 import { mountArt, roomArt } from '../room-images/view.js';
 import { ROOMS_CSS } from './rooms-style.js';
 
@@ -33,7 +34,7 @@ const display = (t, value) => Object.prototype.hasOwnProperty.call(t, value) ? t
 const tempUnit = s => s.hass.config?.unit_system?.temperature || '°C';
 const number = (s, n) => n.toLocaleString(s.lang(), { maximumFractionDigits: 2 });
 const current = (s, r, k) => r[k].filter(id => live(s.st(id)));
-const active = (s, r, k) => current(s, r, k).filter(id => !['off', 'closed', 'standby', 'idle', 'paused'].includes(s.sv(id))).length;
+const active = (s, r, k) => k === 'presence' ? Number(r.occupied === true) : current(s, r, k).filter(id => !['off', 'closed', 'standby', 'idle', 'paused'].includes(s.sv(id))).length;
 const roomIcon = r => {
   if (r.icon && /^mdi:[a-z0-9-]+$/.test(r.icon) && customElements.get('ha-icon')) return `<ha-icon icon="${r.icon}"></ha-icon>`;
   const name = (r.type || '') + ' ' + r.name;
@@ -57,10 +58,10 @@ function facts(s, r, detail) {
     if (!r[k].length) continue;
     const count = active(s, r, k), online = current(s, r, k).length;
     const warn = k === 'openings' && count;
-    const text = !online ? '–' : k === 'presence' ? count ? t.here : online < r[k].length ? '–' : t.away :
+    const text = k === 'presence' ? r.occupied == null ? t.offline : count ? t.here : t.away : !online ? '–' :
       k === 'climate' && r[k].length === 1 ? display(t, s.sv(r[k][0])) : `${count}/${r[k].length}`;
     const label = t[k] + ' · ' + (online ? text : t.offline);
-    badges.push(`<span class="rmBadge ${warn ? 'rmWarn' : count ? 'rmOn' : ''}" aria-label="${esc(label)}" title="${esc(label)}">${icon(symbols[k])}${detail && k !== 'presence' ? t[k] + ' ' : ''}${esc(text)}</span>`);
+    badges.push(`<span class="rmBadge ${k === 'presence' ? 'rmPresence ' : ''}${warn ? 'rmWarn' : count ? 'rmOn' : ''}" aria-label="${esc(label)}" title="${esc(label)}">${icon(symbols[k])}${detail && k !== 'presence' ? t[k] + ' ' : ''}${esc(text)}</span>`);
   }
   return `<span class="rmFacts">${badges.join('') || (!r.temperature.length && !r.humidity.length ? t.empty : '')}</span>`;
 }
@@ -81,7 +82,7 @@ function overview(s, rooms) {
   }).join('') + (rooms.length ? '</div>' : '');
 }
 
-function device(s, k, id) {
+function device(s, k, id, holding) {
   const t = words(s), st = s.st(id), a = st?.attributes || {}, ok = live(st), name = s.name(id);
   const hvac = k === 'climate' || k === 'heating', on = st?.state === 'on';
   const unit = esc(tempUnit(s));
@@ -92,7 +93,7 @@ function device(s, k, id) {
     `<label>${label}<select ${attr(op, label)}>${options.includes(value) ? '' : '<option disabled selected>–</option>'}${options.map(v =>
       `<option value="${esc(v)}" ${value === v ? 'selected' : ''}>${esc(display(t, v))}</option>`).join('')}</select></label>`;
   let status = !ok ? t.offline : k === 'openings' ? (on ? t.open : t.closed) :
-    k === 'presence' ? (on ? t.here : t.away) : display(t, st.state);
+    k === 'presence' ? (on ? t.here : holding ? t.off : t.away) : display(t, st.state);
   let controls = '', extra = '';
   if (k === 'lights') controls = round('toggle', 'bulb', t.toggle, false, on);
   if (k === 'covers') {
@@ -126,7 +127,7 @@ function detail(s, r) {
   const t = words(s);
   return `<div class="rmSummary glass">${roomArt(r)}<div class="rmIntro">${readings(s, r)}${facts(s, r, true)}</div></div>
     <div class="rmDetail">${Object.keys(symbols).filter(k => r[k].length).map(k =>
-      `<section class="rmGroup glass"><h3>${icon(symbols[k])}${t[k]}</h3>${r[k].map(id => device(s, k, id)).join('')}</section>`
+      `<section class="rmGroup glass"><h3>${icon(symbols[k])}${t[k]}</h3>${r[k].map(id => device(s, k, id, r.holding)).join('')}</section>`
     ).join('')}</div>`;
 }
 
@@ -206,7 +207,18 @@ function choices(s, rooms) {
 }
 
 const Rooms = {
-  _roomByArea(area) { return roomList(this._c, this.hass).find(r => r.areaId === area); },
+  _syncRoomPresence() {
+    this._roomState = resolveRooms(this._c, this.hass);
+    const { history, next } = updatePresence(this._roomState.profiles, this.hass.states || {}, this._presenceHistory);
+    this._presenceHistory = history;
+    if (this._presenceDue === next) return;
+    clearTimeout(this._presenceTimer);
+    this._presenceDue = next;
+    if (Number.isFinite(next)) this._presenceTimer = setTimeout(() => {
+      this._presenceDue = null;
+      if (this._built) this._update();
+    }, Math.max(0, next - Date.now()));
+  },
   _closeRooms(restore = false) {
     const ui = this._rooms;
     if (!ui?.anchor) return;
@@ -229,7 +241,7 @@ const Rooms = {
       anchor = this.$('tabs').querySelector('[data-more]');
     }
     const menu = ui.menu, screen = this.$('screen');
-    const rooms = roomList(this._c, this.hass);
+    const rooms = this._roomState?.rooms || [];
     menu.innerHTML = choices(this, rooms);
     menu.setAttribute('aria-label', words(this).choose);
     menu.hidden = false;
@@ -257,7 +269,7 @@ const Rooms = {
     ui.title.focus({ preventScroll: true });
   },
   _renderRooms() {
-    const ui = this._rooms, rooms = roomList(this._c, this.hass);
+    const ui = this._rooms, rooms = this._roomState?.rooms || [];
     const t = words(this), r = rooms.find(x => x.key === ui.key);
     if (!r) ui.key = '';
     ui.title.textContent = r ? r.name : t.title;

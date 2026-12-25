@@ -401,7 +401,8 @@ const sysSec_ = () => SECTIONS.find((x) => x.key === 'system').groups.flatMap((g
 // ---- app picture: HA's media field with upload; only the ID or path is saved
 {
   const last = () => R(() => window.__out[window.__out.length - 1]);
-  await clickText('.tg', 'Living room'); await p.waitForTimeout(100);
+  check('rooms: no separate Living room section', await R(() => ![...window.__ed.shadowRoot.querySelectorAll('.tg .tt b')].some(l=>l.textContent === 'Living room')));
+  await clickText('.tg', 'Rooms'); await p.waitForTimeout(100);
   await clickText('.tabs button', 'Apps'); await p.waitForTimeout(100);
   await R(() => { const l = window.__ed.shadowRoot.querySelector('.item[data-where="living.apps.0"] .lbl'); if (l && l.getAttribute('aria-expanded') !== 'true') l.click(); }); await p.waitForTimeout(100);
   const put = (v) => R((v) => { const f = window.__ed.shadowRoot.querySelector('.item[data-where="living.apps.0"] ha-form'), i = f && f.querySelector('[data-name="picture"]'); if (!i) return null; const s = f._schema.find((x) => x.name === 'picture').selector, was = i.value; i.value = v; i.dispatchEvent(new Event('change')); return { s, was }; }, v);

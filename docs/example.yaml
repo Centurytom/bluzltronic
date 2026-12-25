@@ -113,6 +113,7 @@ home:
             rect: [0, 0, 5, 6]
             temperature: sensor.living_room_temperature
             presence: binary_sensor.living_room_presence
+            presence_minutes: 5
           - name: Kitchen
             rect: [5, 0, 5, 3.5]
             temperature: sensor.kitchen_temperature

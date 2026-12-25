@@ -285,6 +285,9 @@ export class OrielShell extends HTMLElement {
     try { this._fsStop(); } catch (e) { /* nothing to put back */ } /* Home Assistant's header and sidebar come back when the card leaves the page */
     if (this._ro) this._ro.disconnect();
     window.removeEventListener('resize', this._onWin);
+    clearTimeout(this._presenceTimer);
+    this._presenceDue = this._roomState = null;
+    this._presenceHistory = undefined;
     clearInterval(this._tick); clearInterval(this._etick); this._etick = null;
     Object.keys(this._timers || {}).forEach((k) => clearTimeout(this._timers[k]));
     this._built = false;
@@ -834,6 +837,7 @@ export class OrielShell extends HTMLElement {
   /* ---------- update ---------- */
   _update() {
     if (!this._built || !this._h) return;
+    try { this._syncRoomPresence?.(); } catch (e) { console.warn('[oriel] presence', e); }
     try { this._syncPages(); } catch (e) { console.error('[oriel] pages', e); }
     try { this._updateHeader(); } catch (e) { console.warn('[oriel] header', e); }
     try { this._updateHome(); } catch (e) { console.warn('[oriel] home', e); }
@@ -895,7 +899,12 @@ export class OrielShell extends HTMLElement {
       }
     });
     this._paintAc('roomAC', R.climate);
-    const m = this.sv(R.motion); $('motT').textContent = m === 'on' ? S.motion : S.clear; $('mot').classList.toggle('on', m === 'on');
+    const room = this._roomState?.panelRoom;
+    const linked = room?.presence.length && (!isEnt(R.motion) || room.presence.includes(R.motion));
+    const motion = linked ? room.occupied : this.sv(R.motion) === 'on';
+    $('mot').classList.toggle('hide', !linked && !isEnt(R.motion));
+    $('motT').textContent = motion == null ? '–' : motion ? S.motion : S.clear;
+    $('mot').classList.toggle('on', motion === true);
     this._lightEls.forEach(({ l, b }) => b.classList.toggle('on', this.sv(l.entity) === 'on'));
     this._renderHeat(); this._renderBoost();
     this._apps.forEach(({ a, d, st }) => { const r = this._appState(a); d.classList.toggle('run', !!r.run); d.classList.toggle('warn', !!r.warn); st.textContent = r.text; });

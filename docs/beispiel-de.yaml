@@ -110,9 +110,9 @@ home:
       - name: "Erdgeschoss"
         rooms:
           - name: "Wohnzimmer"
+            area: wohnzimmer
             rect: [0, 0, 5, 6]
             temperature: sensor.living_room_temperature
-            presence: binary_sensor.living_room_presence
           - name: Küche
             rect: [5, 0, 5, 3.5]
             temperature: sensor.kitchen_temperature
@@ -171,7 +171,7 @@ energy:
     frequency: sensor.grid_frequency
 living:
   title: "Wohnzimmer"
-  presence: binary_sensor.living_room_presence
+  area: wohnzimmer
   temperature: sensor.living_room_temperature
   humidity: sensor.living_room_humidity
   openings:
@@ -355,6 +355,10 @@ system:
 # Die Raumübersicht verwendet die in Home Assistant angelegten Bereiche.
 rooms:
   auto: true
+  items:
+    - area: wohnzimmer
+      presence: [binary_sensor.living_room_presence]
+      presence_minutes: 5
 
 # Ladepunkt mit beispielhaften EVCC-Sensoren. Andere Entitäten sind ebenfalls möglich.
 ev:

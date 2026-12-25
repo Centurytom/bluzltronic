@@ -3,7 +3,7 @@
    that are missing or the wrong type, and Auto-detect suggestions that apply only when accepted.
    It only reports changes (config-changed); saving is Home Assistant's own Save button. */
 import { gallery, GALLERY_CSS } from './room-images.js';
-import { SECTIONS, EXAMPLE_HOUSE } from './schema.js';
+import { SECTIONS, EXAMPLE_HOUSE, LEGACY_LIVING } from './schema.js';
 import { validate, detect, getPath, setPath } from './detect.js';
 import { themeNames } from '../i18n/editor-de.js';
 import { GERMAN } from '../locale.js';
@@ -207,20 +207,23 @@ export class OrielShellEditor extends HTMLElement {
     const body = document.createElement('div'); body.className = 'body'; box.appendChild(body);
     body.insertAdjacentHTML('beforeend', `<div class="hint">${esc(this._text('hint.' + s.key) || '')}</div>`);
     if (s.key === 'nova') body.appendChild(this._novaState());
-    let g = s.groups[0];
-    if (s.groups.length > 1) {
-      const cur = this._tab[s.key] || s.groups[0].key; g = s.groups.find((x) => x.key === cur) || s.groups[0];
+    const media = s.key === 'rooms' && this._config.living && Object.keys(this._config.living).length;
+    const groups = media ? [...s.groups, ...LEGACY_LIVING.groups] : s.groups;
+    const scope = group => media && group !== s.groups[0] ? 'living' : s.key;
+    const g = groups.find(x => x.key === this._tab[s.key]) || groups[0];
+    if (groups.length > 1) {
       const tabs = document.createElement('div'); tabs.className = 'tabs'; tabs.setAttribute('role', 'tablist');
-      s.groups.forEach((x) => {
+      groups.forEach((x) => {
         const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(x === g));
-        b.textContent = this._text(`g.${s.key}.${x.key}`) || human(x.key);
+        b.textContent = this._text(`g.${scope(x)}.${x.key}`) || human(x.key);
         b.addEventListener('click', () => { this._tab[s.key] = x.key; this._render(); }); tabs.appendChild(b);
       });
       body.appendChild(tabs);
     }
     if (s.key === 'general') { body.appendChild(this._look()); body.insertAdjacentHTML('beforeend', `<div class="grp">${esc(ED.header)}</div>`); }
     if (g.actions) body.appendChild(this._actions(s, g));
-    this._node(body, s.key, g, [s.key], '');
+    if (scope(g) === 'living') body.insertAdjacentHTML('beforeend', `<div class="hint">${esc(ED['hint.living'])}</div>`);
+    this._node(body, scope(g), g, [scope(g)], '');
     return box;
   }
 
@@ -332,13 +335,13 @@ export class OrielShellEditor extends HTMLElement {
         return ok;
       });
       /* an unset switch shows its default (roof and show basement default on); the default is never written back */
-      const dflt = (f) => (path.length === 1 && f.selector.boolean ? getPath(DEFAULT_CONFIG[sec] || {}, f.name) : undefined);
+      const dflt = (f) => f.name === 'pill' ? true : (path.length === 1 && f.selector.boolean ? getPath(DEFAULT_CONFIG[sec] || {}, f.name) : undefined);
       const data = {};
-      fields.forEach((f) => { const v = getPath(obj, f.name); if (v !== undefined) data[f.name] = f.csv && Array.isArray(v) ? v.join(', ') : f.media && typeof v === 'string' ? { media_content_id: v } : v; else if (dflt(f) !== undefined) data[f.name] = dflt(f); });
+      fields.forEach((f) => { const v = getPath(obj, f.name); if (v !== undefined) data[f.name] = f.name === 'presence' && f.multi && typeof v === 'string' ? [v] : f.csv && Array.isArray(v) ? v.join(', ') : f.media && typeof v === 'string' ? { media_content_id: v } : v; else if (dflt(f) !== undefined) data[f.name] = dflt(f); });
       const form = document.createElement('ha-form');
       form.hass = this._hass;
       form.computeLabel = (sc) => this._label(sec, ctx, sc.name);
-      form.computeHelper = (sc) => { const f = fields.find((x) => x.name === sc.name); return f && f.csv ? ED.csv_hint : ED[`help.${sec}.${ctx.replace(/\.\d+\./g, '.')}${sc.name}`] || undefined; };
+      form.computeHelper = (sc) => { const f = fields.find((x) => x.name === sc.name); return sc.name === 'presence_minutes' ? ED.presence_delay_help : f && f.csv ? ED.csv_hint : ED[`help.${sec}.${ctx.replace(/\.\d+\./g, '.')}${sc.name}`] || undefined; };
       form.data = data;
       form.schema = fields.map((f) => ({ name: f.name, selector: f.selector }));
       form.addEventListener('value-changed', (e) => {
@@ -352,6 +355,11 @@ export class OrielShellEditor extends HTMLElement {
           if (f.csv && typeof nv === 'string') nv = nv.split(',').map((x) => x.trim()).filter(Boolean).map((x) => (/^\d+$/.test(x) && /weekdays/.test(f.name) ? Number(x) : x));
           if (f.media && nv) nv = nv.media_content_id || undefined;
           if (Array.isArray(nv) && !nv.length) nv = undefined;
+          if (f.name === 'presence' && f.multi && Array.isArray(nv) && nv.length === 1 && getPath(target, f.name) === nv[0]) nv = nv[0];
+          if (f.name === 'presence_minutes') {
+            const n = Number(nv);
+            nv = nv == null || nv === '' || !Number.isFinite(n) ? undefined : Math.max(1, Math.min(60, Math.round(n)));
+          }
           if (nv !== undefined && nv === dflt(f) && getPath(target, f.name) === undefined) nv = undefined;
           setPath(target, f.name, nv);
         });

@@ -40,6 +40,53 @@ const HUM = ent('humidity', 'sensor', undefined, { selector: { entity: { filter:
 
 const PX = { when: 'proxmox.enabled' };
 
+const PRESENCE = ['binary_sensor', 'input_boolean'];
+
+// Only used to edit existing media setups inside Rooms. New rooms share one editor.
+export const LEGACY_LIVING = {
+  key: 'living',
+  groups: [
+    {
+      key: 'room', roomImages: true,
+      fields: [
+        { name: 'area', selector: { area: {} } }, txt('title'), ent('climate', 'climate'), ent('presence', PRESENCE), num('presence_minutes', 1, 60), ent('temperature', 'sensor', Object.assign({ w: ['living'] }, TEMP)),
+        ent('humidity', 'sensor', { dc: 'humidity', w: ['living'] }), ent('illuminance', 'sensor', { dc: 'illuminance', w: ['living'] }), bool('room_render'),
+      ],
+      lists: [{ key: 'openings', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', 'binary_sensor'), sel('icon', ['window', 'door'])] } }],
+    },
+    {
+      key: 'sound',
+      fields: [
+        ent('blinds.cover', 'cover', { w: ['living', 'blind'] }), ent('blinds.my_position', 'button'), txt('blinds.subtitle'),
+        ent('speaker.media_player', 'media_player', { w: ['living', 'speaker', 'soundbar'] }), txt('speaker.label'), ent('speaker.night_sound', 'switch', { w: ['night'] }), ent('speaker.audio_format', 'sensor', { w: ['audio'] }),
+      ],
+    },
+    {
+      key: 'tv',
+      fields: [
+        ent('tv.media_player', 'media_player', { w: ['tv'] }), ent('streamers.selector', ['input_select', 'select']),
+        ent('movie_mode.start', 'script', { w: ['movie'] }), ent('movie_mode.stop', 'script', { w: ['movie'] }), ent('movie_mode.flag', ['input_boolean', 'binary_sensor', 'switch'], { w: ['movie'] }), txt('movie_mode.on_text'),
+      ],
+      lists: [
+        { key: 'tv.inputs', label: (i) => i.label || i.script, item: { fields: [txt('label'), ent('script', 'script'), txt('source')] } },
+        { key: 'streamers.devices', label: (i) => i.name || i.media_player, item: { fields: [txt('name'), txt('option'), icon('icon', ['tv', 'play', 'film', 'music', 'home']), ent('media_player', 'media_player'), ent('remote', 'remote'), sel('launch', ['script', 'android'])] } },
+      ],
+    },
+    {
+      key: 'lights',
+      fields: [ents('scene_off_lights', ['light', 'switch'])],
+      lists: [
+        { key: 'lights', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', ['light', 'switch']), icon('icon', ['bulb', 'lamp', 'spots']), bool('colour'), sel('render', ['none', 'uplighter', 'floor_lamp', 'ceiling', 'wall'])] } },
+        { key: 'scenes', label: (i) => i.name || i.scene || i.helper, item: { fields: [txt('name'), icon('icon', ['fire', 'bulb', 'tree', 'lamp', 'moon', 'film', 'sun']), txt('colour'), ent('helper', 'input_boolean'), ent('scene', 'scene')] } },
+      ],
+    },
+    {
+      key: 'apps',
+      lists: [{ key: 'apps', label: (i) => i.name, item: { fields: [txt('name'), icon('icon', ['play', 'tv', 'film', 'music', 'home', 'close']), pic('picture'), txt('colour'), ent('script', 'script'), txt('package'), txt('app_id'), bool('close_all'), bool('send_home')] } }],
+    },
+  ],
+};
+
 export const SECTIONS = [
   {
     key: 'general',
@@ -121,7 +168,7 @@ export const SECTIONS = [
             note: (fl) => (fl.rooms && fl.rooms.length ? '' : ED.floor_empty), /* a floor with no rooms is left out of the drawing */
             lists: [{
               key: 'rooms', label: (i) => i.name,
-              item: { roomImages: true, fields: [txt('name'), opts('type', TYPES, 'room'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'] }), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
+              item: { roomImages: true, fields: [txt('name'), opts('type', TYPES, 'room'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', PRESENCE, { dc: ['occupancy', 'presence', 'motion'] }), num('presence_minutes', 1, 60), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
             }],
           },
         }, {
@@ -140,54 +187,11 @@ export const SECTIONS = [
         item: { roomImages: true, fields: [
           { name: 'area', selector: { area: {} } }, txt('name'), txt('floor'), bool('hidden'),
           ent('climate', 'climate'), ents('heating', 'climate'),
-          ent('temperature', 'sensor'), HUM, ents('presence', 'binary_sensor'),
+          ent('temperature', 'sensor'), HUM, ents('presence', PRESENCE), num('presence_minutes', 1, 60),
           ents('lights', 'light'), ents('covers', 'cover'), ents('openings', 'binary_sensor'), ents('media', 'media_player'),
         ] },
       }],
     }],
-  },
-  {
-    key: 'living',
-    groups: [
-      {
-        key: 'room', roomImages: true,
-        fields: [
-          txt('title'), ent('climate', 'climate'), ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'], w: ['living'] }), ent('temperature', 'sensor', Object.assign({ w: ['living'] }, TEMP)),
-          ent('humidity', 'sensor', { dc: 'humidity', w: ['living'] }), ent('illuminance', 'sensor', { dc: 'illuminance', w: ['living'] }), bool('room_render'),
-        ],
-        lists: [{ key: 'openings', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', 'binary_sensor'), sel('icon', ['window', 'door'])] } }],
-      },
-      {
-        key: 'sound',
-        fields: [
-          ent('blinds.cover', 'cover', { w: ['living', 'blind'] }), ent('blinds.my_position', 'button'), txt('blinds.subtitle'),
-          ent('speaker.media_player', 'media_player', { w: ['living', 'speaker', 'soundbar'] }), txt('speaker.label'), ent('speaker.night_sound', 'switch', { w: ['night'] }), ent('speaker.audio_format', 'sensor', { w: ['audio'] }),
-        ],
-      },
-      {
-        key: 'tv',
-        fields: [
-          ent('tv.media_player', 'media_player', { w: ['tv'] }), ent('streamers.selector', ['input_select', 'select']),
-          ent('movie_mode.start', 'script', { w: ['movie'] }), ent('movie_mode.stop', 'script', { w: ['movie'] }), ent('movie_mode.flag', ['input_boolean', 'binary_sensor', 'switch'], { w: ['movie'] }), txt('movie_mode.on_text'),
-        ],
-        lists: [
-          { key: 'tv.inputs', label: (i) => i.label || i.script, item: { fields: [txt('label'), ent('script', 'script'), txt('source')] } },
-          { key: 'streamers.devices', label: (i) => i.name || i.media_player, item: { fields: [txt('name'), txt('option'), icon('icon', ['tv', 'play', 'film', 'music', 'home']), ent('media_player', 'media_player'), ent('remote', 'remote'), sel('launch', ['script', 'android'])] } },
-        ],
-      },
-      {
-        key: 'lights',
-        fields: [ents('scene_off_lights', ['light', 'switch'])],
-        lists: [
-          { key: 'lights', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', ['light', 'switch']), icon('icon', ['bulb', 'lamp', 'spots']), bool('colour'), sel('render', ['none', 'uplighter', 'floor_lamp', 'ceiling', 'wall'])] } },
-          { key: 'scenes', label: (i) => i.name || i.scene || i.helper, item: { fields: [txt('name'), icon('icon', ['fire', 'bulb', 'tree', 'lamp', 'moon', 'film', 'sun']), txt('colour'), ent('helper', 'input_boolean'), ent('scene', 'scene')] } },
-        ],
-      },
-      {
-        key: 'apps',
-        lists: [{ key: 'apps', label: (i) => i.name, item: { fields: [txt('name'), icon('icon', ['play', 'tv', 'film', 'music', 'home', 'close']), pic('picture'), txt('colour'), ent('script', 'script'), txt('package'), txt('app_id'), bool('close_all'), bool('send_home')] } }],
-      },
-    ],
   },
   {
     key: 'energy',

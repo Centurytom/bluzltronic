@@ -2,7 +2,7 @@
    Nothing here changes the config by itself: the editor applies suggestions only after the user accepts them. */
 import { ED } from '../strings.js';
 import { evSuggestions } from '../pages/ev-data.js';
-import { SECTIONS } from './schema.js';
+import { SECTIONS, LEGACY_LIVING } from './schema.js';
 import { THEMES } from '../theme/themes.js';
 import { isHex } from '../theme/colour.js';
 
@@ -46,7 +46,7 @@ function walkNode(node, obj, hass, where, out) {
 /* Returns [{ where: [section, ...path to the object], field, id, kind: missing | domain | format | theme | accent, domains }] */
 export function validate(config, hass) {
   const out = [];
-  SECTIONS.forEach((s) => {
+  [...SECTIONS, LEGACY_LIVING].forEach((s) => {
     const obj = (config || {})[s.key];
     if (!obj) return;
     s.groups.forEach((g) => walkNode(g, obj, hass, [s.key], out));

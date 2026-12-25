@@ -221,7 +221,10 @@ const LivingExt = {
     // band: title and status chips
     this._acChip($('lrChips'), 'lrAC', c.climate);
     $('lrTitle').textContent = c.title || S.page_living;
-    this.tap($('lrPres'), () => this.moreInfo(c.presence)); $('lrPres').classList.toggle('hide', !isEnt(c.presence));
+    this.tap($('lrPres'), () => {
+      const ids = this._roomState?.living.presence || [];
+      this.moreInfo(ids.find(id => this.sv(id) === 'on') || ids[0]);
+    });
     [['lrT', c.temperature], ['lrH', c.humidity], ['lrL', c.illuminance]].forEach(([id, e]) => { this.tap($(id), () => this.moreInfo(e)); $(id).classList.toggle('hide', !isEnt(e)); });
     // pop-ups: × and a tap outside close them
     ['lrDoors', 'lrBlindsPop', 'lrPanel', 'lrNp'].forEach((id) => {
@@ -483,7 +486,10 @@ const LivingExt = {
     const sp = c.speaker, tvc = c.tv, mmc = c.movie_mode;
     // room status
     this._paintAc('lrAC', c.climate);
-    const pr = this.sv(c.presence) === 'on'; $('lrPres').classList.toggle('on', pr); $('lrPres').lastChild.textContent = pr ? S.someone_here : S.empty;
+    const profile = this._roomState?.living, pr = profile?.occupied;
+    $('lrPres').classList.toggle('hide', !profile?.presence.length);
+    $('lrPres').classList.toggle('on', pr === true);
+    $('lrPres').lastChild.textContent = pr == null ? S.not_reporting_cap : pr ? S.someone_here : S.empty;
     const tt = this.num(c.temperature), h = this.num(c.humidity), lx = this.num(c.illuminance);
     $('lrT').lastChild.textContent = tt != null ? Math.round(tt) + '°' : '–';
     $('lrH').lastChild.textContent = h != null ? Math.round(h) + '%' : '–';

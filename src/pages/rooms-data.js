@@ -5,7 +5,7 @@ import { bad, isEnt } from '../util.js';
 const list = (v) => Array.isArray(v) ? v : v ? [v] : [];
 const domains = {
   lights: ['light'], covers: ['cover'], climate: ['climate'], heating: ['climate'],
-  openings: ['binary_sensor'], presence: ['binary_sensor'], media: ['media_player'],
+  openings: ['binary_sensor'], presence: ['binary_sensor', 'input_boolean'], media: ['media_player'],
   temperature: ['sensor'], humidity: ['sensor'],
 };
 const valid = (key, id) => isEnt(id) && domains[key].includes(id.split('.')[0]);
@@ -48,10 +48,20 @@ function areaIndex(registry, devices) {
   return entries;
 }
 
-export function roomList(c, hass = {}) {
+const unique = (rows, match) => {
+  const found = rows.filter(match);
+  return found.length === 1 ? found[0] : undefined;
+};
+// The example plan uses "Living room" even on a German HA installation.
+const isLiving = r => r.type === 'living' || /^(wohnzimmer|living[ _-]?room)$/i.test(r.name);
+const sensors = value => [...new Set(list(value).filter(id => valid('presence', id)))];
+
+// Keep the original plan object as the link to the drawing, even when floors
+// are filtered or mirrored. A room can be on the plan without being in the menu.
+export function resolveRooms(c, hass = {}) {
   const cfg = c.rooms, areas = hass.areas || {}, devices = hass.devices || {};
   const states = hass.states || {}, registry = hass.entities || {};
-  const map = new Map(), floors = hass.floors || {};
+  const map = new Map(), floors = hass.floors || {}, plan = new Map(), explicitPresence = new Set();
   function add(key, areaId, item = {}) {
     const area = areas[areaId] || {}, floor = floors[area.floor_id];
     const room = map.get(key) || { key, areaId, name: area.name || areaId, floor: floor?.name || '',
@@ -63,18 +73,29 @@ export function roomList(c, hass = {}) {
     for (const k of Object.keys(domains)) {
       if (item[k] != null) room[k] = [...new Set(list(item[k]).filter(id => valid(k, id)))];
     }
+    if (item.presence_minutes != null) room.presence_minutes = item.presence_minutes;
+    if (item.presence != null && room.presence.length) explicitPresence.add(room);
     map.set(key, room);
+    return room;
   }
   if (cfg.auto) for (const id of Object.keys(areas)) add('area:' + id, id);
-  list(c.home.house?.floors).forEach((floor, i) => list(floor?.rooms).forEach((r, j) => {
+  const plans = list(c.home.house?.floors);
+  const sources = plans.flatMap(f => list(f?.rooms)).filter(r => r?.name || r?.area);
+  const oneLiving = unique(sources, isLiving);
+  const livingArea = oneLiving && unique(Object.keys(areas), id => isLiving(areas[id]));
+  plans.forEach((floor, i) => list(floor?.rooms).forEach((r, j) => {
     if (!r?.name && !r?.area) return;
-    if (!cfg.include_plan && !r.area && !r.climate) return;
+    if (!cfg.include_plan && !r.area && !r.climate) { plan.set(r, null); return; }
     const matches = Object.keys(areas).filter(id => roomName(areas[id].name) === roomName(r.name));
-    const area = r.area || (matches.length === 1 ? matches[0] : '');
-    add(area ? 'area:' + area : 'plan:' + i + ':' + j, area, { floor: floor.name, ...r });
+    const area = r.area || (matches.length === 1 ? matches[0] : r === oneLiving && livingArea || '');
+    plan.set(r, add(area ? 'area:' + area : 'plan:' + i + ':' + j, area, { floor: floor.name, ...r }));
   }));
   list(cfg.items).forEach((r, i) => {
-    if (r?.area || r?.name) add(r.area ? 'area:' + r.area : 'manual:' + i, r.area, r);
+    if (!r?.area && !r?.name) return;
+    const linked = !r.area && unique(sources, p => roomName(p.name) === roomName(r.name));
+    const key = r.area ? 'area:' + r.area : plan.get(linked)?.key || 'manual:' + i;
+    const room = add(key, r.area || map.get(key)?.areaId, r);
+    if (linked) plan.set(linked, room);
   });
 
   // One pass over registry entries irrespective of the number of rooms.
@@ -100,9 +121,41 @@ export function roomList(c, hass = {}) {
     r.heating = r.heating.filter(id => !r.climate.includes(id));
   }
   const level = new Map(rooms.filter(r => r.level != null).map(r => [r.floor, r.level]));
-  return rooms.sort((a, b) => (level.get(a.floor) ?? Infinity) - (level.get(b.floor) ?? Infinity) ||
+  rooms.sort((a, b) => (level.get(a.floor) ?? Infinity) - (level.get(b.floor) ?? Infinity) ||
     (a.floor || '').localeCompare(b.floor || '') || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const profiles = new Set(rooms);
+  for (const [source, linked] of plan) {
+    // An unlinked plan room may inherit from one unambiguous area of the same name.
+    const match = linked || (unique(sources, p => roomName(p.name) === roomName(source.name)) &&
+      unique(rooms, r => roomName(r.name) === roomName(source.name))) ||
+      (oneLiving === source && unique(rooms, isLiving));
+    const profile = match || { name: source.name, type: source.type, presence: [] };
+    const ids = sensors(source.presence);
+    if (ids.length && !explicitPresence.has(profile)) {
+      profile.presence = ids;
+      explicitPresence.add(profile);
+    }
+    profile.presence_minutes ??= source.presence_minutes;
+    plan.set(source, profile);
+    profiles.add(profile);
+  }
+  // Existing media dashboards keep working without a second sensor assignment.
+  const legacy = c.living || {}, candidates = [...profiles];
+  const living = (legacy.area ? unique(candidates, r => r.areaId === legacy.area) :
+    (legacy.title && unique(candidates, r => roomName(r.name) === roomName(legacy.title))) ||
+    unique(candidates, isLiving)) ||
+    { presence: [] };
+  if (!explicitPresence.has(living) && sensors(legacy.presence).length) living.presence = sensors(legacy.presence);
+  living.presence_minutes ??= legacy.presence_minutes;
+  profiles.add(living);
+  const panel = c.home.room_panel;
+  const panelRoom = (panel?.title ? unique(candidates, r => roomName(r.name) === roomName(panel.title)) ||
+    (isLiving({name: panel.title}) ? unique(candidates, isLiving) : undefined) : undefined) ??
+    (isEnt(panel?.motion) ? unique(candidates, r => r.presence.includes(panel.motion)) : undefined);
+  return { rooms, plan, profiles, living, panelRoom };
 }
+
+export const roomList = (c, hass) => resolveRooms(c, hass).rooms;
 
 export const live = (state) => !!state && !bad(state.state);
 export const supports = (a, bit) => a.supported_features == null || !!(a.supported_features & bit);

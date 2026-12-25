@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.24.0] - 2026-12-25
+
+### Anwesenheit pro Raum · Room presence
+
+- Der Hausplan, die Raumübersicht, die Detailansicht und die bisherige Medienseite nutzen dieselbe Sensorzuordnung. Pro Raum lässt sich eine Ruhezeit von 1 bis 60 Minuten einstellen. Die globale Ruheuhr bleibt unabhängig.
+- The separate Living room section is gone. Existing media controls remain editable under Rooms. Configure `presence` and optional `presence_minutes` on a room or a floor plan entry. Without a delay, the label clears immediately.
+
 ## [0.23.0] - 2026-12-25
 
 ### Deutsch und Englisch · German and English
