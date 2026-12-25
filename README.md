@@ -1,14 +1,54 @@
 # Oriel with Rooms
 
-This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The new views follow Home Assistant's German or English language preference. The original pages remain available.
+Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
 
-**[Deutsche Anleitung mit Bildern](docs/raeume.md)** · **[Download oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js)**
+**[Installation und Einrichtung](docs/raeume.md#installation)** · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
-![Rooms overview with sample areas](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/rooms.jpg)
+## Was ist neu in diesem Fork?
 
-[Room dropdown](docs/raeume.md#raumwahl) · [Room controls](docs/raeume.md#klimaanlage-auswählen) · [YAML](docs/raeume.md#yaml-beispiel)
+### Alle Räume auf einen Blick
+
+Öffne **Räume → Übersicht**. Oriel übernimmt die Bereiche und Etagen aus Home Assistant und zeigt für jeden Raum eine Kachel. So siehst du auch bei Abwesenheit, wo Licht brennt, ein Fenster offen steht oder die Klimaanlage läuft.
+
+Im Beispiel ist in der Küche ein Fenster offen. Im Wohnzimmer ist eine von zwei Lampen eingeschaltet und die Klimaanlage steht auf **Kühlen**.
+
+![Raumübersicht mit acht Räumen auf zwei Etagen, Temperatur, Luftfeuchtigkeit und Gerätestatus](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/rooms.jpg)
+
+### Ein Menü für alle Räume
+
+Tippe auf **Räume** in der Seitenleiste oder unten auf dem Smartphone. Das Dropdown zeigt zuerst die **Übersicht** und darunter die Räume nach Etage. Wähle einen Raum, um direkt zu seinen Geräten zu gelangen. Über **Raumwahl** wechselst du von dort zum nächsten Zimmer.
+
+<table>
+  <tr>
+    <td width="77%"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-menu.jpg" alt="Aufgeklappte Raumwahl neben der Oriel-Seitenleiste mit Erdgeschoss und Obergeschoss"></td>
+    <td width="23%"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-phone.jpg" alt="Wohnzimmer auf dem Smartphone mit Raumwahl, Klimaanlage und Heizung im dunklen Design"></td>
+  </tr>
+  <tr>
+    <td><sub>Tablet · Raumwahl auf der Startseite</sub></td>
+    <td><sub>Smartphone · Raumdetails</sub></td>
+  </tr>
+</table>
+
+### Klimaanlage und Heizung getrennt steuern
+
+In der Raumansicht kannst du die Solltemperatur, die Betriebsart und die Lüfterstufe der Klimaanlage einstellen, soweit das Gerät diese Funktionen unterstützt. Im Beispiel ist die Klimaanlage auf **22 °C** eingestellt und die Fußbodenheizung ausgeschaltet. Auf derselben Seite findest du Licht, Beschattung, Fenster- und Türkontakte, Anwesenheit und Mediengeräte.
+
+![Wohnzimmer mit getrennten Reglern für Klimaanlage und Fußbodenheizung sowie Licht, Jalousie, Fenster, Anwesenheit und Medien](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-detail.jpg)
+
+### Eigene Geräte zuordnen
+
+- **Automatische Erkennung** übernimmt die Bereichszuordnung der Entität. Fehlt diese, verwendet Oriel den Bereich des Geräts.
+- **Räume → Raum hinzufügen** im Karteneditor öffnet die manuelle Zuordnung. Wähle einen bestehenden Bereich und unter **Klimaanlage** die passende `climate.*`-Entität. Heizkörper oder Fußbodenheizung ordnest du unter **Heizung** zu.
+- **Hausplan** und Raumansicht lassen sich verknüpfen. Weise dem gezeichneten Raum einen Bereich zu. Ein Tipp auf die sichtbare Raumbeschriftung öffnet dann die Detailseite.
+- **Home → Room panel** und **Living room → Room** haben ein zusätzliches Feld für die Klimaanlage. Über die Schneeflocke öffnest du den zugehörigen Home-Assistant-Dialog.
+
+Die Bilder zeigen Beispieldaten. Die neuen Ansichten und Editorfelder erscheinen je nach Spracheinstellung auf Deutsch oder Englisch. [Zur vollständigen Anleitung](docs/raeume.md)
+
+---
 
 ## Original Oriel features
+
+This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The new views follow Home Assistant's German or English language preference. The original pages remain available.
 
 Oriel is a wall-tablet dashboard for Home Assistant, packed into one custom card. It has a frosted-glass look, thirteen colour themes, and a cut-away drawing of your own house on the home screen that shows who is in which room, the solar panels at work and the battery's charge.
 
@@ -43,7 +83,7 @@ Rooms uses your Home Assistant areas automatically. Other optional pages appear 
 <tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-system.jpg" alt="System page with the debug panel in the Plum Dusk theme"><br><sub>System · Plum Dusk</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/empty-home.jpg" alt="Home with nothing configured in the Quantum Ice theme"><br><sub>Home with nothing set · Quantum Ice</sub></td></tr>
 </table>
 
-All screenshots use made-up example data. The pages above each show a different colour theme; the picture at the top is the default, Classic.
+All screenshots use made-up example data. The original page gallery shows different colour themes. The Home screenshot uses the default Classic theme.
 
 ## Install
 
