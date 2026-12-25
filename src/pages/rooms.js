@@ -1,4 +1,5 @@
 import { GERMAN } from '../locale.js';
+import { roomLabel } from '../strings.js';
 import { registerPage } from '../core.js';
 import { esc, icon } from '../util.js';
 import { updatePresence } from './room-presence.js';
@@ -77,7 +78,7 @@ function overview(s, rooms) {
     const heading = floor || (hasFloors ? t.other : '');
     return (start ? (i ? '</div>' : '') + (heading ? `<h3 class="rmFloor">${esc(heading)}</h3>` : '') + '<div class="rmGrid">' : '') +
       `<button type="button" class="rmTile glass" data-room="${esc(r.key)}">
-       <span class="rmRow"><strong>${esc(r.name)}</strong><span class="rmGo"></span></span>
+       <span class="rmRow"><strong>${esc(roomLabel(r.name))}</strong><span class="rmGo"></span></span>
        <span class="rmRow rmPreview">${art}${readings(s, r)}</span>${facts(s, r, false)}</button>`;
   }).join('') + (rooms.length ? '</div>' : '');
 }
@@ -202,7 +203,7 @@ function choices(s, rooms) {
   return choice('', t.all, icon('rooms')) + rooms.map(r => {
     const heading = floor !== r.floor && (r.floor || floor) ? `<strong>${esc(r.floor || t.other)}</strong>` : '';
     floor = r.floor;
-    return heading + choice(r.key, r.name, roomIcon(r));
+    return heading + choice(r.key, roomLabel(r.name), roomIcon(r));
   }).join('');
 }
 
@@ -272,7 +273,7 @@ const Rooms = {
     const ui = this._rooms, rooms = this._roomState?.rooms || [];
     const t = words(this), r = rooms.find(x => x.key === ui.key);
     if (!r) ui.key = '';
-    ui.title.textContent = r ? r.name : t.title;
+    ui.title.textContent = r ? roomLabel(r.name) : t.title;
     ui.title.title = ui.title.textContent;
     ui.sub.textContent = r ? r.floor || '' : '';
     ui.back.classList.toggle('hide', !r);

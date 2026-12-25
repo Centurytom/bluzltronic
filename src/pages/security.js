@@ -1,14 +1,14 @@
 /* Security page, camera first: the latest camera large with the others underneath and a 24-hour strip of events;
    on the right the house status (a pulsing shield and Change mode), doors and windows as room tiles, and batteries.
    Read-only: it never calls a service. Change mode opens the alarm's own dialog, which asks for the code. Live camera
-   video only starts on a tap and stops on Stop, when you leave the page, when the tab is hidden, and after live_seconds.
+   video starts on entry and camera changes unless disabled. Stop, leaving, hiding the tab and live_seconds end it.
    Everything comes from config.security. */
 import { registerPage } from '../core.js';
-import { S, t } from '../strings.js';
+import { S, t, roomLabel } from '../strings.js';
 import { hasEntities } from '../config.js';
 import { isEnt, hm, bad, sameDay, esc } from '../util.js';
 import { STATE, CAM, SEC } from '../theme/fixed.js';
-import { createLiveCard } from '../live-card.js';
+import { createLiveCard, snapshotUrl } from '../live-card.js';
 import { featuredCamera, roomTiles, stripMarks, armBands, batteryRows } from './security-data.js';
 
 const STATES = {
@@ -177,7 +177,14 @@ const SecurityExt = {
     this._scBuild();
     // visibility is read from the page's own class, so timers and streams follow whichever page is showing
     this._sc.obs = new MutationObserver(() => this._scVis()); this._sc.obs.observe(pg, { attributes: true, attributeFilter: ['class'] });
-    this._sc.onVis = () => { if (document.hidden) this._scStopLive(); };
+    this._sc.onVis = () => {
+      const s = this._sc;
+      if (document.hidden) {
+        const resume = s.pendingPlay || s.autoPlaying;
+        this._scStopLive();
+        s.pendingPlay = resume;
+      } else this._scAutoPlay();
+    };
     document.addEventListener('visibilitychange', this._sc.onVis);
     return pg;
   },
@@ -202,7 +209,7 @@ const SecurityExt = {
     tiles.forEach((tl) => {
       const d = document.createElement('div'); d.className = 'scTile';
       d.innerHTML = '<div class="scTr"><span class="scTn"></span><span class="scPp" role="img"></span></div><div class="scIcs"></div>';
-      d.querySelector('.scTn').textContent = tl.name;
+      d.querySelector('.scTn').textContent = roomLabel(tl.name);
       const T = { tl, d, pp: d.querySelector('.scPp'), ics: [], ow: null };
       tl.sensors.forEach((it) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'scIc'; const w = isWin(it); b.innerHTML = ic(w ? 'win' : 'door');
@@ -247,7 +254,12 @@ const SecurityExt = {
     const S0 = this._sc; if (!S0) return;
     const on = !S0.pg.classList.contains('off');
     if (on === S0.vis) return; S0.vis = on;
-    if (on) { S0.n = 0; this._scSnaps(); this._scEvents(); S0.tm = setInterval(() => this._scTick(), (Number(this._scc.snapshot_seconds) || 30) * 1000); }
+    if (on) {
+      S0.n = 0; this._scSnaps(); this._scEvents();
+      S0.tm = setInterval(() => this._scTick(), (Number(this._scc.snapshot_seconds) || 30) * 1000);
+      S0.pendingPlay = true;
+      this._scAutoPlay();
+    }
     else { clearInterval(S0.tm); S0.tm = null; this._scStopLive(); }
   },
   _scTick() { const S0 = this._sc; if (!S0 || !S0.vis) return; S0.n++; this._scSnaps(); if (S0.n % 2 === 0) this._scEvents(); },
@@ -261,9 +273,8 @@ const SecurityExt = {
 
   /* ---------- cameras ---------- */
   _scPic(cam, img) {
-    const ms = (Number(this._scc.snapshot_seconds) || 30) * 1000, s = this.st(cam), pic = s && s.attributes && s.attributes.entity_picture;
-    if (!s || bad(s.state) || !pic) { img.style.display = 'none'; return false; }
-    const src = pic + (pic.indexOf('?') >= 0 ? '&' : '?') + 'sc=' + Math.floor(Date.now() / ms);
+    const s = this.st(cam), src = !bad(s?.state) && snapshotUrl(s.attributes?.entity_picture, this._scc.snapshot_seconds);
+    if (!src) { img.style.display = 'none'; return false; }
     if (img.getAttribute('src') !== src) img.src = src;
     return true;
   },
@@ -277,9 +288,19 @@ const SecurityExt = {
     }
     (S0.th || []).forEach((x) => { const ok = this._scPic(x.cfg.camera, x.img); x.tm.textContent = ok ? '' : (bad(this.sv(x.cfg.camera)) ? S.not_available : S.no_snapshot); });
   },
-  async _scPlay() {
+  // Consume each start request once. An ordinary state update must never undo
+  // Stop, a failed load or the live timer. Wait if the entity isn't ready yet.
+  _scAutoPlay() {
+    const s = this._sc, camera = s.cams[s.feat]?.cfg.camera;
+    if (!s.pendingPlay || !s.vis || this._page !== 'security' || document.hidden ||
+        this._scc.autoplay === false || !camera || bad(this.sv(camera)) ||
+        typeof window.loadCardHelpers !== 'function' || s.F.el.classList.contains('live')) return;
+    this._scPlay(true);
+  },
+  async _scPlay(automatic = false) {
     const S0 = this._sc, F = S0.F, m = S0.cams[S0.feat]; if (!m) return;
     if (F.el.classList.contains('live')) { this._scStopLive(); return; } // also while loading, or after a failed load
+    S0.pendingPlay = false; S0.autoPlaying = automatic;
     const tok = ++S0.tok;
     F.live.textContent = S.starting; F.el.classList.add('live'); F.btn.innerHTML = ic('stop'); F.btn.setAttribute('aria-label', S.stop);
     try {
@@ -290,12 +311,15 @@ const SecurityExt = {
       if (chosen) { S0.ro = new ResizeObserver(() => this._scFit()); S0.ro.observe(card); }
       if (!chosen) S0.liveTimer = setTimeout(() => this._scStopLive(), (Number(this._scc.live_seconds) || 120) * 1000); /* a chosen card runs its own timer */
     } catch (e) {
+      if (S0.tok !== tok) return;
+      S0.autoPlaying = false;
       console.warn('[oriel] security live view failed', e);
-      if (S0.tok === tok) F.live.textContent = S.live_unavailable;
+      F.live.textContent = S.live_unavailable;
     }
   },
   _scStopLive() {
     const S0 = this._sc; if (!S0) return;
+    S0.pendingPlay = false; S0.autoPlaying = false;
     S0.tok++; clearTimeout(S0.liveTimer); S0.liveTimer = null;
     if (S0.ro) { S0.ro.disconnect(); S0.ro = null; } S0.last = null; S0.fixed = false;
     const F = S0.F;
@@ -327,12 +351,16 @@ const SecurityExt = {
     const am = S0.cams[auto], autoKey = am ? auto + ':' + ['person', 'motion'].map((k) => { const s = isEnt(am.cfg[k]) && this.st(am.cfg[k]); return s ? s.last_changed : ''; }).join() : '';
     if (S0.pick && (now - S0.pick.at > 120000 || S0.pick.key !== autoKey)) S0.pick = null;
     let i = S0.pick ? S0.pick.i : auto;
-    if (S0.live && S0.feat >= 0) i = S0.feat; // never swap away from live video
-    if (i !== S0.feat) { S0.feat = i; this._scStopLive(); F.img.style.display = 'none'; F.img.removeAttribute('src'); this._scSnaps(); }
+    if (S0.live && !S0.autoPlaying && S0.feat >= 0) i = S0.feat; // a manually started stream stays pinned
+    if (i !== S0.feat) {
+      this._scStopLive(); S0.feat = i; S0.pendingPlay = true;
+      F.img.style.display = 'none'; F.img.removeAttribute('src'); this._scSnaps();
+    }
     S0.autoKey = autoKey;
     const m = S0.cams[S0.feat], st = this.st(m.cfg.camera), dead = !st || bad(st.state);
     F.nm.textContent = m.cfg.name || this.name(m.cfg.camera);
     F.el.classList.toggle('off', dead);
+    this._scAutoPlay();
     if (dead && !F.el.classList.contains('live')) F.tm.textContent = S.not_available;
     const saw = this._scSaw(m.cfg);
     F.tag.classList.toggle('on', !!saw); F.tag.classList.toggle('mo', !!saw && saw.k === 'motion');
@@ -573,7 +601,7 @@ const SecurityExt = {
       if (T.ow) T.ow.textContent = k ? t('n_open', { n: k }) : '';
       const pv = T.tl.presence.map((x) => this.sv(x)), here = pv.indexOf('on') >= 0, dead = pv.length && pv.every(bad);
       T.pp.className = 'scPp' + (!T.tl.presence.length ? '' : here ? ' on' : dead ? ' off' : '');
-      T.pp.setAttribute('aria-label', t('sc_room_state', { room: T.tl.name, state: dead ? S.not_reporting : here ? (T.tl.wording === 'motion' ? S.movement : S.someone_here) : S.clear_lc }));
+      T.pp.setAttribute('aria-label', t('sc_room_state', { room: roomLabel(T.tl.name), state: dead ? S.not_reporting : here ? (T.tl.wording === 'motion' ? S.movement : S.someone_here) : S.clear_lc }));
       T.d.classList.toggle('hot', k > 0 || (here && armedAway));
     });
     const chip = $('scOpenChip'); chip.textContent = n ? t('n_open', { n }) : S.none_open;

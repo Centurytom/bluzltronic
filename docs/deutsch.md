@@ -4,13 +4,13 @@ Oriel ist eine Dashboard-Karte für Home Assistant. Sie zeigt auf einem Wandtabl
 
 ## Installation und Sprachwahl
 
-Lade für Version 0.24.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/oriel/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Lade für Version 0.25.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/oriel/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.24.0` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.24.0` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.24.0` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.0` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.0` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.0` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
@@ -22,7 +22,7 @@ Lade für Version 0.24.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist
 type: custom:oriel-shell
 ```
 
-Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.24.0&lang=de` oder `&lang=en` festlegen.
+Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.25.0&lang=de` oder `&lang=en` festlegen.
 
 ![Energieansicht auf dem Tablet mit Beispieldaten](screenshots/energie-de.jpg)
 
@@ -47,7 +47,35 @@ Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danac
 | Nova | Aktiviere bei vorhandener Integration Sprachsteuerung, Hinweise und Erinnerungen. |
 | System | Überwache Verbindungen, Sicherungen, Aktualisierungen und eigene Messwerte. |
 
+## Kameras und Livebild
+
+1. Öffne im Karteneditor **Startseite → Raumsteuerung → Kamerakacheln**. Wähle eine oder mehrere Entitäten aus der Domain `camera`. Ohne Auswahl bleibt der Bereich ausgeblendet.
+2. Die Kacheln erscheinen rechts unter den übrigen Bedienelementen. Auf dem Smartphone stehen sie im selben Abschnitt. Tippe auf eine Vorschau für das Livebild. Bei **Kein Bild** fehlt die Vorschau, die Liveansicht lässt sich trotzdem öffnen. **Nicht verfügbar** bedeutet, dass Home Assistant keine nutzbare Kamera meldet.
+3. Unter **Sicherheit → Kameras und Batterien** wählst du unabhängig davon die Kameras für die Sicherheitsseite. **Livebild automatisch starten** ist standardmäßig aktiv. Beim Öffnen und bei jedem Kamerawechsel startet die große Ansicht. Das funktioniert auch bei einem Wechsel durch eine Personen- oder Bewegungsmeldung.
+4. **Stopp** beendet die Wiedergabe bis zum nächsten Kamerawechsel, erneuten Öffnen der Seite oder manuellen Start. Beim Verlassen der Seite oder Ausblenden des Browser-Tabs stoppt der Stream. Die Standardkarte beendet das Livebild nach der eingestellten Zeit, voreingestellt sind 120 Sekunden. Eigene Livekarten steuern ihre Laufzeit selbst.
+
+Für beide Ansichten kannst du dieselbe Kamera verwenden. Eine auf der Sicherheitsseite konfigurierte Bezeichnung und Livekarte gelten dann auch für ihre Kachel. Das Vorschauintervall richtet sich nach `security.snapshot_seconds`, standardmäßig 30 Sekunden. Die Kacheln sind unabhängig von Kamerafenstern, die beispielsweise durch die Türklingel ausgelöst werden.
+
+```yaml
+home:
+  room_panel:
+    cameras:
+      - camera.front
+      - camera.garden
+security:
+  autoplay: true
+  cameras:
+    - camera: camera.front
+      name: Eingang
+    - camera: camera.garden
+      name: Garten
+```
+
+Ersetze die Beispiel-IDs durch deine Kameras und ergänze die vorhandenen Abschnitte `home` und `security`. Weitere Einstellungen zeigt das [vollständige Beispiel](beispiel-de.yaml).
+
 ## Wenn einzelne Namen noch englisch sind
+
+Bei älteren Hausplänen zeigt Oriel den Standardnamen „Living room“ auf Deutsch als „Wohnzimmer“ an. Der gespeicherte Name und die Zuordnung zum Home-Assistant-Bereich bleiben erhalten.
 
 Oriel übersetzt eigene Texte und bekannte Gerätezustände. Übernommene Namen, Kalendertermine, Einkaufslisten, Medien und frei vergebene Beschriftungen bleiben erhalten. Die Dialoge von Home Assistant und eingebettete Fremdkarten verwenden ihre eigenen Spracheinstellungen.
 

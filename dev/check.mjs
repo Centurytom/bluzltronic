@@ -66,6 +66,7 @@ const CHECKS = [
   ['shots', 'card harness', 'card renders in ' + configs.length + ' configs: ' + configs.join(', ')],
   ['editor', 'editor checks', 'editor checks pass'],
   ['climate-data', 'Climate logic checks (dev/climate-data.mjs)', 'Climate logic checks pass'],
+  ['cameras', 'Home camera tiles and Security autoplay', 'Camera tile, autoplay and editor checks pass (dev/cameras.mjs)'],
   ['live-card', 'live card checks (dev/live-card.mjs)', 'live card checks pass'],
   ['living-data', 'Living room logic checks (dev/living-data.mjs)', 'Living room logic checks pass (dev/living-data.mjs)'],
   ['security-data', 'Security logic checks (dev/security-data.mjs)', 'Security logic checks pass (dev/security-data.mjs)'],

@@ -18,7 +18,7 @@ export const DEFAULT_CONFIG = {
     room_panel: {
       title: '', motion: '', climate: '', lights: [], heating: [],
       boost: { start: '', cancel: '', timer: '', switch: '', label: '' },
-      appliances: [], fridge: { door: '', fridge_temp: '', freezer_temp: '' },
+      appliances: [], cameras: [], fridge: { door: '', fridge_temp: '', freezer_temp: '' },
     },
     camera_popups: [],
     house: {
@@ -53,7 +53,7 @@ export const DEFAULT_CONFIG = {
   },
   security: {
     alarm: '', linked_panels: [], hubs: [], openings: [], presence: [], presence_subtitle: '',
-    cameras: [], doorbell: '', batteries: [], low_battery_pct: 30, live_seconds: 120,
+    cameras: [], doorbell: '', batteries: [], low_battery_pct: 30, autoplay: true, live_seconds: 120,
     snapshot_seconds: 30, events_hours: 24, event_rows: 4, /* event_rows: no longer used (the strip shows every event) */
   },
   climate: {

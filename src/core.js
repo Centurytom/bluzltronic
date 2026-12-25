@@ -3,11 +3,11 @@
    Pages register themselves with registerPage(); a page shows in the rail only when it is configured. */
 import { language, fixed, decimal, GERMAN } from './locale.js';
 import { VERSION } from './version.js';
-import { S, t } from './strings.js';
+import { S, t, roomLabel } from './strings.js';
 import { normalise, hasEntities } from './config.js';
 import { clamp, cap, tidy, hm, hhmm, bad, isEnt, esc, el, icon, parseHistory, energySummary } from './util.js';
 import fontUrl from './fonts/Outfit-VariableFont_wght.ttf';
-import { createLiveCard } from './live-card.js';
+import { createLiveCard, snapshotUrl } from './live-card.js';
 import { ENERGY, LIGHT, CAM, STATE_ON_DARK, STATE_ON_CLASSIC } from './theme/fixed.js';
 import { themeStyle, isDarkTheme, isClassicTheme } from './theme/themes.js';
 
@@ -105,6 +105,18 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,input:focus-vis
 .qa.primary{background:linear-gradient(150deg,rgba(var(--oriel-accent-hi),.95),rgba(var(--oriel-accent-lo),.8));color:rgb(var(--oriel-on-accent));border-color:rgba(var(--oriel-on-dark),.5)} .qa.primary span.s{color:rgb(var(--oriel-on-accent))}
 #room{right:24px;top:84px;width:344px;height:692px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;z-index:3}
 #room.fit{height:auto;max-height:692px}
+#room.hasCameras{overflow-y:auto;scrollbar-width:thin}
+#room.hasCameras>*{flex:none}
+#roomCams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.roomCam{position:relative;display:grid;place-items:center;aspect-ratio:16/9;min-height:64px;overflow:hidden;border:0;border-radius:16px;padding:0;cursor:pointer;background:linear-gradient(145deg,${CAM.tileA},${CAM.tileB});color:${CAM.text};font:inherit}
+.roomCam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.roomCam .cap{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:20px 10px 8px;background:linear-gradient(transparent,rgba(var(--oriel-black),.84));text-shadow:0 1px 3px ${CAM.shadow}}
+.roomCam .ic{width:14px;height:14px;flex:none;fill:currentColor}
+.roomCam .nm{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roomCam small{font-size:12px;color:${CAM.soft};margin-bottom:20px}
+.roomCam:disabled{cursor:default}
+.roomCam:disabled .ic{display:none}
+.roomCam:not(:disabled):active{transform:scale(.97)}
 #room .h:has(#roomAC){gap:6px;min-height:44px}
 #room .h:has(#roomAC) b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #room #roomAC{cursor:pointer;min-height:44px;min-width:44px;font:inherit;white-space:nowrap;padding:0 10px}
@@ -186,6 +198,8 @@ const HTML = `
       <div class="sec" id="appsH"><span>${esc(S.appliances)}</span></div>
       <div id="apps"></div>
       <div class="fr" id="fridge" role="button" tabindex="0">${icon('fridge')}${esc(S.fridge)}<small id="fridgeT">–</small></div>
+      <div class="sec hide" id="roomCamH">${esc(S.cameras)}</div>
+      <div class="hide" id="roomCams" role="group" aria-label="${esc(S.cameras)}"></div>
     </div>
   </div>
   </div>
@@ -274,7 +288,7 @@ export class OrielShell extends HTMLElement {
     this._ro.observe(this);
     this._onWin = () => this._fit();
     window.addEventListener('resize', this._onWin);
-    this._tick = setInterval(() => { this._clock(); this._hdrFit(); if (this._h) this._renderBoost(); }, 15000);
+    this._tick = setInterval(() => { this._clock(); this._hdrFit(); if (this._h) { this._renderBoost(); this._updateRoomCameras(); } }, 15000);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { this._hdrSig = null; this._hdrFit(); }); /* the font swaps in after first paint */
     if (this._h) this._update();
   }
@@ -285,6 +299,7 @@ export class OrielShell extends HTMLElement {
     try { this._fsStop(); } catch (e) { /* nothing to put back */ } /* Home Assistant's header and sidebar come back when the card leaves the page */
     if (this._ro) this._ro.disconnect();
     window.removeEventListener('resize', this._onWin);
+    this._hideCam();
     clearTimeout(this._presenceTimer);
     this._presenceDue = this._roomState = null;
     this._presenceHistory = undefined;
@@ -450,6 +465,8 @@ export class OrielShell extends HTMLElement {
     const pg = this._pages && this._pages[key]; if (!pg) return;
     const prev = this._page; /* opts.auto: auto rotation moved the page (a person did not) */
     this._page = key;
+    if (key === 'home' && this._h) this._updateRoomCameras();
+    if (key !== 'home' && this._tileCam) this._hideCam();
     if (prev !== key && this._pages[prev] && this._pages[prev].def.leave) { try { this._pages[prev].def.leave.call(this); } catch (e) { console.warn('[oriel] ' + prev, e); } }
     if (prev !== key) this._pageSeq = (this._pageSeq || 0) + 1; /* lets a page tell a fresh visit from an update */
     this._phoneMark();
@@ -527,7 +544,7 @@ export class OrielShell extends HTMLElement {
 
   _buildRoomPanel() {
     const R = this._c.home.room_panel, $ = this.$;
-    $('roomT').textContent = R.title || '';
+    $('roomT').textContent = roomLabel(R.title) || '';
     this._acChip($('roomH'), 'roomAC', R.climate);
     $('mot').classList.toggle('hide', !isEnt(R.motion));
     $('roomH').classList.toggle('hide', !R.title && !isEnt(R.motion) && !isEnt(R.climate));
@@ -578,7 +595,8 @@ export class OrielShell extends HTMLElement {
     const hasFridge = [F.door, F.fridge_temp, F.freezer_temp].some(isEnt);
     $('fridge').classList.toggle('hide', !hasFridge);
     this.tap($('fridge'), () => this.moreInfo(F.door || F.fridge_temp));
-    this._roomHasContent = !!(R.title || isEnt(R.motion) || isEnt(R.climate) || lights.length || this._heat.length || this._boost || this._apps.length || hasFridge);
+    this._buildRoomCameras(R.cameras);
+    this._roomHasContent = !!(this._roomCams.length || R.title || isEnt(R.motion) || isEnt(R.climate) || lights.length || this._heat.length || this._boost || this._apps.length || hasFridge);
     this._syncRoomPanel();
   }
   /* the room panel shows when it has content; it is as tall as its content (the Coming up card sits under it) */
@@ -795,6 +813,41 @@ export class OrielShell extends HTMLElement {
     if (pts.length) { const l = pts[pts.length - 1]; el('circle', { cx: l[0], cy: l[1], r: 4, fill: 'rgb(var(--oriel-accent))', stroke: 'rgb(var(--oriel-black))', 'stroke-width': 2 }, s); }
   }
 
+  _buildRoomCameras(ids) {
+    const grid = this.$('roomCams');
+    const cameras = [...new Set([].concat(ids || []).filter(id => isEnt(id) && id.startsWith('camera.')))];
+    this._roomCams = cameras.map(camera => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'roomCam';
+      button.innerHTML = `<small></small><img alt="" hidden><span class="cap">${icon('play')}<span class="nm"></span></span>`;
+      const img = button.querySelector('img'), note = button.querySelector('small');
+      img.onload = () => { if (img.hasAttribute('src')) { img.hidden = false; note.textContent = ''; } };
+      img.onerror = () => { img.hidden = true; if (!button.disabled) note.textContent = S.no_snapshot; };
+      const entry = this._c.security.cameras?.find(c => c?.camera === camera);
+      button.addEventListener('click', () => this._showCam({ camera, title: entry?.name, live_card: entry?.live_card }));
+      grid.appendChild(button);
+      return { button, camera, img, note, label: button.querySelector('.nm'), name: entry?.name };
+    });
+    const show = cameras.length > 0;
+    this.$('room').classList.toggle('hasCameras', show);
+    this.$('roomCamH').classList.toggle('hide', !show);
+    grid.classList.toggle('hide', !show);
+  }
+
+  _updateRoomCameras() {
+    if (!this._roomCams?.length || this._page !== 'home' || document.hidden) return;
+    for (const { button, camera, img, note, label, name } of this._roomCams) {
+      const state = this.st(camera), title = name || this.name(camera);
+      if (label.textContent !== title) label.textContent = button.title = title;
+      button.disabled = !state || bad(state.state);
+      const src = !button.disabled && snapshotUrl(state.attributes?.entity_picture, this._c.security.snapshot_seconds);
+      if (!src) {
+        img.hidden = true; img.removeAttribute('src');
+        note.textContent = button.disabled ? S.not_available : S.no_snapshot;
+      } else if (img.getAttribute('src') !== src) img.src = src;
+    }
+  }
+
   /* ---------- camera popups ---------- */
   _syncCams() {
     const list = (this._c.home.camera_popups || []).filter((c) => c && isEnt(c.flag) && isEnt(c.camera));
@@ -805,6 +858,7 @@ export class OrielShell extends HTMLElement {
   }
   async _showCam(a) {
     this._camReset(); const tok = this._camTok;
+    this._tileCam = !a.flag;
     this._camKey = a.flag; this.$('bellT').textContent = a.title || this.name(a.camera);
     const feed = this.$('feed'); feed.classList.remove('msg'); feed.textContent = S.starting;
     this.$('bell').classList.add('show');
@@ -832,7 +886,7 @@ export class OrielShell extends HTMLElement {
     this._camCard = null; this._camLast = null; this._camFixed = false;
     const feed = this.$('feed'); feed.innerHTML = ''; feed.classList.remove('fit'); feed.style.width = ''; feed.parentElement.style.width = '';
   }
-  _hideCam() { this._camReset(); this.$('bell').classList.remove('show'); this._camKey = null; }
+  _hideCam() { this._tileCam = false; this._camReset(); this.$('bell').classList.remove('show'); this._camKey = null; }
 
   /* ---------- update ---------- */
   _update() {
@@ -913,6 +967,7 @@ export class OrielShell extends HTMLElement {
     $('fridgeT').textContent = fo ? S.door_open : (ft.n !== '–' ? t('fridge_temps', { f: ft.n, z: fz.n }) : '–');
     if (this._updateHouse) { try { this._updateHouse(); } catch (e) { console.warn('[oriel] house', e); } }
     this._syncCams();
+    this._updateRoomCameras();
     if (!this._etick && isEnt(E.house_power)) { this._loadEnergy(); this._etick = setInterval(() => this._loadEnergy(), 300000); }
     this._clock();
   }

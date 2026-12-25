@@ -2,6 +2,12 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.25.0] - 2026-12-25
+
+- Die deutsche Oberfläche zeigt die bisher englische Wohnzimmer-Pill auf dem Hausplan als „Wohnzimmer“ an. Eigene Bezeichnungen bleiben erhalten.
+- Auf der Startseite lassen sich Kamerakacheln unter der Raumsteuerung auswählen. Ein Tipp auf die Vorschau öffnet das Livebild.
+- Security starts live video on entry and when switching cameras. Turn off `security.autoplay` for manual playback. Stop, timeouts, trigger-based pop-ups and custom live cards remain available.
+
 ## [0.24.0] - 2026-12-25
 
 ### Anwesenheit pro Raum · Room presence

@@ -3,7 +3,7 @@
    The geometry is in house-geom.js and the markup in house-art.js; this file builds it once per config, adds the room
    labels, and on each update only changes the presence glow, the panels, the battery levels and the inverter light. */
 import { addMethods } from './core.js';
-import { S } from './strings.js';
+import { S, roomLabel } from './strings.js';
 import { el, paint, isEnt, bad } from './util.js';
 import { ENERGY } from './theme/fixed.js';
 import { normalisePlan } from './house-geom.js';
@@ -46,7 +46,7 @@ addMethods({
     const bindings = house.art.rooms.map(x => {
       const room = plan.get(x.room.source);
       if (!room?.presence.length || x.room.pill === false) return null;
-      const name = x.room.name || room.name;
+      const name = roomLabel(x.room.name || room.name);
       return name && { name, key: room.key, ids: room.presence, temperature: x.room.temperature || room.temperature?.[0] };
     });
     const signature = JSON.stringify(bindings);

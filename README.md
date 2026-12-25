@@ -10,13 +10,21 @@ Ab **[v0.23.0](https://github.com/Centurytom/oriel/releases/tag/v0.23.0)** verwe
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.24.0` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.24.0` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.24.0` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.0` |
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/energie-de-handy.jpg)
 
 ![Energie auf Deutsch mit PV-Anlage, Netz, Speicher und Tagesverbrauch. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/energie-de.jpg)
+
+## Kameras auf der Startseite und Livebild ab 0.25.0
+
+Wähle unter **Startseite → Raumsteuerung → Kamerakacheln** die gewünschten Kameras. Die kleinen Vorschaubilder erscheinen unter den Bedienelementen. Tippe auf eine Kachel, um das Livebild zu öffnen.
+
+Unter **Sicherheit** startet die große Kamera automatisch, auch beim Wechsel der Kamera. Unter **Sicherheit → Kameras und Batterien → Livebild automatisch starten** kannst du die automatische Wiedergabe ausschalten. [Anleitung zu Kameras und Livebild](docs/deutsch.md#kameras-und-livebild)
+
+Die deutsche Oberfläche zeigt die Wohnzimmer-Pill auch bei älteren Hausplänen mit dem Namen „Living room“ als „Wohnzimmer“ an.
 
 ## Anwesenheit pro Raum ab 0.24.0
 
@@ -103,13 +111,13 @@ Rooms uses your Home Assistant areas automatically. Other optional pages appear 
 | Page | What it shows |
 |---|---|
 | Every page | The time and date first in the header. |
-| Home | Greeting, weather and people; an energy card comparing today with yesterday; Today tiles and quick actions; a room panel for lights, heating, appliances and the fridge; a shopping list; the next three calendar events; camera pop-ups; and a drawing of your house (rooms with furniture, garden and driveway, solar panels and batteries) with room temperatures and presence. |
+| Home | Greeting, weather and people; an energy card comparing today with yesterday; Today tiles and quick actions; a room panel for lights, heating, appliances, the fridge and optional camera tiles; a shopping list; the next three calendar events; camera pop-ups; and a drawing of your house (rooms with furniture, garden and driveway, solar panels and batteries) with room temperatures and presence. |
 | Rooms | Choose Overview or an individual area in one dropdown. Each room shows its sensors and controls for lights, shading, media, heating and air conditioning. |
 | Living room | A room band (drawing, status, doors and windows, blinds, scenes and a row of lights), then Watch (now playing, apps, TV inputs, movie mode) and Control (remote and speaker). Now playing opens a player pop-up, and opens it by itself when playback starts. |
 | Energy | A drawn house with a ring showing where its power comes from, source cards for solar, grid and battery with moving lines between them; the battery and its packs; today's totals; a house-use chart; the solar forecast; the biggest consumers from Home Assistant's Energy settings, with a list of every device; inverter health. Read-only. |
 | Climate | Weather with a 5-day row and a next-12-hours chart; thermostats with − and + and a heating boost; a 12-hour temperature graph; room temperatures with the coldest and warmest named. |
 | Household | Today first: the date, a countdown to the next event and today as a timeline with a "now" line, in each calendar's colour; your bins drawn as wheelie bins, the next one out lifted; the next seven days; a shopping list you can tick, add to and clear; an optional second to-do list and Nova's reminders, as tabs when you have both. |
-| Security | Cameras first (the latest one large, live view on tap), alarm status with a pulsing shield, doors and windows as room tiles with presence, batteries, and a 24-hour event strip. Read-only: it never arms, disarms or unlocks anything. |
+| Security | Cameras first (the featured camera plays automatically on entry and when switching cameras), alarm status with a pulsing shield, doors and windows as room tiles with presence, batteries, and a 24-hour event strip. Read-only: it never arms, disarms or unlocks anything. |
 | Vacuum | The robot on its base station, drawn. Pick rooms, choose Sweep or Sweep + mop and start, with a confirm step. Shows where a run is, what needs care soonest, the base station's parts and the next scheduled run. Other robot vacuums get a small card. |
 | Nova | Talk to the separate Nova assistant by voice or text, answer its suggestions, see the next reminder and the latest briefing, and nap, shush or lock down. Off unless you turn it on. |
 | System | A headline that says whether anything needs you, and a drawing of your server with its connections, backups and Nova, each green or amber. Around it: Home Assistant and host status, unavailable entities, tablet controls, low batteries, sensors you choose to watch, auto rotation, an optional Proxmox card (host updates and restart) and an optional debug panel. Always shown. |
@@ -135,7 +143,7 @@ The standard HACS listing installs upstream Oriel. To use this fork, follow the 
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.24.0`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.25.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 

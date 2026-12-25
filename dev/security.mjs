@@ -262,12 +262,12 @@ for (const [W, Hh] of [[390, 844], [360, 800]]) {
   await page.close();
 }
 {
-  const { page } = await open(full);
+  const { page } = await open(cfgWith((c) => { c.security.autoplay = false; }));
   await page.evaluate(() => { window.loadCardHelpers = () => Promise.resolve({ createCardElement: () => Promise.resolve(document.createElement('div')) }); });
   await click(page, '#scFeat .scBt'); await page.waitForTimeout(250);
   await click(page, '#scThumbs .scTh'); await page.waitForTimeout(250);
   const o = await sr(page, (r) => [r.querySelector('#scFeat .scL').textContent, r.getElementById('scFeat').classList.contains('live')]);
-  check('review: tapping a thumbnail during live video stops it and shows that camera', o[0] === 'Garden' && o[1] === false, o);
+  check('manual playback: a thumbnail stops live video and shows the other snapshot', o[0] === 'Garden' && o[1] === false, o);
   await page.close();
 }
 

@@ -724,6 +724,8 @@ export const ED = {
   'home.room_panel.boost.start': 'Heating boost: start script', 'home.room_panel.boost.cancel': 'Heating boost: cancel script', 'home.room_panel.boost.timer': 'Heating boost: timer',
   'home.room_panel.boost.switch': 'Heating boost: switch', 'home.room_panel.boost.label': 'Heating boost: label (e.g. 1 hour)',
   'home.room_panel.fridge.door': 'Fridge door', 'home.room_panel.fridge.fridge_temp': 'Fridge temperature', 'home.room_panel.fridge.freezer_temp': 'Freezer temperature',
+  'home.room_panel.cameras': 'Camera tiles',
+  'help.home.room_panel.cameras': 'Preview images appear below the room controls. Tap to open live video.',
   'home.room_panel.lights': 'Lights', 'home.room_panel.lights.all_off': 'Included in “All lights off”',
   'home.room_panel.heating': 'Heating', 'home.room_panel.heating.step': 'Step (°)',
   'home.room_panel.appliances': 'Appliances', 'home.room_panel.appliances.state': 'State sensor', 'home.room_panel.appliances.finish': 'Finish time sensor',
@@ -788,6 +790,8 @@ export const ED = {
 
   // security
   'security.alarm': 'Alarm panel (empty: the one in General)', 'security.doorbell': 'Doorbell', 'security.presence_subtitle': 'Presence subtitle', 'security.low_battery_pct': 'Low battery below (%)',
+  'security.autoplay': 'Start live video automatically',
+  'help.security.autoplay': 'Starts when you open Security or switch cameras.',
   'security.events_hours': 'Event history (hours)', 'security.event_rows': 'Events shown', 'security.snapshot_seconds': 'Snapshot refresh (s)', 'security.live_seconds': 'Live video stops after (s)',
   'security.linked_panels': 'Linked panels (small status chips)', 'security.linked_panels.entities': 'Entities', 'security.linked_panels.suffix': 'Text after the state', 'security.linked_panels.compare': 'Warn if it disagrees with the alarm',
   'security.hubs': 'Hubs (status lines)', 'security.hubs.ok_state': 'State that means OK', 'security.hubs.ok_label': 'Text when OK',

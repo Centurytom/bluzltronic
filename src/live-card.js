@@ -4,6 +4,14 @@
 const WAIT_MS = 5000;
 const picked = (c) => !!c && typeof c === 'object' && !Array.isArray(c) && typeof c.type === 'string' && c.type !== '';
 
+// Share the snapshot URL with the Security thumbnails so the browser can reuse it.
+export function snapshotUrl(picture, seconds) {
+  if (!picture || typeof picture !== 'string') return '';
+  if (/^(data|blob):/i.test(picture)) return picture;
+  const period = (Number(seconds) || 30) * 1000;
+  return picture + (picture.includes('?') ? '&' : '?') + 'sc=' + Math.floor(Date.now() / period);
+}
+
 export function liveCardConfig(camera, item, general, hasWebrtc) {
   const own = [item && item.live_card, general && general.live_card].find(picked);
   if (own) return { cfg: { ...own, entity: camera }, chosen: true };

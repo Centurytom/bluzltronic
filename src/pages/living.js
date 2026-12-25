@@ -1,7 +1,7 @@
 /* Living Room page: room status, doors and windows, blinds, speaker, scenes, lights with a tune panel,
    streamer selector, now playing, movie mode, TV inputs, apps and a remote. Everything comes from config.living. */
 import { registerPage } from '../core.js';
-import { S, t } from '../strings.js';
+import { S, t, roomLabel } from '../strings.js';
 import { hasEntities } from '../config.js';
 import { clamp, isEnt, esc, el } from '../util.js';
 import { LIGHT, WHITES, COLOURS, SCENE, SEC } from '../theme/fixed.js';
@@ -220,7 +220,7 @@ const LivingExt = {
     L.lights = lights; L.devices = devices;
     // band: title and status chips
     this._acChip($('lrChips'), 'lrAC', c.climate);
-    $('lrTitle').textContent = c.title || S.page_living;
+    $('lrTitle').textContent = roomLabel(c.title) || S.page_living;
     this.tap($('lrPres'), () => {
       const ids = this._roomState?.living.presence || [];
       this.moreInfo(ids.find(id => this.sv(id) === 'on') || ids[0]);
@@ -637,8 +637,8 @@ const LivingExt = {
 
 registerPage({
   key: 'living', icon: 'sofa',
-  label(c) { return c.living.title || S.page_living; },
-  tab(c) { return c.living.title && c.living.title !== S.page_living ? c.living.title : S.tab_living; }, /* the phone tab bar's short label */
+  label(c) { return roomLabel(c.living.title) || S.page_living; },
+  tab(c) { const title = roomLabel(c.living.title); return title && title !== S.page_living ? title : S.tab_living; }, /* the phone tab bar's short label */
   css: CSS,
   enabled(c) { return hasEntities(c.living); },
   init() { const pg = this._lvInitPage(); return pg; },

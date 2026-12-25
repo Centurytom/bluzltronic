@@ -137,6 +137,7 @@ export const SECTIONS = [
           txt('room_panel.title'), ent('room_panel.climate', 'climate'), ent('room_panel.motion', 'binary_sensor', { dc: ['motion', 'occupancy', 'presence'] }),
           ent('room_panel.boost.start', 'script', { w: ['boost'] }), ent('room_panel.boost.cancel', 'script', { w: ['boost', 'cancel'] }),
           ent('room_panel.boost.timer', 'timer', { w: ['boost'] }), ent('room_panel.boost.switch', ['switch', 'input_boolean'], { w: ['boost'] }), txt('room_panel.boost.label'),
+          ents('room_panel.cameras', 'camera'),
           ent('room_panel.fridge.door', 'binary_sensor', { dc: ['door', 'opening'], w: ['fridge'] }),
           ent('room_panel.fridge.fridge_temp', 'sensor', Object.assign({ w: ['fridge'] }, TEMP)), ent('room_panel.fridge.freezer_temp', 'sensor', Object.assign({ w: ['freezer'] }, TEMP)),
         ],
@@ -295,6 +296,7 @@ export const SECTIONS = [
       },
       {
         key: 'cameras',
+        fields: [bool('autoplay')],
         lists: [
           { key: 'cameras', max: 6, label: (i) => i.name || i.camera, detect: 'cameras', item: { fields: [txt('name'), ent('camera', 'camera'), ent('motion', 'binary_sensor'), ent('person', 'binary_sensor'), ent('pet', 'binary_sensor'), obj('live_card')] } },
           { key: 'batteries', label: (i) => i.name || i.entity, detect: 'batteries', item: { fields: [txt('name'), ent('entity', 'sensor')] } },

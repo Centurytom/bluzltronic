@@ -64,6 +64,9 @@ home:
   shopping: todo.shopping
   calendar: true            # „Demnächst“ benötigt family.calendars. Zum Ausblenden false setzen.
   room_panel:
+    cameras:
+      - camera.front
+      - camera.garden
     title: Küche
     motion: binary_sensor.kitchen_occupancy
     lights:
@@ -253,6 +256,7 @@ family:
     - { entity: calendar.bin_green, label: Grüne Tonne, colour: "#3f7a3a" }   # black, brown, green oder Hex-Farbwert
   reminders: true           # Erinnerungen nur mit aktiviertem Nova-Assistenten
 security:
+  autoplay: true
   openings:
     - area: Türen
       sensors:

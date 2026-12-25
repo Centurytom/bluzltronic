@@ -29,7 +29,7 @@ The Climate page puts the heating in the middle: one round dial per thermostat, 
 
 The Security page puts the cameras first, with the house status on the right. It is read-only: it never arms, disarms or unlocks anything.
 
-- **The featured camera** is the one whose person sensor changed most recently in the last day, else the one with the newest motion. Tap a small camera to show it large for two minutes. While live video plays, the large camera does not switch on its own.
+- **The featured camera** is the one whose person sensor changed most recently in the last day, else the one with the newest motion. Tap a thumbnail to select it for up to two minutes or until a new event changes the selection. With `security.autoplay` enabled (the default), the featured camera starts on entry and whenever the selection changes. Manually started video stays on its camera.
 - **The status card** shows the alarm state with a shield (its rings pulse gently, and stay still with reduced motion), what is open, whether the last change was automatic, and three numbers: doors and windows closed, rooms in use and low batteries. **Change mode** opens the alarm's own dialog, which asks for the code.
 - **Doors and windows** are tiles, one per area, with an icon per sensor. A presence room with the same name shares the tile and shows a green dot when someone is there. Open things are amber on every theme.
 - **The 24-hour strip** shows a dot per event (doors, the doorbell, people seen, alarm changes), shaded where the alarm was on. Close events merge into one dot with a count. Tap a dot to read it underneath; tap that line for the details.
@@ -37,6 +37,10 @@ The Security page puts the cameras first, with the house status on the right. It
 - On a phone, the page is one column: status, the featured camera, the others two across, the strip, the tiles, then the batteries.
 
 ## Live camera video
+
+Home shows optional snapshots below the room controls. Pick camera entities under **Home → Room panel → Camera tiles** (`home.room_panel.cameras`). Tap one to open its live feed. The tiles do not need a trigger or a Security page.
+
+On Security, Stop and the live timer end playback. A regular sensor update cannot restart the same feed. Leaving the page or hiding the tab stops the stream.
 
 Oriel shows live video in the camera pop-ups and on the Security page. By default it uses the WebRTC card if it is installed, started muted, otherwise Home Assistant's picture card.
 
