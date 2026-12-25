@@ -18,7 +18,7 @@ const csv = (name) => ({ name, selector: { text: {} }, csv: true });
 const num = (name, min, max, step) => ({ name, selector: { number: { mode: 'box', min, max, step: step || 1 } } });
 const bool = (name, when) => ({ name, selector: { boolean: {} }, ...(when ? { when } : {}) }); /* when: shown only while that path (same object) is true */
 /* Home Assistant's media field, with image upload; saved as text: a media ID, path or URL */
-const pic = (name) => ({ name, selector: { media: { accept: ['image/*'], image_upload: true, hide_content_type: true } }, media: true });
+export const pic = (name) => ({ name, selector: { media: { accept: ['image/*'], image_upload: true, hide_content_type: true } }, media: true });
 /* a YAML box: Home Assistant's object selector (a card config) */
 const obj = (name) => ({ name, selector: { object: {} } });
 const sel = (name, options) => ({ name, selector: { select: { mode: 'dropdown', options } } });
@@ -116,7 +116,7 @@ export const SECTIONS = [
             note: (fl) => (fl.rooms && fl.rooms.length ? '' : ED.floor_empty), /* a floor with no rooms is left out of the drawing */
             lists: [{
               key: 'rooms', label: (i) => i.name,
-              item: { fields: [txt('name'), opts('type', TYPES, 'room'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'] }), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
+              item: { roomImages: true, fields: [txt('name'), opts('type', TYPES, 'room'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'] }), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
             }],
           },
         }, {
@@ -132,7 +132,7 @@ export const SECTIONS = [
       key: 'main', fields: [bool('enabled'), bool('auto'), bool('include_plan')],
       lists: [{
         key: 'items', label: i => i.name || i.area,
-        item: { fields: [
+        item: { roomImages: true, fields: [
           { name: 'area', selector: { area: {} } }, txt('name'), txt('floor'), bool('hidden'),
           ent('climate', 'climate'), ents('heating', 'climate'),
           ent('temperature', 'sensor'), HUM, ents('presence', 'binary_sensor'),
@@ -145,7 +145,7 @@ export const SECTIONS = [
     key: 'living',
     groups: [
       {
-        key: 'room',
+        key: 'room', roomImages: true,
         fields: [
           txt('title'), ent('climate', 'climate'), ent('presence', 'binary_sensor', { dc: ['occupancy', 'presence', 'motion'], w: ['living'] }), ent('temperature', 'sensor', Object.assign({ w: ['living'] }, TEMP)),
           ent('humidity', 'sensor', { dc: 'humidity', w: ['living'] }), ent('illuminance', 'sensor', { dc: 'illuminance', w: ['living'] }), bool('room_render'),

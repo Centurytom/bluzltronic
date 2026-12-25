@@ -5,6 +5,7 @@ import { S, t } from '../strings.js';
 import { hasEntities } from '../config.js';
 import { clamp, isEnt, esc, el } from '../util.js';
 import { LIGHT, WHITES, COLOURS, SCENE, SEC } from '../theme/fixed.js';
+import { mountArt, roomArt } from '../room-images/view.js';
 import { sceneActive, badgeInk, badgeText, pictureSrc, ownMedia, nowInfo, autoPop } from './living-data.js';
 
 const P = {
@@ -57,7 +58,7 @@ const CSS = `
 #lrBand{height:190px;padding:14px 16px;display:flex;gap:16px}
 #lrArt{width:240px;flex:none;border-radius:20px;overflow:hidden;position:relative}
 #lrArt .img{position:absolute;inset:0;background:radial-gradient(200px 140px at 50% 55%,${SCENE.panelGlow},transparent 75%),linear-gradient(160deg,${SCENE.panelA},${SCENE.panelB})}
-#lrRm{position:absolute;inset:0;width:100%;height:100%}
+#lrArt .rmArt,#lrRm{position:absolute;inset:0;width:100%;height:100%}
 #lrBd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
 #lrTop{display:flex;align-items:center;gap:10px;min-height:40px}
 #lrTitle{flex:1;min-width:0;font-size:26px;font-weight:300;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -373,7 +374,14 @@ const LivingExt = {
     $('lrNpRem').addEventListener('click', () => { this._lvPop('lrNp', false); const u = $('lrDpad').querySelector('button'); if (u) u.focus(); });
     $('lrControl').classList.toggle('hide', !hasRemote && !isEnt(sp.media_player)); $('lrControlC').classList.toggle('hide', !hasRemote && !isEnt(sp.media_player));
     // room illustration
-    if (c.room_render !== false) this._lvBuildRoom($('lrRm')); else $('lrArt').remove();
+    if (c.room_render === false || c.room_image === 'none') $('lrArt').remove();
+    else {
+      const replacement = roomArt(c);
+      if (replacement) {
+        $('lrArt').innerHTML = replacement;
+        mountArt($('lrArt'), this.hass);
+      } else this._lvBuildRoom($('lrRm'));
+    }
   },
 
   /* open or close one of the page's pop-ups (doors, blinds, tune, player); opening one closes the others */

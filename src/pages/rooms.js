@@ -1,6 +1,7 @@
 import { registerPage } from '../core.js';
 import { esc, icon } from '../util.js';
 import { live, roomList, roomReading, roomsAvailable, supports, targetFor } from './rooms-data.js';
+import { mountArt, roomArt } from '../room-images/view.js';
 import { ROOMS_CSS } from './rooms-style.js';
 
 const EN = {
@@ -68,14 +69,14 @@ function overview(s, rooms) {
   let floor;
   const hasFloors = rooms.some(x => x.floor);
   return rooms.map((r, i) => {
+    const art = roomArt(r) || `<span class="rmIcon ${active(s, r, 'presence') ? 'rmOn' : ''}">${roomIcon(r)}</span>`;
     const start = i === 0 || floor !== r.floor;
     floor = r.floor;
     const heading = floor || (hasFloors ? t.other : '');
     return (start ? (i ? '</div>' : '') + (heading ? `<h3 class="rmFloor">${esc(heading)}</h3>` : '') + '<div class="rmGrid">' : '') +
       `<button type="button" class="rmTile glass" data-room="${esc(r.key)}">
-       <span class="rmRow"><span class="rmIcon ${active(s, r, 'presence') ? 'rmOn' : ''}">${roomIcon(r)}</span>
-       <strong>${esc(r.name)}</strong><span class="rmGo"></span></span>
-       ${readings(s, r)}${facts(s, r, false)}</button>`;
+       <span class="rmRow"><strong>${esc(r.name)}</strong><span class="rmGo"></span></span>
+       <span class="rmRow rmPreview">${art}${readings(s, r)}</span>${facts(s, r, false)}</button>`;
   }).join('') + (rooms.length ? '</div>' : '');
 }
 
@@ -122,7 +123,7 @@ function device(s, k, id) {
 
 function detail(s, r) {
   const t = words(s);
-  return `<div class="rmSummary glass">${readings(s, r)}${facts(s, r, true)}</div>
+  return `<div class="rmSummary glass">${roomArt(r)}<div class="rmIntro">${readings(s, r)}${facts(s, r, true)}</div></div>
     <div class="rmDetail">${Object.keys(symbols).filter(k => r[k].length).map(k =>
       `<section class="rmGroup glass"><h3>${icon(symbols[k])}${t[k]}</h3>${r[k].map(id => device(s, k, id)).join('')}</section>`
     ).join('')}</div>`;
@@ -131,7 +132,11 @@ function detail(s, r) {
 /* Keep controls mounted while readings change, especially an open native select. */
 function patch(node, next) {
   if (node.isEqualNode(next)) return;
-  if (node.nodeName !== next.nodeName) { node.replaceWith(next); return; }
+  // An illustration's shadow root cannot be removed if the same slot becomes an icon.
+  if (node.nodeName !== next.nodeName || (node.shadowRoot && node.classList.contains('rmArt') && !next.classList.contains('rmArt'))) {
+    node.replaceWith(next);
+    return;
+  }
   if (node.nodeType === 3) { node.nodeValue = next.nodeValue; return; }
   for (const a of [...node.attributes]) if (!next.hasAttribute(a.name)) node.removeAttribute(a.name);
   for (const a of next.attributes) if (node.getAttribute(a.name) !== a.value) node.setAttribute(a.name, a.value);
@@ -266,6 +271,7 @@ const Rooms = {
       const next = ui.body.cloneNode(false);
       next.innerHTML = html;
       patch(ui.body, next);
+      mountArt(ui.body, this.hass);
       ui.html = html;
     }
   },

@@ -97,9 +97,13 @@ try {
     await page.click('#roomMenu [data-room=""]');
     await page.waitForSelector('.rmTile');
     assert.equal(await page.locator('.rmTile').count(), 8);
+    assert.equal(await page.locator('.rmTile .rmArt').count(),6);
+    await page.waitForFunction(()=>[...card.shadowRoot.querySelectorAll('.rmTile .rmArt')].every(e=>e.shadowRoot.querySelector('img').naturalWidth>0));
+    assert(await page.locator('.rmTile strong').evaluateAll(titles=>titles.every(el=>el.offsetHeight<30)));
     await snap('overview');
     await page.click('.rmTile[data-room="area:lounge"]');
     assert.equal(await page.textContent(main+' .rmTitle h2'),'Wohnzimmer');
+    await page.locator('.rmSummary .rmArt img').evaluate(img=>img.decode());
     await snap('detail');
     assert.equal(await page.evaluate(()=>calls.length),0);
     assert(await page.evaluate(()=>[...card.shadowRoot.querySelectorAll('#pgRooms .rmBody,#pgRooms .rmGroup,#pgRooms .rmRow')].every(e=>e.scrollWidth<=e.clientWidth+1)));

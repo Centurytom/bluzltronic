@@ -6,7 +6,7 @@ Der Fork [Centurytom/oriel](https://github.com/Centurytom/oriel) erweitert Oriel
 
 1. Sichere bei einer vorhandenen Oriel-Installation die bisherige JavaScript-Datei und die Kartenkonfiguration.
 2. Lade [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) herunter und speichere sie als `/config/www/oriel-rooms/oriel.js` auf dem Home-Assistant-System. Der Ordner `www` ist für statische Dateien gedacht. Lege dort keine Zugangsdaten ab.
-3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel.js?v=0.20.0`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da beide denselben Kartentyp registrieren.
+3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel.js?v=0.21.0`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da beide denselben Kartentyp registrieren.
 4. Lade den Browser und das Wandtablet vollständig neu. Verwende für ein neues Dashboard eine Ansicht vom Typ **Panel** mit einer einzigen Oriel-Karte. Bei einer vorhandenen Karte kannst du die Konfiguration beibehalten.
 
 Für den Rückweg stellst du die ursprüngliche Ressource wieder ein und lädst den Browser neu. Die Installation über den HACS-Eintrag des Originalprojekts enthält diese Erweiterung nicht.
@@ -24,6 +24,55 @@ Oriel verwendet die Bereiche und Etagen von Home Assistant. Eine eigene Bereichs
 Die Kacheln zeigen Temperatur, Luftfeuchte und je nach Ausstattung Anwesenheit, Licht, Fenster und Türen, Beschattung, Medien, Heizung und Klimaanlage. **1/2** am Lampensymbol bedeutet, dass eine von zwei Lampen eingeschaltet ist. Gelb markiert offene Fenster oder Türen. Bei einem Bereich mit mehreren Sensoren verwendet Oriel bevorzugt den im Bereich festgelegten Sensor. Ansonsten wird der erste verfügbare Messwert in der Reihenfolge der Entitäts-IDs verwendet.
 
 ![Übersicht mit Beispieldaten](screenshots/rooms.jpg)
+
+## Raumbilder
+
+Oriel zeigt dasselbe Bild auf der Raumkachel und in der Detailansicht. Die 13 isometrischen Motive sind in `oriel.js` enthalten. Beim Aktualisieren genügt es, die JavaScript-Datei auszutauschen und die Versionsnummer in der Ressource anzupassen.
+
+1. Öffne **Dashboard bearbeiten → Oriel-Karte bearbeiten → Räume**.
+2. Klappe den Raum unter **Räume und Zuordnungen** auf. Für einen automatisch erkannten Raum ohne eigenen Eintrag wähle **Raum hinzufügen** und dann den vorhandenen **Bereich in Home Assistant**. Dadurch ergänzt du den vorhandenen Raum. Seine Geräte werden weiter automatisch erkannt.
+3. Öffne **Raumbild**, tippe auf ein Motiv und speichere die Karte. Du kannst jedem Raum unabhängig vom Namen jedes Motiv zuweisen.
+
+![Die 13 Motive im Editor mit ausgewählter Küche](screenshots/room-gallery.jpg)
+
+**Automatisch** wertet zuerst den deutschen oder englischen Raumnamen, dann den Typ aus dem Hausplan und schließlich die Bereichs-ID aus. Beispielsweise bekommen „Waschküche“ und „HWR“ das Bild für den Hauswirtschaftsraum. Bei unbekannten Namen wie „Flur“ bleibt das Raumsymbol sichtbar. **Kein Bild** blendet das Bild für diesen Raum aus. Die Kachel behält ihr Symbol.
+
+### Eigenes Foto
+
+Unter der Galerie findest du **Eigenes Bild**. Wähle eine Bilddatei über die Medienauswahl von Home Assistant aus oder lade dort ein Bild hoch. Oriel speichert den Verweis in der Kartenkonfiguration. Wähle am besten ein Querformat von etwa 7 zu 5 mit dem wichtigsten Motiv in der Mitte. Die Karte schneidet die Ränder bei Bedarf zu.
+
+Ein Foto hat Vorrang vor dem Motiv. Ist es nicht erreichbar, bleibt die Illustration sichtbar. Über **Automatisch**, **Kein Bild** oder ein anderes Motiv entfernst du den Fotoverweis aus der Karte. Die Datei in Home Assistant bleibt erhalten.
+
+Für eigene Dateien im Ordner `/config/www/raeume/` kannst du auch einen Pfad wie `/local/raeume/kueche.webp` als `picture` in YAML eintragen. Verwende für private Fotos vorzugsweise die Medienauswahl. Oriel übernimmt auch eine vollständige HTTPS-Bildadresse. Ein externes Bild wird vom jeweiligen Anzeigegerät beim Anbieter abgerufen.
+
+```yaml
+rooms:
+  items:
+    - area: kueche
+      picture: /local/raeume/kueche.webp
+    - area: kinderzimmer_og
+      room_image: kids
+    - name: Hausbar
+      room_image: bar
+    - area: flur
+      room_image: none
+```
+
+Ergänze vorhandene Einträge unter `rooms.items`, damit deine Gerätezuordnungen erhalten bleiben. Für die automatische Auswahl lässt du `room_image` und `picture` weg. Die folgenden Werte für `room_image` wählen ein festes Motiv.
+
+| Raum | YAML-Wert | Raum | YAML-Wert |
+|---|---|---|---|
+| Wohnzimmer | `living` | Küche | `kitchen` |
+| Badezimmer | `bathroom` | Schlafzimmer | `bedroom` |
+| Kinderzimmer | `kids` | Büro | `office` |
+| Esszimmer | `dining` | WC | `wc` |
+| Hauswirtschaftsraum | `utility` | Kellerraum | `basement` |
+| Heizraum | `boiler` | Vorratsraum | `pantry` |
+| Bar | `bar` | | |
+
+**Hausplan** und **Wohnzimmerseite** haben ebenfalls eine Bildauswahl. Unter **Home → House → Floors → Rooms** legst du das Bild für die Raumansicht des verknüpften Raums fest. Eine eigene Bildwahl unter **Räume** hat Vorrang. Die Möbel im Hausplan richten sich weiter nach dem Raumtyp.
+
+Auf der separaten Tablet-Seite **Living room → Room** bleibt die ursprüngliche Wohnzimmerzeichnung mit ihren Lichteffekten bei **Automatisch** aktiv. Ein ausgewähltes Motiv oder Foto ersetzt sie durch ein statisches Bild. Die Anzeige setzt voraus, dass **Show the room drawing** eingeschaltet ist.
 
 ## Klimaanlage auswählen
 
@@ -85,6 +134,6 @@ Für einen Raum ohne Bereich kannst du beispielsweise diesen Eintrag an die List
 
 ## Testumgebung
 
-Die Abbildungen zeigen das gebaute Dashboard mit fiktiven Daten. `node dev/rooms.mjs` prüft die Navigation, den Editor und die aufgerufenen Dienste mit dem Home-Assistant-Testmodell. Mit `ROOM_SHOTS=1` schreibt der Test zusätzlich Bilder nach `dev/out`.
+Die Abbildungen zeigen das gebaute Dashboard mit fiktiven Daten. `node dev/rooms.mjs` prüft die Navigation, den Editor und die aufgerufenen Dienste mit dem Home-Assistant-Testmodell. `node dev/room-images.mjs` prüft die Motive, die Medienauswahl und den Rückfall bei nicht erreichbaren Bildern. Mit `ROOM_SHOTS=1` schreiben die Tests zusätzlich Bilder nach `dev/out`.
 
 [Mobile Detailansicht](screenshots/room-phone.jpg) · [Konfiguration aller Oriel-Seiten](configuration.md)

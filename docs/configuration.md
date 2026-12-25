@@ -80,13 +80,23 @@ Each item takes an `area` ID, or a `name` for a standalone room. Optional settin
 
 Set `home.house.floors[].rooms[].area` to link a house label to a room, or set `climate` on a plan room to assign its AC. The optional `home.room_panel.climate` and `living.climate` fields show a shortcut to the AC's Home Assistant dialog. The original Climate page's `climate.rooms` list is unchanged.
 
+### Room images
+
+In **Rooms**, expand an item or add one and select the existing Home Assistant area. Open **Room image** to pick an illustration, select or upload a **Custom image**, or choose **No image**. All 13 illustrations ship in the card. The same selection applies to the overview and room detail.
+
+- `room_image` defaults to `auto`. Oriel matches the room name, house plan type and area ID in that order. Unmatched rooms keep their icon. Use `none` to hide the image.
+- Available illustrations are `living`, `kitchen`, `bathroom`, `bedroom`, `kids`, `office`, `dining`, `wc`, `utility`, `basement`, `boiler`, `pantry` and `bar`. [Preview all 13](screenshots/room-gallery.jpg).
+- `picture` accepts a Home Assistant media ID, a path such as `/local/rooms/kitchen.webp` or an HTTPS image URL. It overrides the illustration unless `room_image` is `none`. Use a centred landscape image. The illustration stays visible if the photo cannot load.
+- These options also work on `home.house.floors[].rooms[]` for rooms included in the room list. An explicit image choice on a matching `rooms.items[]` entry takes precedence. The room type still controls the furniture on the house plan.
+
 ## living
 
 | Key | Type | What it does |
 |---|---|---|
 | `title` | text | Page title (default "Living room"). |
 | `presence`, `temperature`, `humidity`, `illuminance` | entities | Room status chips. |
-| `room_render` | true or false | The small room drawing (default true). |
+| `room_render` | true or false | Show the small room drawing or the selected image on tablet (default true). |
+| `room_image`, `picture` | text | Same choices as [Room images](#room-images). The default keeps the live living room drawing. A chosen illustration or photo is static. |
 | `openings` | list | `name`, `entity` (binary_sensor), `icon` (`window` or `door`). |
 | `blinds` | object | `cover`, `my_position` (button), `subtitle`. |
 | `speaker` | object | `media_player`, `label`, `night_sound` (switch), `audio_format` (sensor). |

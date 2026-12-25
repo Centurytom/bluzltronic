@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.21.0] - 2026-12-25
+
+### Added in the Centurytom fork
+
+- Twelve new isometric room illustrations and the original living room as a selectable image. All 13 ship inside the JavaScript file.
+- Room previews in the overview and detail view. Oriel suggests images from German and English room names, house plan types and area IDs.
+- The visual editor now offers a gallery, an option to hide the picture and a Home Assistant media picker for your own images. The separate Living room page keeps its live drawing by default.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added in the Centurytom fork

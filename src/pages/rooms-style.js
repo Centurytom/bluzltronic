@@ -27,13 +27,24 @@ export const ROOMS_CSS = `
 #pgRooms .rmFloor{margin:6px 0 11px 4px;font-size:16px}
 #pgRooms .rmFloor:not(:first-child){margin-top:24px}
 #pgRooms .rmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px}
-#pgRooms .rmTile{text-align:left;padding:19px 20px;min-width:0;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 25px rgba(var(--oriel-shadow-glass),.14),inset 0 1px 0 rgba(var(--oriel-glass),.55)}
+#pgRooms .rmTile{text-align:left;padding:15px 18px;min-width:0;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 25px rgba(var(--oriel-shadow-glass),.14),inset 0 1px 0 rgba(var(--oriel-glass),.55)}
 #pgRooms .rmTile:hover,#pgRooms .rmPick:hover,#pgRooms .rmRound:enabled:hover{background:rgba(var(--oriel-raised),.83)}
 #pgRooms .rmRow{display:flex;gap:10px;align-items:center;min-width:0;width:100%}
-#pgRooms .rmTile strong{font-size:21px;font-weight:500;letter-spacing:-.012em;flex:1;overflow-wrap:anywhere;line-height:1.15}
+#pgRooms .rmIntro{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;flex:1}
+#pgRooms .rmArt{display:block;flex:none;width:min(47%,127px);aspect-ratio:121/86;border-radius:14px;overflow:hidden}
+#pgRooms .rmPreview{min-height:76px;gap:16px}
+#pgRooms .rmPreview .rmIcon{width:min(47%,127px);height:auto;aspect-ratio:121/86}
+#pgRooms .rmPreview .rmIcon .ic{width:34px;height:34px}
+#pgRooms .rmSummary .rmArt{width:195px;border-radius:18px}
+#pgRooms .rmSummary .rmIntro{gap:15px}
+#pgRooms .rmTile strong{font-size:20px;font-weight:500;letter-spacing:-.012em;flex:1;overflow-wrap:anywhere;line-height:1.15}
 #pgRooms .rmIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;background:rgba(var(--oriel-raised),.72);border-radius:16px}
 #pgRooms .rmIcon .ic{width:24px;height:24px}
 #pgRooms .rmTile .rmGo{width:10px;height:10px;border-top:1.7px solid;border-right:1.7px solid;transform:rotate(45deg);margin:0 4px;flex-shrink:0}
+#pgRooms .rmTile .rmReadings{gap:5px;flex-direction:column;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+#pgRooms .rmTile .rmBadge{font-size:13px;padding:5px 8px;min-height:28px}
+#pgRooms .rmTile .rmValue{font-size:27px}
+#pgRooms .rmTile .rmMoist{font-size:15px}
 #pgRooms .rmReadings{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;flex:1}
 #pgRooms .rmValue{font-size:32px;line-height:1.15;letter-spacing:-.03em;font-weight:300}
 #pgRooms .rmMoist,#pgRooms .rmBadge{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
@@ -66,6 +77,10 @@ export const ROOMS_CSS = `
 #wrap.phone #pgRooms .rmBody{flex:auto;overflow:visible;padding:0 0 8px}
 #wrap.phone #pgRooms .rmGrid,#wrap.phone #pgRooms .rmDetail{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 #wrap.phone #pgRooms .rmGroup{padding:16px}
+#wrap.phone #pgRooms .rmSummary .rmArt{width:min(43%,165px)}
+#wrap.phone #pgRooms .rmSummary .rmIntro{display:contents}
+#wrap.phone #pgRooms .rmSummary .rmReadings{flex:1}
+#wrap.phone #pgRooms .rmSummary .rmFacts{width:100%}
 #wrap.phone #pgRooms .rmSummary{padding:15px 18px;gap:10px}
 #wrap.phone #roomMenu{left:12px;right:12px;width:auto;z-index:41;max-height:calc(100% - var(--hh) - var(--tb) - 16px);bottom:var(--tb);top:auto!important}
 `;

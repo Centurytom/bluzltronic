@@ -1,10 +1,18 @@
 # Oriel with Rooms
 
-Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
+Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
 
 **[Installation und Einrichtung](docs/raeume.md#installation)** · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
 ## Was ist neu in diesem Fork?
+
+### Raumbilder auswählen oder eigene Fotos verwenden
+
+Im Karteneditor öffnest du **Räume → Raum hinzufügen** und wählst einen vorhandenen Home-Assistant-Bereich. Wenn du bereits einen Eintrag für den Raum hast, klappe ihn direkt auf. Unter **Raumbild** kannst du ein Motiv anklicken, ein **eigenes Bild** hochladen oder **Kein Bild** wählen. Speichere die Karte, um die Auswahl in Übersicht und Detailansicht zu übernehmen.
+
+![Bildauswahl im Oriel-Editor mit dem Wohnzimmer und zwölf neuen isometrischen Motiven. Küche ist ausgewählt.](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-gallery.jpg)
+
+**Automatisch** schlägt ein Bild anhand des Raumnamens, des Raumtyps oder der Bereichs-ID vor. Alle Motive sind in `oriel.js` enthalten. [Raumbilder einrichten und eigene Fotos einbinden](docs/raeume.md#raumbilder)
 
 ### Alle Räume auf einen Blick
 
@@ -48,7 +56,7 @@ Die Bilder zeigen Beispieldaten. Die neuen Ansichten und Editorfelder erscheinen
 
 ## Original Oriel features
 
-This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The new views follow Home Assistant's German or English language preference. The original pages remain available.
+This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. Choose one of 13 bundled room illustrations or upload a photo through **Rooms → Room image** in the card editor. The new views follow Home Assistant's German or English language preference. The original pages remain available.
 
 Oriel is a wall-tablet dashboard for Home Assistant, packed into one custom card. It has a frosted-glass look, thirteen colour themes, and a cut-away drawing of your own house on the home screen that shows who is in which room, the solar panels at work and the battery's charge.
 
@@ -97,7 +105,7 @@ The standard HACS listing installs upstream Oriel. To use this fork, follow the 
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.20.0`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.21.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 

@@ -2,6 +2,7 @@
    fields (so entity pickers autocomplete), our own add/remove/reorder lists around it, live warnings for entities
    that are missing or the wrong type, and Auto-detect suggestions that apply only when accepted.
    It only reports changes (config-changed); saving is Home Assistant's own Save button. */
+import { gallery, GALLERY_CSS } from './room-images.js';
 import { SECTIONS, EXAMPLE_HOUSE } from './schema.js';
 import { validate, detect, getPath, setPath } from './detect.js';
 import { ED, ROOM_DE, t } from '../strings.js';
@@ -14,6 +15,7 @@ import { ROLE, CLASSIC_PAGE } from '../theme/tokens.js';
 import { isHex } from '../theme/colour.js';
 
 const CSS = `
+${GALLERY_CSS}
 :host{display:block;font-family:var(--paper-font-body1_-_font-family,Roboto,'Segoe UI',system-ui,sans-serif);color:var(--primary-text-color,${HA.text})}
 *{box-sizing:border-box}
 .wrap{position:relative;display:flex;flex-direction:column;gap:8px}
@@ -316,6 +318,8 @@ export class OrielShellEditor extends HTMLElement {
   _node(host, sec, node, path, ctx) {
     const objOf = (create) => { let o = this._config; for (const k of path.join('.').split('.')) { if (o[k] == null) { if (!create) return {}; o[k] = {}; } o = o[k]; } return o; };
     const obj = objOf(false);
+    const images = node.roomImages && gallery(this, objOf, sec === 'living');
+    if (images) host.append(images.el);
     if (node.fields && node.fields.length) {
       const yaml = [];
       const fields = node.fields.filter((f) => {
@@ -350,6 +354,7 @@ export class OrielShellEditor extends HTMLElement {
           setPath(target, f.name, nv);
         });
         form.data = v;
+        if (images) images.refresh();
         this._emit();
         if (watched.some((f, i) => getPath(target, f.name) !== was[i])) this._render();
       });
