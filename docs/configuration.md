@@ -2,7 +2,7 @@
 
 [Deutsche Anleitung](deutsch.md) · [Beispiel auf Deutsch](beispiel-de.yaml)
 
-Choose one module from [dist](../dist) for 0.25.1. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
+Choose one module from [dist](../dist) for 0.26.0. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
 
 Every key is optional. The visual editor writes all of this for you, so you only need this page if you prefer YAML or want to know what a field does. Entity fields take an entity ID, and the expected domain is in brackets. A full example with made-up entities is in [`example.yaml`](example.yaml).
 
@@ -65,7 +65,7 @@ A page appears in the side rail once at least one of its entities is set. System
 | `room_panel.appliances` | list | `name`, `icon`, `colour`, `kind` (`machine` or `cooktop`), `state`, `finish` (timestamp sensor), `run_states`, `pause_states`, `door`, `temperature`, `setpoint`, `burners` (cooktop), `tap_script`. An appliance glows in its colour while it runs. |
 | `room_panel.cameras` | list of camera entity IDs | Optional snapshots in two columns below the room controls. Tap to open a live pop-up. If configured, the matching Security camera supplies its name and live card. No flag is needed. |
 | `room_panel.fridge` | object | `door`, `fridge_temp`, `freezer_temp`. |
-| `camera_popups` | list | `flag` (input_boolean or binary_sensor), `camera`, `title`, `live_card` (this pop-up's own card, else `general.live_card`). When the flag turns on, a live view pops up; it closes when the flag turns off or on Dismiss. |
+| `camera_popups` | list | `flag` (input_boolean or binary_sensor), `camera`, `title`, `live_card` (this pop-up's own card, else `general.live_card`). The live view opens when the flag turns on. Set `close_delay_seconds` per pop-up to keep it open after the flag turns off (0–1800 seconds, default 0). If the flag turns on again, the full delay starts at the next off event. Dismiss closes the window immediately. This setting does not affect manually opened tiles or Security live video. |
 | `house` | object | The house drawing, see [The house](#the-house). |
 
 The Coming up card lists the next three events from `family.calendars`, soonest first, leaving out the ones that have finished. Each row has a coloured bar for its calendar, the title, the day (Today, Tomorrow or the weekday) and the time. If nothing is planned in the next 7 days it says "Nothing coming up" and gives the date of the next event within 14 days, if there is one. Tapping it opens the Household page. The card is hidden when there are no calendars, or when the room panel is so tall that not even one row fits. Rows are never cut in half; fewer rows are shown instead.

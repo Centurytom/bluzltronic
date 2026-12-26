@@ -135,6 +135,59 @@ try {
     const panel = await q('#room').evaluate(e=>[e.scrollHeight,e.clientHeight,getComputedStyle(e).overflowY]);
     if (width===1280) assert.ok(panel[0]>panel[1] && panel[1]<=692 && panel[2]==='auto');
     else assert.ok(panel[0]<=panel[1]+1);
+    // Each triggered pop-up counts from the first off update. Freeze time to check the exact boundary.
+    await page.evaluate(() => {
+      window.trigger = state => change('binary_sensor.bell', state);
+      window.gate = state => change('input_boolean.gate', state);
+      gate('off');
+      card.setConfig({home:{room_panel:config.home.room_panel,camera_popups:[
+        {...config.home.camera_popups[0], close_delay_seconds:15},
+        {flag:'input_boolean.gate',camera:'camera.gate',close_delay_seconds:3}
+      ]}});
+      card._setPage('home');
+    });
+    const popup = () => q('#bell.show [data-stream]').evaluateAll(nodes=>nodes.map(el=>el.dataset.stream));
+    await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+2000)));
+    await page.evaluate(()=>trigger('on'));
+    await page.clock.fastForward(20000);
+    assert.deepEqual(await popup(),['camera.yard']);
+    const loaded = await page.evaluate(()=>requests.length);
+    await page.evaluate(()=>trigger('off'));
+    await page.clock.fastForward(10000);
+    await page.evaluate(()=>trigger('on'));
+    await page.clock.fastForward(6000);
+    assert.deepEqual(await popup(),['camera.yard']);
+    assert.equal(await page.evaluate(()=>requests.length),loaded);
+    await page.evaluate(()=>trigger('off'));
+    await page.clock.fastForward(10000);
+    await page.evaluate(()=>{ change('binary_sensor.presence','on'); trigger('off'); });
+    await page.clock.fastForward(4999);
+    assert.deepEqual(await popup(),['camera.yard']);
+    await page.clock.fastForward(1);
+    assert.equal(await q('#bell.show, #feed [data-stream]').count(),0);
+    // A replacement camera has its own delay. An older timeout must not close it.
+    await page.evaluate(()=>{trigger('on');trigger('off');});
+    await page.clock.fastForward(14000);
+    await page.evaluate(()=>{gate('on');gate('off');});
+    await page.clock.fastForward(2999);
+    assert.deepEqual(await popup(),['camera.gate']);
+    await page.clock.fastForward(1);
+    assert.deepEqual(await popup(),[]);
+    // Dismiss immediately during the delay, then reopen on a new event without waiting for another off.
+    await page.evaluate(()=>{trigger('on');trigger('off');});
+    await click('#bellX');
+    assert.equal(await q('#bell.show').count(),0);
+    await page.evaluate(()=>trigger('on'));
+    assert.deepEqual(await popup(),['camera.yard']);
+    await click('#bellX');
+    await page.evaluate(()=>card.hass={...card.hass});
+    assert.equal(await q('#bell.show').count(),0);
+    await page.evaluate(()=>{trigger('off');trigger('on');trigger('off');});
+    await click('.roomCam');
+    await page.clock.fastForward(16000);
+    assert.deepEqual(await popup(),['camera.front']);
+    await click('#bellX');
+    await page.clock.resume();
     assert.deepEqual(await page.evaluate(()=>calls),[]);
     if(width===1280 && lang==='de') {
       await page.addScriptTag({path:'dev/fake-ha-form.js'});
@@ -152,6 +205,18 @@ try {
       assert.match(await f.getAttribute('placeholder'),/camera.*comma/);
       await f.fill('camera.gate, camera.yard'); await f.dispatchEvent('change');
       assert.deepEqual(await page.evaluate(()=>saved.home.room_panel.cameras),['camera.gate','camera.yard']);
+      await home.locator('.tabs button').filter({hasText:'Kamerafenster'}).click();
+      const entry = home.locator('.item[data-where="home.camera_popups.0"]');
+      await entry.locator('.lbl').click();
+      const seconds = entry.locator('input[data-name="close_delay_seconds"]');
+      assert.equal(await seconds.getAttribute('type'),'number');
+      assert.match(await seconds.evaluate(e=>e.parentElement.textContent),/Nachlaufzeit.*Sekunden.*sofort/);
+      await seconds.fill('15'); await seconds.dispatchEvent('change');
+      assert.deepEqual(await page.evaluate(()=>saved.home.camera_popups),[
+        {flag:'binary_sensor.bell',camera:'camera.yard',close_delay_seconds:15}
+      ]);
+      await seconds.fill('0'); await seconds.dispatchEvent('change');
+      assert.equal(await page.evaluate(()=>saved.home.camera_popups[0].close_delay_seconds),0);
       const security = section(/^Sicherheit$/);
       await security.locator('.tg').click();
       await security.locator('.tabs button').filter({hasText:'Kameras'}).click();
@@ -160,7 +225,7 @@ try {
       assert.equal(await page.evaluate(()=>saved.security.autoplay),false);
     }
     assert.deepEqual(errors,[]);
-    console.log('Home camera tiles, labels and autoplay OK',width,lang);
+    console.log('Home camera tiles, pop-up delays, labels and autoplay OK',width,lang);
     await page.close();
   }
 } finally { await browser.close(); }

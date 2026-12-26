@@ -4,7 +4,7 @@
 import { language, fixed, decimal, GERMAN } from './locale.js';
 import { VERSION } from './version.js';
 import { S, t, roomLabel } from './strings.js';
-import { normalise, hasEntities } from './config.js';
+import { normalise, hasEntities, CAMERA_CLOSE_MAX_SECONDS } from './config.js';
 import { clamp, cap, tidy, hm, hhmm, bad, isEnt, esc, el, icon, parseHistory, energySummary } from './util.js';
 import fontUrl from './fonts/Outfit-VariableFont_wght.ttf';
 import { createLiveCard, snapshotUrl } from './live-card.js';
@@ -533,7 +533,7 @@ export class OrielShell extends HTMLElement {
     // room panel
     this._buildRoomPanel();
     // shopping and popups
-    $('bellX').addEventListener('click', () => { if (this._camKey) this._dismissed[this._camKey] = true; this._hideCam(); });
+    $('bellX').addEventListener('click', () => { if (this._camKey && this.sv(this._camKey) === 'on') this._dismissed[this._camKey] = true; this._hideCam(); });
     $('shopX').addEventListener('click', () => this._closeShop());
     $('shop').addEventListener('click', (e) => { if (e.target === $('shop')) this._closeShop(); });
     $('shopForm').addEventListener('submit', (e) => { e.preventDefault(); const tx = $('shopIn').value.trim(); if (tx) { $('shopIn').value = ''; this._todoAdd(H.shopping, tx); } });
@@ -851,10 +851,24 @@ export class OrielShell extends HTMLElement {
   /* ---------- camera popups ---------- */
   _syncCams() {
     const list = (this._c.home.camera_popups || []).filter((c) => c && isEnt(c.flag) && isEnt(c.camera));
-    const act = list.find((c) => this.sv(c.flag) === 'on');
-    if (!act) { this._dismissed = {}; if (this._camKey) this._hideCam(); return; }
-    if (this._dismissed[act.flag] || this._camKey === act.flag) return;
-    this._showCam(act);
+    for (const flag of Object.keys(this._dismissed)) if (this.sv(flag) !== 'on') delete this._dismissed[flag];
+    const act = list.find((c) => !this._dismissed[c.flag] && this.sv(c.flag) === 'on');
+    if (act) {
+      if (this._camKey === act.flag) this._cancelCamClose();
+      else this._showCam(act);
+      return;
+    }
+    if (!this._camKey) return; /* a manually opened tile has no trigger */
+    if (this.sv(this._camKey) !== 'off') { this._hideCam(); return; }
+    if (this._camCloseTimer != null) return; /* other HA updates must not restart the delay */
+    const popup = list.find(c => c.flag === this._camKey);
+    const seconds = clamp(Math.trunc(Number(popup?.close_delay_seconds) || 0), 0, CAMERA_CLOSE_MAX_SECONDS);
+    if (!seconds) { this._hideCam(); return; }
+    this._camCloseTimer = setTimeout(() => { this._hideCam(); this._idleSync(); }, seconds * 1000);
+  }
+  _cancelCamClose() {
+    clearTimeout(this._camCloseTimer);
+    this._camCloseTimer = null;
   }
   async _showCam(a) {
     this._camReset(); const tok = this._camTok;
@@ -882,6 +896,7 @@ export class OrielShell extends HTMLElement {
   }
   /* forget the last card: its load, its observer and the widths it set */
   _camReset() {
+    this._cancelCamClose();
     this._camTok = (this._camTok || 0) + 1; if (this._camRO) { this._camRO.disconnect(); this._camRO = null; }
     this._camCard = null; this._camLast = null; this._camFixed = false;
     const feed = this.$('feed'); feed.innerHTML = ''; feed.classList.remove('fit'); feed.style.width = ''; feed.parentElement.style.width = '';

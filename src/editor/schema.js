@@ -4,6 +4,7 @@
    falls back to the path in plain words. `d` on an entity field is the auto-detect rule:
    dc = device_class(es), unit = units, w = words in the entity ID or name. */
 import { P } from '../util.js';
+import { CAMERA_CLOSE_MAX_SECONDS } from '../config.js';
 import { choices } from '../i18n/editor-de.js';
 import { GERMAN } from '../locale.js';
 import { ED } from '../strings.js';
@@ -152,7 +153,7 @@ export const SECTIONS = [
       },
       {
         key: 'camera_popups',
-        lists: [{ key: 'camera_popups', label: (i) => i.title || i.camera, item: { fields: [ent('flag', ['input_boolean', 'binary_sensor']), ent('camera', 'camera'), txt('title'), obj('live_card')] } }],
+        lists: [{ key: 'camera_popups', label: (i) => i.title || i.camera, item: { fields: [ent('flag', ['input_boolean', 'binary_sensor']), ent('camera', 'camera'), txt('title'), num('close_delay_seconds', 0, CAMERA_CLOSE_MAX_SECONDS), obj('live_card')] } }],
       },
       {
         key: 'house',

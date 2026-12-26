@@ -6,13 +6,13 @@ Bluzltronic ist eine Dashboard-Karte für Home Assistant auf Basis von [Oriel](h
 
 Wenn du diesen Fork bereits lokal installiert hast, kannst du die bisherigen Dateien und Ressourcenpfade beibehalten. In Home Assistant heißt die Karte weiterhin **Oriel** und verwendet `custom:oriel-shell`.
 
-Lade für Version 0.25.1 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Lade für Version 0.26.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.1` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.1` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.1` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.26.0` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.26.0` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.26.0` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
@@ -24,7 +24,7 @@ Lade für Version 0.25.1 **eine** JavaScript-Datei aus dem Ordner [dist](../dist
 type: custom:oriel-shell
 ```
 
-Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.25.1&lang=de` oder `&lang=en` festlegen.
+Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.26.0&lang=de` oder `&lang=en` festlegen.
 
 ![Energieansicht auf dem Tablet mit Beispieldaten](screenshots/energie-de.jpg)
 
@@ -58,12 +58,23 @@ Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danac
 
 Für beide Ansichten kannst du dieselbe Kamera verwenden. Eine auf der Sicherheitsseite konfigurierte Bezeichnung und Livekarte gelten dann auch für ihre Kachel. Das Vorschauintervall richtet sich nach `security.snapshot_seconds`, standardmäßig 30 Sekunden. Die Kacheln sind unabhängig von Kamerafenstern, die beispielsweise durch die Türklingel ausgelöst werden.
 
+### Nachlaufzeit für Kamerafenster
+
+Öffne **Startseite → Kamerafenster** und klappe die gewünschte Einblendung auf. Trage bei **Nachlaufzeit bei „frei“ (Sekunden)** einen Wert von 0 bis 1800 ein. Mit `15` bleibt das Fenster nach der Freimeldung noch 15 Sekunden offen. Ohne Angabe oder mit `0` schließt es sofort.
+
+Meldet der Sensor innerhalb dieser Zeit erneut Bewegung, bleibt das Livebild offen. Die vollen 15 Sekunden beginnen mit der nächsten Freimeldung. Du kannst das Fenster jederzeit schließen. Eine andere ausgelöste Kamera kann sofort übernehmen. Für manuell geöffnete Kacheln und das Livebild unter **Sicherheit** gelten weiterhin die bisherigen Einstellungen.
+
 ```yaml
 home:
   room_panel:
     cameras:
       - camera.front
       - camera.garden
+  camera_popups:
+    - camera: camera.front
+      flag: binary_sensor.eingang_bewegung
+      title: Eingang
+      close_delay_seconds: 15
 security:
   autoplay: true
   cameras:

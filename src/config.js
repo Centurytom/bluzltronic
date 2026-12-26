@@ -2,6 +2,8 @@
    User config is deep-merged over this; arrays replace, they never merge. */
 import { isEnt } from './util.js';
 
+export const CAMERA_CLOSE_MAX_SECONDS = 1800;
+
 export const DEFAULT_CONFIG = {
   general: {
     weather: '', weather_label: '', people: [], people_display: 'initial',

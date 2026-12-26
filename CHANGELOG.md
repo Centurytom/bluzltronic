@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.26.0] - 2026-12-26
+
+- Unter **Startseite → Kamerafenster** lässt sich pro Einblendung eine Nachlaufzeit nach der Freimeldung einstellen. Bei erneuter Bewegung bleibt das Fenster offen. Die Zeit läuft ab der nächsten Freimeldung neu.
+- Home camera pop-ups now support `close_delay_seconds` per trigger (0–1800 seconds). Leaving it unset or choosing 0 preserves immediate closing. Manual dismissal remains immediate.
+
 ## [0.25.1] - 2026-12-26
 
 - Auf der Systemseite erscheint das Bluzltronic-Logo mit „your smarter home“ unten mittig als dezentes Wasserzeichen. Bei Statusmeldungen wird es kurz ausgeblendet.

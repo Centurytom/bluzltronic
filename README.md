@@ -12,9 +12,9 @@ Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)**
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.1` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.1` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.1` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.26.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.26.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.26.0` |
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
@@ -23,6 +23,8 @@ Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)**
 ## Kameras auf der Startseite und Livebild ab 0.25.0
 
 Wähle unter **Startseite → Raumsteuerung → Kamerakacheln** die gewünschten Kameras. Die kleinen Vorschaubilder erscheinen unter den Bedienelementen. Tippe auf eine Kachel, um das Livebild zu öffnen.
+
+Ab Version 0.26.0 kannst du unter **Startseite → Kamerafenster** für jede Einblendung die **Nachlaufzeit bei „frei“ (Sekunden)** einstellen. Mit `15` bleibt das Livebild nach der letzten Freimeldung noch 15 Sekunden geöffnet. Ohne Angabe oder mit `0` schließt es sofort.
 
 Unter **Sicherheit** startet die große Kamera automatisch, auch beim Wechsel der Kamera. Unter **Sicherheit → Kameras und Batterien → Livebild automatisch starten** kannst du die automatische Wiedergabe ausschalten. [Anleitung zu Kameras und Livebild](docs/deutsch.md#kameras-und-livebild)
 
@@ -145,7 +147,7 @@ The standard HACS listing installs upstream Oriel. For a new Bluzltronic install
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.25.1`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.26.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 
