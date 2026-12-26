@@ -102,7 +102,7 @@ Oriel is a wall-tablet dashboard for Home Assistant, packed into one custom card
 
 Every page and every section is optional. You set it up with a visual editor, and YAML still works if you prefer it.
 
-<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
+<a href="https://buymeacoffee.com/bluzltronic"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
 
 ![Oriel home screen with example data](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-home.jpg)
 
