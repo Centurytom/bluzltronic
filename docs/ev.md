@@ -1,4 +1,4 @@
-# EV in Oriel
+# EV in Bluzltronic
 
 Die Seite **EV** zeigt einen Ladepunkt mit dem zugehörigen Fahrzeug. Sie verwendet Home-Assistant-Entitäten. Das funktioniert mit einer [EVCC-Integration für Home Assistant](https://github.com/marq24/ha-evcc), direkt eingebundenen Wallboxen, Fahrzeugintegrationen und eigenen Helfern. Oriel benötigt weder die EVCC-Adresse noch einen API-Schlüssel.
 

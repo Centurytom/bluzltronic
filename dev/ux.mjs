@@ -259,7 +259,7 @@ for (const touch of [true, false]) {
     await go(page, 'home');
     const s = await page.evaluate(SETUP);
     check(`${w}x${h} first run: Home shows the set-up card`, s.shown && s.title === 'Set up Oriel', JSON.stringify(s));
-    check(`${w}x${h} first run: "How to set up" opens the README quick start in a new tab, 44 px tall`, /^https:\/\/github\.com\/Centurytom\/oriel#quick-start$/.test(s.href || '') && s.target === '_blank' && /noopener/.test(s.rel || '') && s.ah >= 44, JSON.stringify(s));
+    check(`${w}x${h} first run: "How to set up" opens the README quick start in a new tab, 44 px tall`, /^https:\/\/github\.com\/Centurytom\/bluzltronic#quick-start$/.test(s.href || '') && s.target === '_blank' && /noopener/.test(s.rel || '') && s.ah >= 44, JSON.stringify(s));
     check(`${w}x${h} first run: the card is inside the screen, clear of the header${w < 700 ? ' and the tab bar' : ''}`, s.inside && !s.underHeader && !s.underTabs, JSON.stringify(s));
     check(`${w}x${h} first run: no page errors`, errors.length === 0, errors.join('; '));
     await page.close();

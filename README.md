@@ -1,22 +1,24 @@
-# Oriel mit Räumen und EV · Oriel with Rooms & EV
+# ![Bluzltronic – your smarter home](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bluzltronic.png)
 
-Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
+**Bluzltronic** ist ein Dashboard für Home Assistant auf Wandtablets und Smartphones. Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
 
-**[Installation und Einrichtung](docs/raeume.md#installation)** · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) · [English documentation](#original-oriel-features)
+**Bestehende Installation** – Der neue Projektname ändert weder die Dateinamen noch den Kartentyp `custom:oriel-shell`. Deine lokalen Ressourcen unter `/local/oriel-rooms/` und deine YAML-Konfiguration kannst du unverändert weiterverwenden.
+
+**[Installation und Einrichtung](docs/raeume.md#installation)** · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
 ## Deutsch oder Englisch wählen
 
-Ab **[v0.23.0](https://github.com/Centurytom/oriel/releases/tag/v0.23.0)** verwenden Dashboard und Karteneditor durchgehend dieselbe Sprache. Wähle **eine** Datei und ersetze bei einer vorhandenen Installation den bisherigen Ressourceneintrag. Der Kartentyp `custom:oriel-shell` bleibt gleich.
+Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)** verwenden Dashboard und Karteneditor durchgehend dieselbe Sprache. Wähle **eine** Datei und ersetze bei einer vorhandenen Installation den bisherigen Ressourceneintrag. Der Kartentyp `custom:oriel-shell` bleibt gleich.
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.0` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.0` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.0` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.0` |
 
-[Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/energie-de-handy.jpg)
+[Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
-![Energie auf Deutsch mit PV-Anlage, Netz, Speicher und Tagesverbrauch. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/energie-de.jpg)
+![Energie auf Deutsch mit PV-Anlage, Netz, Speicher und Tagesverbrauch. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de.jpg)
 
 ## Kameras auf der Startseite und Livebild ab 0.25.0
 
@@ -38,17 +40,17 @@ Das Wohnzimmer wird wie alle anderen Räume eingerichtet. Bereits vorhandene Med
 
 Die neue Seite **EV** zeigt dein Fahrzeug im Stil der Energiekarte. Der Ring um das Auto zeigt den Akkustand. Daneben siehst du die Wallbox, den Solaranteil des Ladevorgangs, die Reichweite und das Ladeziel. Darunter findest du die geladene Energie, die Kosten und den Ladeverlauf der letzten vier Stunden.
 
-![EV im Oriel-Dashboard mit Auto, Ladeleistung, Wallbox, Solaranteil, Ladeziel und Verlauf](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/ev.jpg)
+![EV im Oriel-Dashboard mit Auto, Ladeleistung, Wallbox, Solaranteil, Ladeziel und Verlauf](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/ev.jpg)
 
 Wähle im Karteneditor unter **EV · Elektroauto** die Entitäten deiner Wallbox und deines Fahrzeugs. Für EVCC kannst du **Erkennen** verwenden. Nach der ersten Zuordnung erscheint der Menüpunkt **EV**. Ladefreigabe, Modus, Ladeziel und Stromlimit lassen sich bei Bedarf unter **Steuerung** aktivieren.
 
-[Einrichtung mit und ohne EVCC](docs/ev.md) · [EV auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/ev-phone.jpg)
+[Einrichtung mit und ohne EVCC](docs/ev.md) · [EV auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/ev-phone.jpg)
 
 ### Raumbilder auswählen oder eigene Fotos verwenden
 
 Im Karteneditor öffnest du **Räume → Raum hinzufügen** und wählst einen vorhandenen Home-Assistant-Bereich. Wenn du bereits einen Eintrag für den Raum hast, klappe ihn direkt auf. Unter **Raumbild** kannst du ein Motiv anklicken, ein **eigenes Bild** hochladen oder **Kein Bild** wählen. Speichere die Karte, um die Auswahl in Übersicht und Detailansicht zu übernehmen.
 
-![Bildauswahl im Oriel-Editor mit dem Wohnzimmer und zwölf neuen isometrischen Motiven. Küche ist ausgewählt.](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-gallery.jpg)
+![Bildauswahl im Oriel-Editor mit dem Wohnzimmer und zwölf neuen isometrischen Motiven. Küche ist ausgewählt.](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/room-gallery.jpg)
 
 **Automatisch** schlägt ein Bild anhand des Raumnamens, des Raumtyps oder der Bereichs-ID vor. Alle Motive sind in `oriel.js` enthalten. [Raumbilder einrichten und eigene Fotos einbinden](docs/raeume.md#raumbilder)
 
@@ -58,7 +60,7 @@ Im Karteneditor öffnest du **Räume → Raum hinzufügen** und wählst einen vo
 
 Im Beispiel ist in der Küche ein Fenster offen. Im Wohnzimmer ist eine von zwei Lampen eingeschaltet und die Klimaanlage steht auf **Kühlen**.
 
-![Raumübersicht mit acht Räumen auf zwei Etagen, Temperatur, Luftfeuchtigkeit und Gerätestatus](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/rooms.jpg)
+![Raumübersicht mit acht Räumen auf zwei Etagen, Temperatur, Luftfeuchtigkeit und Gerätestatus](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/rooms.jpg)
 
 ### Ein Menü für alle Räume
 
@@ -66,8 +68,8 @@ Tippe auf **Räume** in der Seitenleiste oder unten auf dem Smartphone. Das Drop
 
 <table>
   <tr>
-    <td width="77%"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-menu.jpg" alt="Aufgeklappte Raumwahl neben der Oriel-Seitenleiste mit Erdgeschoss und Obergeschoss"></td>
-    <td width="23%"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-phone.jpg" alt="Wohnzimmer auf dem Smartphone mit Raumwahl, Klimaanlage und Heizung im dunklen Design"></td>
+    <td width="77%"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/room-menu.jpg" alt="Aufgeklappte Raumwahl neben der Oriel-Seitenleiste mit Erdgeschoss und Obergeschoss"></td>
+    <td width="23%"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/room-phone.jpg" alt="Wohnzimmer auf dem Smartphone mit Raumwahl, Klimaanlage und Heizung im dunklen Design"></td>
   </tr>
   <tr>
     <td><sub>Tablet · Raumwahl auf der Startseite</sub></td>
@@ -79,7 +81,7 @@ Tippe auf **Räume** in der Seitenleiste oder unten auf dem Smartphone. Das Drop
 
 In der Raumansicht kannst du die Solltemperatur, die Betriebsart und die Lüfterstufe der Klimaanlage einstellen, soweit das Gerät diese Funktionen unterstützt. Im Beispiel ist die Klimaanlage auf **22 °C** eingestellt und die Fußbodenheizung ausgeschaltet. Auf derselben Seite findest du Licht, Beschattung, Fenster- und Türkontakte, Anwesenheit und Mediengeräte.
 
-![Wohnzimmer mit getrennten Reglern für Klimaanlage und Fußbodenheizung sowie Licht, Jalousie, Fenster, Anwesenheit und Medien](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/room-detail.jpg)
+![Wohnzimmer mit getrennten Reglern für Klimaanlage und Fußbodenheizung sowie Licht, Jalousie, Fenster, Anwesenheit und Medien](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/room-detail.jpg)
 
 ### Eigene Geräte zuordnen
 
@@ -94,15 +96,15 @@ Die Bilder zeigen Beispieldaten. Die neuen Ansichten und Editorfelder erscheinen
 
 ## Original Oriel features
 
-This fork of [abz2much/oriel](https://github.com/abz2much/oriel) adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The [EV page](docs/configuration.md#ev) shows charging data from EVCC or other Home Assistant entities and offers optional controls. Choose one of 13 bundled room illustrations or upload a photo through **Rooms → Room image** in the card editor. All pages and the card editor use one language. Download **oriel-en.js** for English, **oriel-de.js** for German or **oriel.js** for automatic selection from [dist](https://github.com/Centurytom/oriel/tree/main/dist). Set a room’s optional `presence_minutes` to keep its label visible for 1 to 60 minutes after the last sensor turns off. Only register one module. The original pages remain available.
+**Bluzltronic** is a fork of [abz2much/oriel](https://github.com/abz2much/oriel). It adds a single **Rooms** menu with a floor overview, direct room selection and separate air conditioning and heating controls. The [EV page](docs/configuration.md#ev) shows charging data from EVCC or other Home Assistant entities and offers optional controls. Choose one of 13 bundled room illustrations or upload a photo through **Rooms → Room image** in the card editor. All pages and the card editor use one language. Download **oriel-en.js** for English, **oriel-de.js** for German or **oriel.js** for automatic selection from [dist](https://github.com/Centurytom/bluzltronic/tree/main/dist). Set a room’s optional `presence_minutes` to keep its label visible for 1 to 60 minutes after the last sensor turns off. Only register one module. The original pages remain available.
 
 Oriel is a wall-tablet dashboard for Home Assistant, packed into one custom card. It has a frosted-glass look, thirteen colour themes, and a cut-away drawing of your own house on the home screen that shows who is in which room, the solar panels at work and the battery's charge.
 
 Every page and every section is optional. You set it up with a visual editor, and YAML still works if you prefer it.
 
-<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
+<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
 
-![Oriel home screen with example data](https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-home.jpg)
+![Oriel home screen with example data](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-home.jpg)
 
 ## Pages
 
@@ -123,10 +125,10 @@ Rooms uses your Home Assistant areas automatically. Other optional pages appear 
 | System | A headline that says whether anything needs you, and a drawing of your server with its connections, backups and Nova, each green or amber. Around it: Home Assistant and host status, unavailable entities, tablet controls, low batteries, sensors you choose to watch, auto rotation, an optional Proxmox card (host updates and restart) and an optional debug panel. Always shown. |
 
 <table>
-<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-living.jpg" alt="Living room page in the Midnight Signal theme"><br><sub>Living room · Midnight Signal</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-energy.jpg" alt="Energy page in the Ember theme"><br><sub>Energy · Ember</sub></td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-climate.jpg" alt="Climate page in the Deep Teal theme"><br><sub>Climate · Deep Teal</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-family.jpg" alt="Household page in the Berry Sky theme"><br><sub>Household · Berry Sky</sub></td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-security.jpg" alt="Security page in the Slate Harbour theme"><br><sub>Security · Slate Harbour</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-vacuum.jpg" alt="Vacuum page in the Pine Mist theme"><br><sub>Vacuum · Pine Mist</sub></td></tr>
-<tr><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/full-system.jpg" alt="System page with the debug panel in the Plum Dusk theme"><br><sub>System · Plum Dusk</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/screenshots/empty-home.jpg" alt="Home with nothing configured in the Quantum Ice theme"><br><sub>Home with nothing set · Quantum Ice</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-living.jpg" alt="Living room page in the Midnight Signal theme"><br><sub>Living room · Midnight Signal</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-energy.jpg" alt="Energy page in the Ember theme"><br><sub>Energy · Ember</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-climate.jpg" alt="Climate page in the Deep Teal theme"><br><sub>Climate · Deep Teal</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-family.jpg" alt="Household page in the Berry Sky theme"><br><sub>Household · Berry Sky</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-security.jpg" alt="Security page in the Slate Harbour theme"><br><sub>Security · Slate Harbour</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-vacuum.jpg" alt="Vacuum page in the Pine Mist theme"><br><sub>Vacuum · Pine Mist</sub></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/full-system.jpg" alt="System page with the debug panel in the Plum Dusk theme"><br><sub>System · Plum Dusk</sub></td><td><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/empty-home.jpg" alt="Home with nothing configured in the Quantum Ice theme"><br><sub>Home with nothing set · Quantum Ice</sub></td></tr>
 </table>
 
 All screenshots use made-up example data. The original page gallery shows different colour themes. The Home screenshot uses the default Classic theme.
@@ -137,11 +139,11 @@ You need Home Assistant 2024.1 or newer, and a tablet or phone to show it on.
 
 ### Using the fork
 
-The standard HACS listing installs upstream Oriel. To use this fork, follow the manual steps below. Keep only one Oriel resource active because the original and the fork register the same custom element.
+The standard HACS listing installs upstream Oriel. For a new Bluzltronic installation, follow the manual steps below. The repository rename leaves existing local paths, file names and `custom:oriel-shell` configurations unchanged. Keep only one Oriel resource active because the original and the fork register the same custom element.
 
 ### Manual installation
 
-1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js).
+1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
 3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.25.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
@@ -181,7 +183,7 @@ Oriel loads nothing from the internet: the font is bundled and the icons are bui
 
 Oriel is free and stays free. If you would like to say thanks:
 
-<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/oriel/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
+<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
 
 ## Licence
 

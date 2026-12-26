@@ -34,7 +34,7 @@ const readme = fs.readFileSync('README.md', 'utf8');
 const rv = (readme.match(/oriel\.js\?v=(\d+\.\d+\.\d+)/) || [])[1];
 if (rv !== pkg) fail(`README manual install says ?v=${rv}, the version is ${pkg}`);
 ok('README manual install uses ?v=' + pkg);
-const RAW = 'https://raw.githubusercontent.com/Centurytom/oriel/main/'; /* HACS strips relative image paths, so README images are absolute raw URLs */
+const RAW = 'https://raw.githubusercontent.com/Centurytom/bluzltronic/main/'; /* HACS strips relative image paths, so README images are absolute raw URLs */
 const imgs = [...readme.matchAll(/(?:src="|\]\()([^")\s]+\.(?:jpg|jpeg|png|gif|svg))/g)].map((m) => m[1]);
 const badImg = imgs.filter((u) => !u.startsWith(RAW) || !fs.existsSync(u.slice(RAW.length)));
 if (badImg.length) fail('README images must be ' + RAW + '<file that exists in the repo>: ' + badImg.join(', '));

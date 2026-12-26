@@ -161,7 +161,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,input:focus-vis
   <div id="pages">
   <div id="pgHome" class="page">
     <div id="greet" class="abs"><div class="d" id="gDate"></div><h1 id="gHi"></h1></div>
-    <div id="setup" class="abs glass hide"><b>${w(h.setup_title)}</b><p>${w(h.setup_text)}</p><a href="https://github.com/Centurytom/oriel${we?"/blob/main/docs/deutsch.md":"#quick-start"}" target="_blank" rel="noopener noreferrer">${w(h.setup_link)}</a></div>
+    <div id="setup" class="abs glass hide"><b>${w(h.setup_title)}</b><p>${w(h.setup_text)}</p><a href="https://github.com/Centurytom/bluzltronic${we?"/blob/main/docs/deutsch.md":"#quick-start"}" target="_blank" rel="noopener noreferrer">${w(h.setup_link)}</a></div>
     <svg id="stage" class="abs" viewBox="-320 -300 800 840"></svg>
     <div id="energy" class="abs black">
       <div class="t"><span>${w(h.energy)}</span><span style="color:rgb(var(--oriel-accent))">${ee("bolt")}</span></div>

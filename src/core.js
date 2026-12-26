@@ -175,7 +175,7 @@ const HTML = `
   <div id="pages">
   <div id="pgHome" class="page">
     <div id="greet" class="abs"><div class="d" id="gDate"></div><h1 id="gHi"></h1></div>
-    <div id="setup" class="abs glass hide"><b>${esc(S.setup_title)}</b><p>${esc(S.setup_text)}</p><a href="https://github.com/Centurytom/oriel${GERMAN ? '/blob/main/docs/deutsch.md' : '#quick-start'}" target="_blank" rel="noopener noreferrer">${esc(S.setup_link)}</a></div>
+    <div id="setup" class="abs glass hide"><b>${esc(S.setup_title)}</b><p>${esc(S.setup_text)}</p><a href="https://github.com/Centurytom/bluzltronic${GERMAN ? '/blob/main/docs/deutsch.md' : '#quick-start'}" target="_blank" rel="noopener noreferrer">${esc(S.setup_link)}</a></div>
     <svg id="stage" class="abs" viewBox="-320 -300 800 840"></svg>
     <div id="energy" class="abs black">
       <div class="t"><span>${esc(S.energy)}</span><span style="color:rgb(var(--oriel-accent))">${icon('bolt')}</span></div>

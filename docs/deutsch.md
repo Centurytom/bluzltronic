@@ -1,16 +1,18 @@
-# Oriel auf Deutsch
+# Bluzltronic auf Deutsch
 
-Oriel ist eine Dashboard-Karte für Home Assistant. Sie zeigt auf einem Wandtablet eine Seitenleiste und auf dem Smartphone eine untere Navigation. Die Ausgabe für Deutsch umfasst alle Oriel-Seiten, den Karteneditor, Meldungen, Auswahlfelder und die Beschriftungen für Bildschirmleser.
+Bluzltronic ist eine Dashboard-Karte für Home Assistant auf Basis von [Oriel](https://github.com/abz2much/oriel). Sie zeigt auf einem Wandtablet eine Seitenleiste und auf dem Smartphone eine untere Navigation. Die Ausgabe für Deutsch umfasst alle Oriel-Seiten, den Karteneditor, Meldungen, Auswahlfelder und die Beschriftungen für Bildschirmleser.
 
 ## Installation und Sprachwahl
 
-Lade für Version 0.25.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/oriel/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Wenn du diesen Fork bereits lokal installiert hast, kannst du die bisherigen Dateien und Ressourcenpfade beibehalten. In Home Assistant heißt die Karte weiterhin **Oriel** und verwendet `custom:oriel-shell`.
+
+Lade für Version 0.25.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.0` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.0` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/oriel/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.0` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.0` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.0` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.0` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
