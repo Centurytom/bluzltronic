@@ -3,6 +3,7 @@
    Home Assistant and the host on the left, the tablet's buttons, low batteries and the optional debug panel on the
    right. Unavailable entities are plain information in the Home Assistant card and never count as a problem. */
 import { registerPage, VERSION } from '../core.js';
+import watermark from '../bluzltronic.svg';
 import { decimal } from '../locale.js';
 import { S, t } from '../strings.js';
 import { entitiesIn } from '../config.js';
@@ -66,6 +67,12 @@ const CSS = `
 #syHeadS .it{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #syHeadS .mo{flex:none;white-space:pre}
 #syArt{left:418px;top:170px;width:570px;height:606px;overflow:visible}
+/* Only a low connection needs extra space above the watermark. */
+#wrap:not(.phone) #syArt.lowRow{top:166px;height:540px}
+#syWrap>#syWatermark{display:block;position:absolute;left:703px;bottom:22px;transform:translateX(-50%);width:176px;height:auto;color-scheme:light;opacity:.38;filter:saturate(.22) blur(.28px);pointer-events:none;user-select:none}
+#syWrap>#syWatermark.onDark{color-scheme:dark;opacity:.29}
+#wrap:has(#syToast.on) #syWatermark{visibility:hidden}
+#wrap.phone #syWatermark{position:static;order:7;align-self:center;transform:none;width:clamp(146px,40vw,168px);margin:4px auto 8px}
 #syArt .syThing{cursor:pointer;outline:none}
 #syArt .syThing:focus-visible .syPB{stroke:rgb(var(--oriel-ink));stroke-width:2}
 #syArt .syName{font-size:15px;fill:rgb(var(--oriel-ink))}
@@ -107,6 +114,7 @@ const HTML = () => `<div id="syWrap">
   <div id="syHead" class="abs" aria-live="polite"><div id="syHeadL"><div id="syHeadI">${ic('tick')}</div><div id="syHeadT">-</div></div><div id="syHeadS"><span class="it"></span><span class="mo"></span></div></div>
   <div id="syPx" class="abs glass mid card hide"></div>
   <svg id="syArt" class="abs" viewBox="0 0 570 600" role="group" aria-label="${esc(S.page_system)}"></svg>
+  <img id="syWatermark" alt="" aria-hidden="true" draggable="false" width="2096" height="670">
   <div id="syMoreL" class="abs glass mid card hide" role="dialog"></div>
   <div id="syTab" class="abs glass mid card"><div class="hd"><span data-t="tab">${esc(S.tablet)}</span></div><div style="height:10px"></div>
     <button class="btn" id="syBtnR">${ic('reload')}<span>${esc(S.reload_dashboard)}<small>${esc(S.reload_hint)}</small></span></button>
@@ -128,6 +136,9 @@ const SystemExt = {
     const $ = (id) => pg.querySelector('#' + id) || this.shadowRoot.getElementById(id); /* the phone layout moves the question and the message out of the page */
     const c = this._syc = this._c.system || {}, g = this._c.general || {};
     this._sy = { pg, $, toastT: null, tick: null, sig: '', more: [], px: null, conf: null, pause: {}, pauseT: {} };
+    const mark = $('syWatermark');
+    mark.classList.toggle('onDark', this._dark);
+    mark.src = watermark;
     const H = c.host || {}, B = c.backups || {};
     $('syBtnR').addEventListener('click', () => { try { location.reload(); } catch (e) { /* nothing */ } });
     $('syBtnS').addEventListener('click', () => this.navigate(g.settings_path || '/config'));
@@ -339,7 +350,13 @@ const SystemExt = {
     const things = rows.map((r, k) => `<g class="syThing${r.bad ? ' bad' : ''}" ${r.more ? 'data-more=""' : `data-i="${r.i}"`} tabindex="0" role="button" aria-label="${xesc(r.name + ': ' + r.pill)}">`
       + `<g transform="translate(${pts[k].x} ${pts[k].y})">${thingSvg(r.more ? 'other' : r.kind, !!r.bad, pal)}</g>${label(r, pts[k])}</g>`).join('');
     const svg = defsSvg(pal) + lines + ringSvg(anyBad) + towerSvg(anyBad, pal) + things;
-    if (this._sy.sig !== svg) { this._sy.sig = svg; const el = this._sy.$('syArt'); el.innerHTML = svg; el.setAttribute('viewBox', this._phone ? '0 0 570 660' : '0 0 570 600'); }
+    if (this._sy.sig !== svg) {
+      this._sy.sig = svg;
+      const el = this._sy.$('syArt');
+      el.classList.toggle('lowRow', pts.some(p => p.y > 500));
+      el.innerHTML = svg;
+      el.setAttribute('viewBox', this._phone ? '0 0 570 660' : '0 0 570 600');
+    }
   },
 
   _updateSystem() {

@@ -12,9 +12,9 @@ Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)**
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.0` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.0` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.0` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.25.1` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.25.1` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.25.1` |
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
@@ -145,7 +145,7 @@ The standard HACS listing installs upstream Oriel. For a new Bluzltronic install
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.25.0`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.25.1`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 

@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.25.1] - 2026-12-26
+
+- Auf der Systemseite erscheint das Bluzltronic-Logo mit „your smarter home“ unten mittig als dezentes Wasserzeichen. Bei Statusmeldungen wird es kurz ausgeblendet.
+- The System page now shows a subtle, responsive Bluzltronic watermark at the bottom. It adapts to light and dark themes and hides while a status message is visible.
+
 ## [0.25.0] - 2026-12-25
 
 - Die deutsche Oberfläche zeigt die bisher englische Wohnzimmer-Pill auf dem Hausplan als „Wohnzimmer“ an. Eigene Bezeichnungen bleiben erhalten.

@@ -53,6 +53,31 @@ const things = (page) => sr(page, (r) => [...r.querySelectorAll('#syArt .syThing
   flow: !!r.querySelector(`#syArt .syL[data-i="${g.dataset.i}"] .flow`), cross: !!r.querySelector(`#syArt .syL[data-i="${g.dataset.i}"] .sy-x`) })));
 const tapThing = (page, name) => sr(page, (r, n) => { const g = [...r.querySelectorAll('#syArt .syThing')].find((x) => (x.querySelector('.syName') || {}).textContent === n); if (g) g.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true })); return !!g; }, name);
 
+// The watermark sits below the lowest connection on tablets and above the phone navigation.
+for (const [w, h, theme] of [[1280, 800, 'plum-dusk'], [390, 844, 'classic']]) {
+  const { page, errors } = await open(cfgWith(c => { HUBS(c); c.general.theme = theme; }), { w, h, states: WELL });
+  const result = await sr(page, async r => {
+    const card = r.host, q = id => r.getElementById(id), mark = q('syWatermark');
+    await mark.decode();
+    if (card._phone) q('pages').scrollTop = q('pages').scrollHeight;
+    const rect = mark.getBoundingClientRect(), style = getComputedStyle(mark);
+    const area = q(card._phone ? 'syWrap' : 'syArt').getBoundingClientRect();
+    const bottom = card._phone ? q('tabs').getBoundingClientRect().top : innerHeight;
+    const labels = [...r.querySelectorAll('#syArt .syThing')].map(e => e.getBoundingClientRect().bottom);
+    const visible = style.visibility === 'visible' && rect.width > 0 && rect.height > 0;
+    const decorative = mark.alt === '' && style.pointerEvents === 'none' && +style.opacity > 0 && +style.opacity < .5;
+    card._syToast('Test');
+    return { visible, decorative, embedded: mark.src.startsWith('data:image/svg+xml'),
+      centered: Math.abs(rect.left + rect.width / 2 - area.left - area.width / 2) < 1,
+      gap: rect.top - Math.max(...labels), free: bottom - rect.bottom, hidden: style.visibility === 'hidden' };
+  });
+  check('watermark ' + w + ': embedded and decorative', result.embedded && result.decorative && result.visible, result);
+  check('watermark ' + w + ': centered and clear of labels and navigation', result.centered && result.gap > 0 && result.free > 0, result);
+  check('watermark ' + w + ': hidden during status messages', result.hidden, result);
+  check('watermark ' + w + ': no page errors', errors.length === 0, errors);
+  await page.close();
+}
+
 // ---- all well, Nova on
 {
   const { page, errors } = await open(cfgWith(HUBS), { states: WELL });

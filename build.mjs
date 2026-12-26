@@ -13,7 +13,7 @@ const opts = {
   format: 'esm',
   target: 'es2020',
   outfile: 'dist/oriel.js',
-  loader: { '.ttf': 'dataurl', '.webp': 'dataurl' },
+  loader: { '.ttf': 'dataurl', '.webp': 'dataurl', '.svg': 'dataurl' },
   banner: { js: banner },
   legalComments: 'none',
   minify: !dev,
