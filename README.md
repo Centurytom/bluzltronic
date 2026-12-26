@@ -183,7 +183,7 @@ Oriel loads nothing from the internet: the font is bundled and the icons are bui
 
 Oriel is free and stays free. If you would like to say thanks:
 
-<a href="https://buymeacoffee.com/abz2much"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
+<a href="https://buymeacoffee.com/bluzltronic"><img src="https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bmc-button.png" alt="Buy me a coffee" height="44"></a>
 
 ## Licence
 
