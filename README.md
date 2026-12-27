@@ -6,6 +6,14 @@
 
 **[Installation und Einrichtung](docs/raeume.md#installation)** · [Heizung einrichten](docs/deutsch.md#heizung) · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
+## Android-APK · Blutzltronic
+
+Mit der App für Android ab 8.0 öffnest du das Dashboard direkt über das B auf deinem Startbildschirm. Hinterlege einmal die vollständige Dashboard-URL und wähle **Beim Start direkt öffnen**. Über die Android-Zurück-Geste erreichst du das App-Menü. Die Home-Assistant-App ist optional. Dein Server muss erreichbar sein.
+
+[App und Installation](android/README.md) · [Android-Builds](https://github.com/Centurytom/bluzltronic/actions/workflows/android.yml) · [Veröffentlichungen](https://github.com/Centurytom/bluzltronic/releases)
+
+![Blutzltronic für Android mit Einrichtung, Dashboard und App-Menü](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/android/vorschau.jpg)
+
 ## Deutsch oder Englisch wählen
 
 Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)** verwenden Dashboard und Karteneditor durchgehend dieselbe Sprache. Wähle **eine** Datei und ersetze bei einer vorhandenen Installation den bisherigen Ressourceneintrag. Der Kartentyp `custom:oriel-shell` bleibt gleich.

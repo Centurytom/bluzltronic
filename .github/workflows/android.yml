@@ -1,0 +1,107 @@
+name: Blutzltronic Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/app/src/**'
+      - 'android/*.gradle'
+      - 'android/app/*.gradle'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '8.11.1'
+      - name: Install Android platform and build tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
+      - name: Check and build Android app
+        working-directory: android
+        run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+      - name: Sign and verify APK
+        id: apk
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          unsigned=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          version=$("$tools/aapt" dump badging "$unsigned" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          ks="$RUNNER_TEMP/blutzltronic.jks"
+          trap 'rm -f -- "$ks"' EXIT
+          if [[ -z "$KEYSTORE_B64$STORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]]; then
+            export STORE_PASSWORD="$(openssl rand -hex 24)"
+            export KEY_PASSWORD="$STORE_PASSWORD" KEY_ALIAS=preview
+            keytool -genkeypair -keystore "$ks" -storetype PKCS12 -keyalg RSA -keysize 3072 -validity 10000 \
+              -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD \
+              -dname "CN=Blutzltronic Preview"
+            echo "preview=true" >> "$GITHUB_OUTPUT"
+          else
+            : "${KEYSTORE_B64:?}" "${STORE_PASSWORD:?}" "${KEY_ALIAS:?}" "${KEY_PASSWORD:?}"
+            printf %s "$KEYSTORE_B64" | base64 --decode > "$ks"
+            echo "preview=false" >> "$GITHUB_OUTPUT"
+          fi
+          mkdir -p output
+          "$tools/zipalign" -f -p 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out output/Blutzltronic.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --verbose --print-certs output/Blutzltronic.apk
+          "$tools/zipalign" -c 4 output/Blutzltronic.apk
+          cd output
+          sha256sum Blutzltronic.apk > Blutzltronic.apk.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Blutzltronic-Android-${{ steps.apk.outputs.version }}
+          path: |
+            output/Blutzltronic.apk
+            output/Blutzltronic.apk.sha256
+          if-no-files-found: error
+      - name: Publish separate Android prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          PREVIEW: ${{ steps.apk.outputs.preview }}
+        run: |
+          set -euo pipefail
+          tag="android-v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists. The new build is available as a workflow artifact."
+            exit 0
+          fi
+          echo "Blutzltronic für Android ab 8.0. Die URL deines Dashboards wird beim ersten Start hinterlegt. Über die Zurück-Geste erreichst du das App-Menü." > notes.md
+          if [[ "$PREVIEW" == true ]]; then
+            printf '\nVorschau mit einmaliger Signatur. Bei einem Wechsel des Signaturschlüssels ist eine Neuinstallation nötig. Dabei gehen die lokale App-Konfiguration und Anmeldung verloren.\n' >> notes.md
+          fi
+          gh release create "$tag" output/Blutzltronic.apk output/Blutzltronic.apk.sha256 \
+            --target "$GITHUB_SHA" --title "Blutzltronic für Android $VERSION" \
+            --notes-file notes.md --prerelease --latest=false
