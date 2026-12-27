@@ -12,9 +12,9 @@ Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)**
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.27.0` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.27.0` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.27.0` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.28.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.28.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.28.0` |
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
@@ -25,6 +25,8 @@ Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)**
 Öffne im Karteneditor **Heizung → Anlage**. Wähle **Wärmepumpe**, **Ölheizung** oder **Gastherme** und als **Heizkreissymbol** entweder **Fussbodenheizung** oder **Heizkörper**. Nach der Auswahl des Heizungstyps erscheint **Heizung** im bestehenden Menü. Auf kleinen Bildschirmen findest du den Eintrag gegebenenfalls unter **Mehr**.
 
 Warmwasserboiler, Heizstab und Solarthermie sind optional. Die animierten Leitungen zeigen Vorlauf und Rücklauf. Ordne im Editor die Status-, Temperatur- und Energiesensoren deiner Anlage zu. Die Seite dient zur Anzeige.
+
+Ab 0.28.0 kannst du direkt neben **Heizkreis** und **Solarthermie** die jeweilige Pumpenanimation umstellen. Wähle **Automatisch**, **Animation ein** oder **Animation aus**. Das funktioniert auch ohne Pumpensensor und schaltet keine Geräte. Unter **Heizung → Energie** sind alle Werte optional. Ohne Zuordnung bleibt die Energieleiste ausgeblendet.
 
 ![Heizung im bestehenden Menü mit Wärmepumpe, Fussbodenheizung und Warmwasserboiler. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/heizung-de.jpg)
 
@@ -158,7 +160,7 @@ The standard HACS listing installs upstream Oriel. For a new Bluzltronic install
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.27.0`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.28.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 

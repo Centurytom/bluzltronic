@@ -2,6 +2,13 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.28.0] - 2026-12-27
+
+- Heizkreispumpe und Solarpumpe lassen sich unabhängig voneinander auf **Automatisch**, **Animation ein** oder **Animation aus** stellen. Die Auswahl auf der Karte gilt bis zum Neuladen. Im Editor lässt sich die Vorgabe speichern. Die Pumpen selbst bleiben unberührt.
+- Bei Ölheizungen zeigt die Karte den zugeordneten Sensor als **Ölverbrauch seit letzter Tankfüllung** an.
+- Unter **Heizung → Energie** sind alle fünf Felder optional. Die Leiste zeigt nur zugeordnete Werte und entfällt bei leerer Auswahl.
+- The heating circuit and solar pump animations can run independently without status entities. The energy bar only shows configured readings.
+
 ## [0.27.0] - 2026-12-27
 
 - Der Menüpunkt **Heizung** und die Einstellungen im Karteneditor unterstützen Wärmepumpe, Ölheizung und Gastherme mit Fussbodenheizung oder Heizkörper. Warmwasserboiler, Heizstab, Solarthermie, Messwerte und Festwerte sind optional.

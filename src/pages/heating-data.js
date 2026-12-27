@@ -13,6 +13,14 @@ const active = s => {
   return null;
 };
 
+/* Manual animation changes the drawing only. Keep the underlying HA reading intact.
+   YAML can also decode unquoted on/off as booleans. */
+export function animationMode(value) {
+  if (value === 'on' || value === true) return 'on';
+  if (value === 'off' || value === false) return 'off';
+  return 'auto';
+}
+
 export function heatingReadings(c,states) {
   const values = {};
   for (const k of [...temps,...watts,...energy,'cop']) {

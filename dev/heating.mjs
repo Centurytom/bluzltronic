@@ -61,6 +61,88 @@ try {
     });
     assert.equal(await page.locator('.fbFloor').evaluate(e=>e.getAnimations({subtree:true}).length),0);
     assert.ok(await page.locator('.htFan').evaluate(e=>e.getAnimations().length>0));
+    // With no sensors the two modes still animate both pipes independently.
+    await page.evaluate(()=>{
+      window.pumpCalls=[];
+      card.hass={...card.hass,callService:async(...a)=>pumpCalls.push(a)};
+      card.setConfig({heating:{source:'heat_pump',solar:true}});
+      card._setPage('heating');
+    });
+    const mode=k=>page.locator('[data-ht-mode="'+k+'"]');
+    const flow=k=>page.locator('.ht-'+k+' .htFlow').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).animationName!=='none'));
+    const checkFlow=async(circuit,solar)=>{
+      assert.deepEqual(await flow('circuit'),[circuit,circuit]);
+      assert.deepEqual(await flow('solar'),[solar,solar]);
+    };
+    assert.equal(await page.locator('.htStats').count(),0);
+    assert.equal(await mode('circuit').inputValue(),'auto');
+    await checkFlow(false,false);
+    await mode('circuit').selectOption('on');
+    await checkFlow(true,false);
+    await mode('solar').selectOption('on');
+    await page.evaluate(()=>{card.hass={...card.hass};card._setPage('home');card._setPage('heating');});
+    await checkFlow(true,true);
+    await mode('circuit').selectOption('off');
+    await checkFlow(false,true);
+    await mode('solar').selectOption('auto');
+    await checkFlow(false,false);
+    // Defaults take precedence over auto until the user chooses automatic mode again.
+    await page.evaluate(()=>{
+      card.setConfig({heating:{source:'oil',solar:true,circuit_animation:'off',solar_animation:'on',
+        running:'binary_sensor.active',power:'sensor.rod',solar_running:'binary_sensor.pump'}});
+      card._setPage('heating');
+    });
+    assert.equal(await mode('circuit').inputValue(),'off');
+    assert.equal(await mode('solar').inputValue(),'on');
+    await checkFlow(false,true);
+    assert.equal(await page.locator('.htMetric').count(),1);
+    assert.match(await page.locator('[data-ht=power]').textContent(),/^0[,.]0kW$/);
+    assert.equal(await page.locator('.htOn-running').count(),1);
+    await mode('circuit').selectOption('auto');await mode('solar').selectOption('auto');
+    await checkFlow(true,false);
+    await page.evaluate(()=>{card.hass={...card.hass,states:{...card.hass.states,'binary_sensor.pump':{state:'on',attributes:{}}}};});
+    await checkFlow(true,true);
+    await page.evaluate(()=>{
+      card.setConfig({heating:{source:'gas',solar:true,circuit_running:'binary_sensor.active',solar_running:'binary_sensor.active'}});
+      card._setPage('heating');
+    });
+    await mode('solar').selectOption('off');
+    await checkFlow(true,false);
+    await mode('circuit').selectOption('on');
+    await page.evaluate(()=>{card.hass={...card.hass,states:{...card.hass.states,'binary_sensor.active':{state:'unavailable',attributes:{}}}};});
+    await checkFlow(true,false);
+    await mode('circuit').selectOption('auto');
+    await checkFlow(false,false);
+    await page.evaluate(fixture=>{card.hass={...card.hass,states:fixture};},fixture);
+    await checkFlow(true,false);
+    assert.deepEqual(await page.evaluate(()=>pumpCalls),[]);
+    // Every subset of the five energy readings is valid, including an empty selection.
+    const metrics=await page.evaluate(()=>{
+      const keys=['power','heat_power','energy','heat_energy','cop'];
+      for(let bits=0;bits<32;bits++) {
+        const selected=keys.filter((k,i)=>bits&(1<<i));
+        const cfg=Object.fromEntries(selected.map(k=>[k,'sensor.rod']));
+        card.setConfig({heating:{source:'heat_pump',...cfg}});card._setPage('heating');
+        const shown=Array.from(r.querySelectorAll('.htMetric [data-ht]'),el=>el.dataset.ht);
+        if (shown.join()!==selected.join() || !!r.querySelector('.htStats')!==!!bits) return {selected,shown};
+      }
+      return null;
+    });
+    assert.equal(metrics,null);
+    const fuelLabels=lang==='de'
+      ? {oil:'Ölverbrauch seit letzter Tankfüllung',gas:'Gas heute',heat_pump:'Strom heute'}
+      : {oil:'Oil used since last refill',gas:'Gas today',heat_pump:'Electricity today'};
+    for (const [source,label] of Object.entries(fuelLabels)) {
+      await page.evaluate(source=>{
+        card.hass={...card.hass,states:{...card.hass.states,'sensor.oil':{state:'827.5',attributes:{unit_of_measurement:'l'}}}};
+        card.setConfig({heating:{...demo,source,energy:source==='oil'?'sensor.oil':demo.energy,heat_power:demo.power,heat_energy:demo.energy}});
+        card._setPage('heating');
+      },source);
+      const metric=page.locator('.htMetric:has([data-ht=energy])');
+      assert.equal(await metric.locator('.htSub').textContent(),label);
+      assert.ok(await metric.locator('.htSub').evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1));
+      if(source==='oil') assert.equal(await metric.locator('[data-ht=energy]').textContent(),lang==='de'?'827,5l':'827.5l');
+    }
     const problems=await page.evaluate(()=>{
       const issues=[];
       for (const emitter of ['radiator','floor']) for (const source of ['heat_pump','oil','gas']) for (const [boiler,rod] of [[false,false],[true,false],[true,true]]) for (const solar of [false,true]) {
@@ -107,6 +189,21 @@ try {
       await tab('Anlage');
       await f('emitter').selectOption({label:'Fussbodenheizung'});
       assert.equal(await page.evaluate(()=>saved.heating.emitter),'floor');
+      await tab('Heizkreis');
+      assert.equal(await f('circuit_animation').inputValue(),'auto');
+      await f('circuit_animation').selectOption('on');
+      await tab('Solarthermie');
+      assert.equal(await f('solar_animation').inputValue(),'auto');
+      await f('solar_animation').selectOption('off');
+      await tab('Energie');
+      assert.deepEqual(await f('energy').evaluate(e=>e.closest('ha-form')._schema.map(x=>x.required)),[false,false,false,false,false]);
+      await f('energy').fill('');await f('energy').dispatchEvent('change');
+      assert.equal(await page.evaluate(()=>'energy' in saved.heating),false);
+      assert.equal(await page.evaluate(()=>saved.heating.circuit_animation),'on');
+      assert.equal(await page.evaluate(()=>saved.heating.solar_animation),'off');
+      await tab('Anlage');await f('source').selectOption({label:'Ölheizung'});
+      await tab('Energie');
+      assert.equal(await f('energy').evaluate(e=>e.closest('label').textContent),'Ölverbrauch seit letzter Tankfüllung');
     }
     assert.deepEqual(errors,[]);
     console.log('36 heating configurations OK',width,lang);

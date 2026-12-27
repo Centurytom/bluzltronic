@@ -25,6 +25,14 @@ export const HEATING_CSS = `
 #htWrap .htPanelTitle{font-size:19px;letter-spacing:-.015em;font-weight:500;gap:9px}
 #htWrap .htPanelTitle .ic{width:22px;height:22px}
 #htWrap .htPanelTitle>span{margin-left:auto}
+#htWrap .htPanelTitle:has(.htMode){gap:7px;min-height:26px}
+#htWrap .htMode{position:relative;display:inline-flex;align-items:center;margin-left:auto;gap:7px;padding:5px 10px 5px 9px;border-radius:20px;background:rgba(var(--oriel-glass),.25);border:1px solid rgba(var(--oriel-ink),.16);height:28px;flex-shrink:0}
+#htWrap .htMode::after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1px) rotate(45deg)}
+#htWrap .htMode select{position:absolute;inset:-8px 0;width:100%;height:44px;opacity:0;cursor:pointer;font:inherit;font-size:16px}
+#htWrap .htMode [data-ht-state]{font-size:12px;gap:5px}
+#htWrap .htMode .htManual.htActive::before{background:rgb(var(--oriel-accent));box-shadow:none}
+#htWrap .htMode:focus-within{outline:2px solid currentColor;outline-offset:3px}
+#htWrap .htMode:hover{background:rgba(var(--oriel-glass),.42)}
 #htWrap .htPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:4px 0 3px}
 #htWrap .htSub{font-size:14px;font-weight:400;gap:7px;line-height:1.4;opacity:.81;white-space:nowrap}
 #htWrap .htSub i{width:8px;height:8px;background:currentColor;border-radius:50%}
@@ -45,6 +53,8 @@ export const HEATING_CSS = `
 #htWrap .htMetric{flex:1 1 0;min-width:0;text-align:center;padding:0 6px}
 #htWrap .htMetric+.htMetric{border-left:1px solid rgba(var(--oriel-ink),.14)}
 #htWrap .htMetric .htSub{justify-content:center;margin-bottom:3px}
+#htWrap .htStats.htOil .htSub{white-space:normal;text-wrap:balance}
+#htWrap .htStats.htOil .htMetric:not(:only-child) .htSub{min-height:2.8em}
 #htWrap .htMetric [data-ht]{font-size:30px}
 #htWrap .fbFloor .fbWater{opacity:0}
 #htWrap.htOn-circuit .fbFloor .fbWater{opacity:.94;animation:fbPulse 1.5s linear infinite}
@@ -95,6 +105,11 @@ export const HEATING_CSS = `
 #wrap.phone #htWrap .htVal{font-size:clamp(28px,8.8vw,35px)}
 #wrap.phone #htWrap .htMetric [data-ht]{font-size:clamp(23px,7vw,30px)}
 #wrap.phone #htWrap .htSub{font-size:13px}
+@media (max-width:359px){
+  #wrap.phone #htWrap .htPanelTitle:has(.htMode){font-size:16px;gap:5px}
+  #wrap.phone #htWrap .htPanelTitle:has(.htMode) .ic{width:18px}
+  #wrap.phone #htWrap .htMode{padding-inline:7px;gap:5px}
+}
 #wrap.phone #htWrap .htStats{display:grid;grid-template-columns:1fr 1fr;gap:12px;order:2}
 #wrap.phone #htWrap .htMetric:nth-child(odd){border:0}
 #wrap.phone #htWrap .htMetric:last-child:nth-child(odd){grid-column:1/-1}

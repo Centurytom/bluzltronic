@@ -2,7 +2,7 @@
 
 [Deutsche Anleitung](deutsch.md) · [Beispiel auf Deutsch](beispiel-de.yaml)
 
-Choose one module from [dist](../dist) for 0.27.0. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
+Choose one module from [dist](../dist) for 0.28.0. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
 
 Every key is optional. The visual editor writes all of this for you, so you only need this page if you prefer YAML or want to know what a field does. Entity fields take an entity ID, and the expected domain is in brackets. A full example with made-up entities is in [`example.yaml`](example.yaml).
 
@@ -176,15 +176,16 @@ In the existing card editor, open **Heating → System** and select a heat sourc
 | `source`, `enabled` | Select `heat_pump`, `oil` or `gas`. The page stays hidden without a source. Set `enabled: false` to hide it while keeping the configuration. |
 | `emitter` | `floor` for underfloor heating (default) or `radiator`. |
 | `boiler`, `rod`, `solar` | Optional booleans, all off by default. The immersion heater requires a hot water tank. Solar thermal can also be shown without a tank. |
+| `circuit_animation`, `solar_animation` | Independent visual defaults for each pump. Choose `auto` (default), `"on"` or `"off"`. The selectors on the Heating page override the defaults until the card reloads. No commands are sent. |
 | `running`, `circuit_running` | Compressor or burner and circuit pump status. Without those mappings the source follows positive heat output and the circuit follows the source. |
 | `supply`, `return`, `outside` | Temperature sensors. The temperature drop uses supply minus return for matching units. |
-| `power`, `heat_power`, `energy`, `heat_energy`, `cop` | Input power, heat output, today's electricity or fuel use, today's heat delivered and optional heat pump COP. Use daily counters for totals. W and Wh are converted to kW and kWh. Fuel sensors retain their units. |
+| `power`, `heat_power`, `energy`, `heat_energy`, `cop` | All five readings are optional. Leave all fields empty to hide the energy bar. Use daily counters for electricity, gas and heat delivered. For oil, map `energy` to a sensor that reports consumption since the last refill. The card displays its value directly. Input power, heat output and heat pump COP are instantaneous readings. W and Wh are converted to kW and kWh. Fuel sensors retain their units. |
 | `boiler_running`, `boiler_temp`, `boiler_target` | Charging status, actual and target temperatures. A `water_heater` entity can supply both temperature attributes. |
 | `rod_running`, `rod_power`, `rod_energy` | Immersion heater status, power and daily electricity use. |
 | `solar_running`, `solar_supply`, `solar_return`, `solar_power`, `solar_energy` | Solar pump status, both temperatures, thermal output and daily yield. The rod and solar pump can use their respective power readings when no status entity is mapped. |
 | `manual` | Optional object with fixed temperatures in °C using the temperature keys above. Only unmapped readings use these values. A mapped but unavailable sensor stays unknown. |
 
-Use on/off entities for status. Only active circuits animate. Reduced motion keeps the directional arrows visible. See the [complete mapping example](beispiel-de.yaml).
+In automatic mode the animation follows the assigned status entity or the fallback described above. Reduced motion keeps the directional arrows visible. See the [complete mapping example](beispiel-de.yaml).
 
 ## climate
 

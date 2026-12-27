@@ -178,6 +178,7 @@ export class OrielShellEditor extends HTMLElement {
     return ED[key];
   }
   _label(sec, ctx, name) {
+    if (sec === 'heating' && name === 'energy' && this._config?.heating?.source === 'oil') return ED['heating.oil_consumption'];
     const plain = ctx.replace(/\.\d+\./g, '.').replace(/\.\d+$/, '');
     return this._text(`${sec}.${plain}${name}`) || this._text(`${sec}.${name}`) || ED['f.' + name] || human(name);
   }
@@ -334,10 +335,10 @@ export class OrielShellEditor extends HTMLElement {
         if (!ok) yaml.push(f.name);
         return ok;
       });
-      /* Show defaults for switches and the emitter without writing them back on unrelated edits. */
+      /* Show defaults for switches and heating selections without writing them back on unrelated edits. */
       const dflt = (f) => {
         if (f.name === 'pill') return true;
-        if (path.length === 1 && (f.selector.boolean || (sec === 'heating' && f.name === 'emitter'))) {
+        if (path.length === 1 && (f.selector.boolean || (sec === 'heating' && f.selector.select && f.name !== 'source'))) {
           return getPath(DEFAULT_CONFIG[sec] || {}, f.name);
         }
       };
@@ -348,7 +349,7 @@ export class OrielShellEditor extends HTMLElement {
       form.computeLabel = (sc) => this._label(sec, ctx, sc.name);
       form.computeHelper = (sc) => { const f = fields.find((x) => x.name === sc.name); return sc.name === 'presence_minutes' ? ED.presence_delay_help : f && f.csv ? ED.csv_hint : ED[`help.${sec}.${ctx.replace(/\.\d+\./g, '.')}${sc.name}`] || undefined; };
       form.data = data;
-      form.schema = fields.map((f) => ({ name: f.name, selector: f.selector }));
+      form.schema = fields.map(({ name, selector, required }) => required === undefined ? { name, selector } : { name, selector, required });
       form.addEventListener('value-changed', (e) => {
         e.stopPropagation();
         const v = e.detail.value || {}, target = objOf(true);

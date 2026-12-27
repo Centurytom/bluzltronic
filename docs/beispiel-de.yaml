@@ -375,6 +375,9 @@ ev:
 heating:
   source: heat_pump
   emitter: floor
+  # Nur für die Darstellung. Möglich sind auto, "on" oder "off".
+  circuit_animation: auto
+  solar_animation: auto
   boiler: true
   rod: true
   solar: true
@@ -384,6 +387,7 @@ heating:
   return: sensor.heizung_ruecklauf
   outside: sensor.aussentemperatur
   power: sensor.waermepumpe_leistung
+  # Bei Ölheizung für energy den Verbrauch seit der letzten Tankfüllung zuordnen.
   energy: sensor.waermepumpe_strom_heute
   heat_power: sensor.heizleistung
   heat_energy: sensor.waerme_heute

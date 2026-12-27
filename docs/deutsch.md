@@ -6,13 +6,13 @@ Bluzltronic ist eine Dashboard-Karte für Home Assistant auf Basis von [Oriel](h
 
 Wenn du diesen Fork bereits lokal installiert hast, kannst du die bisherigen Dateien und Ressourcenpfade beibehalten. In Home Assistant heißt die Karte weiterhin **Oriel** und verwendet `custom:oriel-shell`.
 
-Lade für Version 0.27.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Lade für Version 0.28.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.27.0` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.27.0` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.27.0` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.28.0` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.28.0` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.28.0` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
@@ -24,7 +24,7 @@ Lade für Version 0.27.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist
 type: custom:oriel-shell
 ```
 
-Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.27.0&lang=de` oder `&lang=en` festlegen.
+Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.28.0&lang=de` oder `&lang=en` festlegen.
 
 ![Energieansicht auf dem Tablet mit Beispieldaten](screenshots/energie-de.jpg)
 
@@ -40,7 +40,7 @@ Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danac
 | Startseite | Richte Energiekarte, Tageskacheln, Schnellzugriff und Raumsteuerung ein. Unter **Hausplan** kannst du mit einem zweistöckigen Beispiel beginnen. |
 | [Räume](raeume.md) | Nutze Bereiche und Etagen aus Home Assistant. Wähle in der Raumwahl die Übersicht oder einen Raum. Ordne Klimaanlage und Heizung getrennt zu und wähle ein Raumbild oder ein eigenes Foto. |
 | [Anwesenheit](raeume.md#anwesenheit-pro-raum) | Wähle unter **Räume** je Raum einen oder mehrere Sensoren und optional eine Ruhezeit von 1 bis 60 Minuten. Auch das Wohnzimmer wird hier eingerichtet. Bei bestehenden Medienseiten liegen TV, Apps, Licht und Beschattung nun in den Reitern unter **Räume**. |
-| Energie | Hinterlege PV-Leistung, Netzbezug, Einspeisung, Speicher und Verbraucher. Prüfe, welche Flussrichtung bei deinem Sensor positiv ist. |
+| Energie | Alle fünf Werte sind optional. Ohne Zuordnungen entfällt die Energieleiste. Hinterlege PV-Leistung, Netzbezug, Einspeisung, Speicher und Verbraucher. Prüfe, welche Flussrichtung bei deinem Sensor positiv ist. |
 | [EV · Elektroauto](ev.md) | Verknüpfe den Ladepunkt mit EVCC oder frei wählbaren Home-Assistant-Entitäten. Die Steuerung ist standardmäßig aus. |
 | [Heizung](#heizung) | Wähle den Wärmeerzeuger, das Heizkreissymbol und die Ausstattung. Ordne Betriebszustände, Temperaturen und Energiewerte zu. |
 | Klima | Wähle Wetter, Thermostate und Raumsensoren für Vorhersagen, Sollwerte und Temperaturverlauf. |
@@ -60,6 +60,16 @@ Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danac
 
 [Smartphone-Ansicht](screenshots/heizung-de-handy.jpg)
 
+### Pumpenanimationen
+
+Tippe neben **Heizkreis** oder **Solarthermie** auf die Statusanzeige. Du kannst beide Animationen unabhängig voneinander einstellen. Damit änderst du nur die Darstellung von Vorlauf, Rücklauf und den zugehörigen Elementen. Die Pumpen und die Messwerte bleiben unverändert.
+
+- **Automatisch** folgt der jeweiligen Pumpenmeldung. Ist kein Pumpensensor zugeordnet, folgt der Heizkreis dem Wärmeerzeuger und die Solarpumpe der thermischen Solarleistung. Ohne verwertbares Signal bleibt die Animation stehen.
+- **Animation ein** zeigt den Durchfluss auch ohne Sensor.
+- **Animation aus** hält den Durchfluss an.
+
+Die Auswahl auf der Heizungsseite gilt bis zum Neuladen der Karte. Für einen dauerhaften Startwert öffne im Karteneditor **Heizung → Heizkreis → Animation der Heizkreispumpe** oder **Heizung → Solarthermie → Animation der Solarpumpe**. In YAML heißen die Optionen `circuit_animation` und `solar_animation`. Beide erlauben `auto` (Vorgabe), `"on"` oder `"off"`.
+
 ### Sensoren und Festwerte
 
 Alle Zuordnungen sind optional. Mit einem Tipp auf einen zugeordneten Messwert öffnest du die Details in Home Assistant. Die Heizungsseite sendet keine Steuerbefehle.
@@ -67,13 +77,13 @@ Alle Zuordnungen sind optional. Mit einem Tipp auf einen zugeordneten Messwert �
 | Reiter | Einstellungen |
 | --- | --- |
 | Anlage | Wähle die Entität für Verdichter oder Brenner. Ohne Statusentität dient eine positive Heizleistung als Hinweis auf Betrieb. |
-| Heizkreis | Wähle Heizkreispumpe, Vorlauf, Rücklauf und Außentemperatur. Die Spreizung wird aus Vorlauf minus Rücklauf berechnet. Ohne eigene Pumpenmeldung folgt die Animation dem Wärmeerzeuger. |
-| Energie | Hinterlege Leistungsaufnahme, Heizleistung, Verbrauch und Wärmemenge für heute. Bei einer Wärmepumpe kannst du den COP anzeigen. Wähle für Öl oder Gas einen passenden Verbrauchssensor, etwa in Litern oder Kubikmetern. |
+| Heizkreis | Wähle Heizkreispumpe, Vorlauf, Rücklauf und Außentemperatur. Die Spreizung wird aus Vorlauf minus Rücklauf berechnet. Im Automatikmodus folgt die Animation ohne eigene Pumpenmeldung dem Wärmeerzeuger. |
+| Energie | Alle fünf Werte sind optional. Ohne Zuordnungen entfällt die Energieleiste. Hinterlege bei Bedarf Leistungsaufnahme, Heizleistung und die heutige Wärmemenge. Für Strom und Gas gilt der Tagesverbrauch. Für **Ölverbrauch seit letzter Tankfüllung** ordnest du einen Sensor zu, der den Verbrauch seit dem letzten Tanken summiert, etwa in Litern. Die Karte übernimmt den Sensorwert direkt. Bei einer Wärmepumpe kannst du zusätzlich den COP anzeigen. |
 | Warmwasser | Ordne Boilerladung, Ist- und Solltemperatur sowie Status, Leistung und Tagesverbrauch des Heizstabs zu. |
 | Solarthermie | Wähle Solarpumpe, Vorlauf, Rücklauf, thermische Leistung und Tagesertrag. |
 | Festwerte | Gib bei Bedarf Temperaturen in °C ein. Sie erscheinen als **Festwert** und gelten nur, wenn für diesen Wert keine Entität zugeordnet ist. |
 
-Orange zeigt den Vorlauf, Blau den Rücklauf. Die Animation folgt den Betriebszuständen. Ohne Status für Heizstab oder Solarpumpe wird die zugehörige Leistung ausgewertet. Fehlende Messwerte erscheinen als Strich. Bei reduzierter Bewegung bleiben die Richtungspfeile sichtbar.
+Orange zeigt den Vorlauf, Blau den Rücklauf. In der Automatik wird bei fehlender Statuszuordnung für Heizstab oder Solarpumpe die zugehörige Leistung ausgewertet. Fehlende Messwerte erscheinen als Strich. Bei reduzierter Bewegung bleiben die Richtungspfeile sichtbar.
 
 Ein minimales Beispiel für die bestehende Oriel-Karte mit festen Temperaturen zum Ausprobieren
 
@@ -81,6 +91,7 @@ Ein minimales Beispiel für die bestehende Oriel-Karte mit festen Temperaturen z
 heating:
   source: heat_pump
   emitter: floor
+  circuit_animation: "on"
   manual:
     supply: 33.5
     return: 28.6
