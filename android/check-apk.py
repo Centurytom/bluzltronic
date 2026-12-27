@@ -57,6 +57,7 @@ def shell(*args):
 def find(label, wait=30):
     end = time.monotonic() + wait
     seen = []
+    windows = []
     while time.monotonic() < end:
         time.sleep(0.7)
         try:
@@ -65,7 +66,15 @@ def find(label, wait=30):
         except (ValueError, ET.ParseError, subprocess.CalledProcessError):
             continue
         seen = []
+        windows = sorted({n.get("package", "") for n in root.iter("node")})
         for node in root.iter("node"):
+            # Some images show the system's immersive tutorial even on an already
+            # configured emulator. Only tap the tutorial's own confirmation.
+            if (node.get("package") in ("android", "com.android.systemui")
+                    and node.get("text", "").casefold() == "got it"):
+                print("Android full-screen tutorial acknowledged.", flush=True)
+                tap_node(node)
+                break
             if node.get("package") != PACKAGE:
                 continue
             for key in ["text", "content-desc", "class"]:
@@ -74,11 +83,14 @@ def find(label, wait=30):
                     seen.append(value)
                 if " ".join(value.casefold().split()) == " ".join(label.casefold().split()):
                     return node
-    raise AssertionError(f"Missing control {label!r}. UI: {seen[:65]}")
+    raise AssertionError(f"Missing control {label!r}. Windows: {windows}. UI: {seen[:65]}")
 
 
 def tap(label):
-    node = find(label)
+    tap_node(find(label))
+
+
+def tap_node(node):
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
     shell("input", "tap", str((x1+x2)//2), str((y1+y2)//2))
 
@@ -163,6 +175,10 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         print("HTTPS address with port 8123 and nested path accepted and saved intact.")
     except Exception:
         print(adb("logcat", "-d", "-b", "crash", "-t", "40"))
+        for line in shell("dumpsys", "window", "windows").splitlines():
+            if "mCurrentFocus" in line or "mFocusedApp" in line:
+                print(line)
+        print(adb("exec-out", "uiautomator", "dump", "/dev/tty")[:2200])
         raise
     finally:
         server.shutdown()

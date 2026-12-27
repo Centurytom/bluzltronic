@@ -2,6 +2,9 @@ name: Android APK installation test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [android/check-apk.py, .github/workflows/android-test.yml]
   workflow_run:
     workflows: ['BLUZLTRONIC Android APK']
     branches: [main]
@@ -12,7 +15,7 @@ permissions:
 
 jobs:
   install:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 16
     steps:
@@ -26,7 +29,7 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/android-v$version"
           for file in BLUZLTRONIC.apk BLUZLTRONIC.apk.sha256; do
-            curl --fail --location --retry 3 "$base/$file" --output "$file"
+            curl --fail --location --retry 7 --retry-all-errors "$base/$file" --output "$file"
           done
           sha256sum --check BLUZLTRONIC.apk.sha256
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs BLUZLTRONIC.apk
@@ -66,5 +69,8 @@ jobs:
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
+          # Fresh emulators otherwise show Android's first-use full-screen tutorial
+          # above the app. This setting only applies to this disposable test AVD.
+          adb shell settings put secure immersive_mode_confirmations confirmed
           adb install BLUZLTRONIC.apk
           python3 android/check-apk.py
