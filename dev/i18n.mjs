@@ -20,6 +20,7 @@ const cfg = JSON.parse(fs.readFileSync('dev/configs/full-nova.json','utf8'));
 delete cfg.living.title;
 cfg.rooms = { auto:false, items:[{name:'Studio 1.2', lights:['light.study']}] };
 cfg.ev = { power:'sensor.ev_power' };
+cfg.heating = { source:'heat_pump', boiler:true, rod:true, solar:true };
 const states = { ...mkStates(), 'sensor.ev_power':{state:'3.7',attributes:{unit_of_measurement:'kW'}} };
 const shots = process.env.ORIEL_I18N_SHOTS;
 if (shots) fs.mkdirSync('dev/out',{recursive:true});
@@ -47,7 +48,7 @@ try {
     const german = expected==='de';
     const {S, ED} = german ? de : en;
     const nav = await page.evaluate(()=>Object.fromEntries([...card.shadowRoot.querySelectorAll('#rail [data-k]')].map(e=>[e.dataset.k,e.title])));
-    for (const key of ['home','living','energy','climate','family','security','vacuum','nova','system']) {
+    for (const key of ['home','living','energy','heating','climate','family','security','vacuum','nova','system']) {
       assert.equal(nav[key], S['page_'+key], key);
     }
     assert.equal(nav.rooms,german?'Räume':'Rooms');
@@ -62,6 +63,13 @@ try {
     }
     if (shots) fs.writeFileSync(`dev/out/${expected}-${width}.json`,JSON.stringify(output,null,2));
     assert.match(output.rooms,/Studio 1\.2/);
+    assert.match(output.heating,german?/Heizkreis/:/Heating circuit/);
+    assert.equal(await page.locator('#pgHeating .fbFloor text').textContent(),german?'Fussbodenheizung':'Underfloor heating');
+    if (width === 390) {
+      await page.locator('#tabs [data-more]').click();
+      await page.locator('#moreG [data-t=heating]').click();
+      assert.equal(await page.evaluate(()=>card._page),'heating');
+    }
     assert.match(output.ev,german?/Ladeleistung/i:/Charging power/i);
     assert.equal(await page.textContent('#evPower'),german?'3,70kW':'3.70kW');
     await page.addScriptTag({path:'dev/fake-ha-form.js'});
@@ -72,7 +80,7 @@ try {
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       return editor.shadowRoot.textContent;
     });
-    for (const section of ['general','energy','climate','security','rooms','ev']) {
+    for (const section of ['general','energy','climate','security','rooms','ev','heating']) {
       assert.ok(editorText.includes(ED['sec.'+section]),section);
     }
     assert.deepEqual(await page.evaluate(()=>__calls),[]);

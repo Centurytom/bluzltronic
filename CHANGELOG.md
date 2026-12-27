@@ -2,6 +2,12 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.27.0] - 2026-12-27
+
+- Der Menüpunkt **Heizung** und die Einstellungen im Karteneditor unterstützen Wärmepumpe, Ölheizung und Gastherme mit Fussbodenheizung oder Heizkörper. Warmwasserboiler, Heizstab, Solarthermie, Messwerte und Festwerte sind optional.
+- Der deutsche Kamera-Dialog zeigt **Schliessen** statt **Verwerfen**.
+- Heating integrates into the dashboard menu and editor. Choose the heat source, underfloor heating or a radiator, optional hot water and solar components, and entities for animated flows and energy readings.
+
 ## [0.26.0] - 2026-12-26
 
 - Unter **Startseite → Kamerafenster** lässt sich pro Einblendung eine Nachlaufzeit nach der Freimeldung einstellen. Bei erneuter Bewegung bleibt das Fenster offen. Die Zeit läuft ab der nächsten Freimeldung neu.

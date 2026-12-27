@@ -2,7 +2,7 @@
 
 [Deutsche Anleitung](deutsch.md) · [Beispiel auf Deutsch](beispiel-de.yaml)
 
-Choose one module from [dist](../dist) for 0.26.0. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
+Choose one module from [dist](../dist) for 0.27.0. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
 
 Every key is optional. The visual editor writes all of this for you, so you only need this page if you prefer YAML or want to know what a field does. Entity fields take an entity ID, and the expected domain is in brackets. A full example with made-up entities is in [`example.yaml`](example.yaml).
 
@@ -43,7 +43,7 @@ A page appears in the side rail once at least one of its entities is set. System
 | `idle_clock` | object | off | `presence` (the sensor; empty means no idle clock) and `minutes` (how long the sensor must be off first, default 5, from 1 to 60). See [Idle clock](features.md#idle-clock). |
 | `auto_rotate` | object | off | `enabled` (default `false`), `idle_seconds` (default 60) and `after_touch_seconds` (default 300). See [Auto rotation](features.md#auto-rotation). |
 | `live_card` | object | empty | The card that shows live camera video in the camera pop-ups and on the Security page: any card config, in YAML. Oriel fills in the camera (`entity`). Empty: the WebRTC card, muted, if installed, else Home Assistant's picture card. See [Live camera video](features.md#live-camera-video). |
-| `pages_order` | list | home, rooms, living, energy, ev, climate, family, security, vacuum, nova | Order of pages in the rail (YAML only). System always comes last. |
+| `pages_order` | list | home, rooms, living, energy, ev, heating, climate, family, security, vacuum, nova | Order of pages in the rail (YAML only). System always comes last. |
 
 ## home
 
@@ -166,6 +166,25 @@ Add a top-level `ev` section. The **EV** menu item appears once you assign at le
 Values come from entity states. If a value lives in an attribute, expose it as a template sensor. Read-only sensors can display mode and limits. Direct control uses only the mapped `select`, `input_select`, `number`, `input_number`, `switch` or `input_boolean` entity. Helpers need a corresponding automation to operate hardware. No direct connection to an EVCC server is required.
 
 [German guide, screenshots and YAML examples](ev.md)
+
+## heating
+
+In the existing card editor, open **Heating → System** and select a heat source to add Heating to the dashboard. On phones the page may be under **More**. All readings are optional. The page is read-only and uses the existing navigation and theme. It does not change the Climate or Rooms settings.
+
+| Key | Purpose |
+| --- | --- |
+| `source`, `enabled` | Select `heat_pump`, `oil` or `gas`. The page stays hidden without a source. Set `enabled: false` to hide it while keeping the configuration. |
+| `emitter` | `floor` for underfloor heating (default) or `radiator`. |
+| `boiler`, `rod`, `solar` | Optional booleans, all off by default. The immersion heater requires a hot water tank. Solar thermal can also be shown without a tank. |
+| `running`, `circuit_running` | Compressor or burner and circuit pump status. Without those mappings the source follows positive heat output and the circuit follows the source. |
+| `supply`, `return`, `outside` | Temperature sensors. The temperature drop uses supply minus return for matching units. |
+| `power`, `heat_power`, `energy`, `heat_energy`, `cop` | Input power, heat output, today's electricity or fuel use, today's heat delivered and optional heat pump COP. Use daily counters for totals. W and Wh are converted to kW and kWh. Fuel sensors retain their units. |
+| `boiler_running`, `boiler_temp`, `boiler_target` | Charging status, actual and target temperatures. A `water_heater` entity can supply both temperature attributes. |
+| `rod_running`, `rod_power`, `rod_energy` | Immersion heater status, power and daily electricity use. |
+| `solar_running`, `solar_supply`, `solar_return`, `solar_power`, `solar_energy` | Solar pump status, both temperatures, thermal output and daily yield. The rod and solar pump can use their respective power readings when no status entity is mapped. |
+| `manual` | Optional object with fixed temperatures in °C using the temperature keys above. Only unmapped readings use these values. A mapped but unavailable sensor stays unknown. |
+
+Use on/off entities for status. Only active circuits animate. Reduced motion keeps the directional arrows visible. See the [complete mapping example](beispiel-de.yaml).
 
 ## climate
 

@@ -58,6 +58,7 @@ try {
     await q('.roomCam img').first().waitFor({state:'visible'});
     assert.equal(await q('#stage .pill text').first().textContent(),lang==='de'?'Wohnzimmer':'Living Room');
     assert.equal(await q('#roomT').textContent(),lang==='de'?'Wohnzimmer':'Living room');
+    assert.equal(await q('#bellX').textContent(),lang==='de'?'Schliessen':'Dismiss');
     assert.equal(await q('#roomCamH').textContent(),lang==='de'?'Kameras':'Cameras');
     assert.deepEqual(await q('.roomCam .nm').allTextContents(),['Eingang','Garten','Garage','Gartentor']);
     assert.equal(await q('.roomCam').nth(2).isDisabled(),true);

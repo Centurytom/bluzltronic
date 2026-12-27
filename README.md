@@ -4,7 +4,7 @@
 
 **Bestehende Installation** – Der neue Projektname ändert weder die Dateinamen noch den Kartentyp `custom:oriel-shell`. Deine lokalen Ressourcen unter `/local/oriel-rooms/` und deine YAML-Konfiguration kannst du unverändert weiterverwenden.
 
-**[Installation und Einrichtung](docs/raeume.md#installation)** · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) · [English documentation](#original-oriel-features)
+**[Installation und Einrichtung](docs/raeume.md#installation)** · [Heizung einrichten](docs/deutsch.md#heizung) · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
 ## Deutsch oder Englisch wählen
 
@@ -12,13 +12,23 @@ Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)**
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.26.0` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.26.0` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.26.0` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.27.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.27.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.27.0` |
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
 ![Energie auf Deutsch mit PV-Anlage, Netz, Speicher und Tagesverbrauch. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de.jpg)
+
+## Heizung ab 0.27.0
+
+Öffne im Karteneditor **Heizung → Anlage**. Wähle **Wärmepumpe**, **Ölheizung** oder **Gastherme** und als **Heizkreissymbol** entweder **Fussbodenheizung** oder **Heizkörper**. Nach der Auswahl des Heizungstyps erscheint **Heizung** im bestehenden Menü. Auf kleinen Bildschirmen findest du den Eintrag gegebenenfalls unter **Mehr**.
+
+Warmwasserboiler, Heizstab und Solarthermie sind optional. Die animierten Leitungen zeigen Vorlauf und Rücklauf. Ordne im Editor die Status-, Temperatur- und Energiesensoren deiner Anlage zu. Die Seite dient zur Anzeige.
+
+![Heizung im bestehenden Menü mit Wärmepumpe, Fussbodenheizung und Warmwasserboiler. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/heizung-de.jpg)
+
+[Einrichtung und YAML](docs/deutsch.md#heizung) · [Smartphone-Ansicht](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/heizung-de-handy.jpg)
 
 ## Kameras auf der Startseite und Livebild ab 0.25.0
 
@@ -119,6 +129,7 @@ Rooms uses your Home Assistant areas automatically. Other optional pages appear 
 | Rooms | Choose Overview or an individual area in one dropdown. Each room shows its sensors and controls for lights, shading, media, heating and air conditioning. |
 | Living room | A room band (drawing, status, doors and windows, blinds, scenes and a row of lights), then Watch (now playing, apps, TV inputs, movie mode) and Control (remote and speaker). Now playing opens a player pop-up, and opens it by itself when playback starts. |
 | Energy | A drawn house with a ring showing where its power comes from, source cards for solar, grid and battery with moving lines between them; the battery and its packs; today's totals; a house-use chart; the solar forecast; the biggest consumers from Home Assistant's Energy settings, with a list of every device; inverter health. Read-only. |
+| [Heating](docs/configuration.md#heating) | Animated supply and return lines for a heat pump, oil boiler or gas boiler with underfloor heating or radiators. Optional hot water tank, immersion heater, solar thermal system and energy readings. |
 | Climate | Weather with a 5-day row and a next-12-hours chart; thermostats with − and + and a heating boost; a 12-hour temperature graph; room temperatures with the coldest and warmest named. |
 | Household | Today first: the date, a countdown to the next event and today as a timeline with a "now" line, in each calendar's colour; your bins drawn as wheelie bins, the next one out lifted; the next seven days; a shopping list you can tick, add to and clear; an optional second to-do list and Nova's reminders, as tabs when you have both. |
 | Security | Cameras first (the featured camera plays automatically on entry and when switching cameras), alarm status with a pulsing shield, doors and windows as room tiles with presence, batteries, and a 24-hour event strip. Read-only: it never arms, disarms or unlocks anything. |
@@ -147,7 +158,7 @@ The standard HACS listing installs upstream Oriel. For a new Bluzltronic install
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.26.0`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.27.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 ## Quick start
 

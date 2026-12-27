@@ -37,6 +37,12 @@ export const DEFAULT_CONFIG = {
     movie_mode: { start: '', stop: '', flag: '', on_text: '' },
     scenes: [], lights: [], scene_off_lights: [], apps: [], room_render: true,
   },
+  heating: {
+    enabled: true, source: '', emitter: 'floor', boiler: false, rod: false, solar: false, manual: {},
+    running: '', circuit_running: '', supply: '', return: '', outside: '', power: '', energy: '', heat_power: '', heat_energy: '', cop: '',
+    boiler_running: '', boiler_temp: '', boiler_target: '', rod_running: '', rod_power: '', rod_energy: '',
+    solar_running: '', solar_supply: '', solar_return: '', solar_power: '', solar_energy: '',
+  },
   ev: {
     enabled: true, controls: false, vehicle: '', power: '', connected: '', charging: '', status: '',
     soc: '', range: '', current: '', phases: '', energy: '', duration: '', remaining: '', remaining_energy: '',

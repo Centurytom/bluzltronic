@@ -199,7 +199,7 @@ export class OrielShellEditor extends HTMLElement {
   _section(s, i) {
     const box = document.createElement('div'); box.className = 'sec';
     const open = this._open === s.key;
-    box.innerHTML = `<div class="sh"><button type="button" class="tg" aria-expanded="${open}"><span class="num">${i + 1}</span><span class="tt"><b>${esc(this._text('sec.' + s.key) || human(s.key))}</b><small></small></span><span class="chev" aria-hidden="true">${open ? '▴' : '▾'}</span></button>${s.key === 'rooms' || (s.key === 'nova' && !this._config.nova?.enabled) ? '' : `<button type="button" class="link ad">${SVG.spark}${esc(ED.auto_detect)}</button>`}</div>`;
+    box.innerHTML = `<div class="sh"><button type="button" class="tg" aria-expanded="${open}"><span class="num">${i + 1}</span><span class="tt"><b>${esc(this._text('sec.' + s.key) || human(s.key))}</b><small></small></span><span class="chev" aria-hidden="true">${open ? '▴' : '▾'}</span></button>${s.key === 'rooms' || s.key === 'heating' || (s.key === 'nova' && !this._config.nova?.enabled) ? '' : `<button type="button" class="link ad">${SVG.spark}${esc(ED.auto_detect)}</button>`}</div>`;
     this._sums[s.key] = box.querySelector('.tt small');
     box.querySelector('.tg').addEventListener('click', () => { this._open = open ? '' : s.key; this._render(); });
     const ad = box.querySelector('.ad'); if (ad) ad.addEventListener('click', () => this._openDetect(s.key));
@@ -334,8 +334,13 @@ export class OrielShellEditor extends HTMLElement {
         if (!ok) yaml.push(f.name);
         return ok;
       });
-      /* an unset switch shows its default (roof and show basement default on); the default is never written back */
-      const dflt = (f) => f.name === 'pill' ? true : (path.length === 1 && f.selector.boolean ? getPath(DEFAULT_CONFIG[sec] || {}, f.name) : undefined);
+      /* Show defaults for switches and the emitter without writing them back on unrelated edits. */
+      const dflt = (f) => {
+        if (f.name === 'pill') return true;
+        if (path.length === 1 && (f.selector.boolean || (sec === 'heating' && f.name === 'emitter'))) {
+          return getPath(DEFAULT_CONFIG[sec] || {}, f.name);
+        }
+      };
       const data = {};
       fields.forEach((f) => { const v = getPath(obj, f.name); if (v !== undefined) data[f.name] = f.name === 'presence' && f.multi && typeof v === 'string' ? [v] : f.csv && Array.isArray(v) ? v.join(', ') : f.media && typeof v === 'string' ? { media_content_id: v } : v; else if (dflt(f) !== undefined) data[f.name] = dflt(f); });
       const form = document.createElement('ha-form');

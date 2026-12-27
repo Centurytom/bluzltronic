@@ -369,3 +369,33 @@ ev:
   power: sensor.evcc_garage_charge_power
   soc: sensor.evcc_garage_vehicle_soc
   controls: false
+
+# Heizung im bestehenden Menü. Die Sensoren sind optional.
+# Alternativen für source sind oil und gas. Für Heizkörper verwende emitter: radiator.
+heating:
+  source: heat_pump
+  emitter: floor
+  boiler: true
+  rod: true
+  solar: true
+  running: binary_sensor.verdichter
+  circuit_running: binary_sensor.heizkreispumpe
+  supply: sensor.heizung_vorlauf
+  return: sensor.heizung_ruecklauf
+  outside: sensor.aussentemperatur
+  power: sensor.waermepumpe_leistung
+  energy: sensor.waermepumpe_strom_heute
+  heat_power: sensor.heizleistung
+  heat_energy: sensor.waerme_heute
+  cop: sensor.waermepumpe_cop
+  boiler_running: binary_sensor.boilerladung
+  boiler_temp: sensor.warmwasser
+  boiler_target: number.warmwasser_soll
+  rod_running: binary_sensor.heizstab
+  rod_power: sensor.heizstab_leistung
+  rod_energy: sensor.heizstab_strom_heute
+  solar_running: binary_sensor.solarpumpe
+  solar_supply: sensor.solar_vorlauf
+  solar_return: sensor.solar_ruecklauf
+  solar_power: sensor.solarthermie_leistung
+  solar_energy: sensor.solarthermie_ertrag_heute

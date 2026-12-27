@@ -253,6 +253,31 @@ export const SECTIONS = [
     ],
   },
   {
+    key: 'heating',
+    groups: [
+      { key: 'plant', fields: [
+        bool('enabled'), opts('source', ['heat_pump', 'oil', 'gas'], 'heating.source'),
+        opts('emitter', ['floor', 'radiator'], 'heating.emitter'),
+        bool('boiler'), bool('rod', 'boiler'), bool('solar'), ent('running'),
+      ] },
+      { key: 'circuit', fields: [
+        ent('circuit_running'), ent('supply', ['sensor', 'input_number']), ent('return', ['sensor', 'input_number']), ent('outside', ['sensor', 'input_number']),
+      ] },
+      { key: 'energy', fields: [
+        ent('power', 'sensor'), ent('energy', 'sensor'), ent('heat_power', 'sensor'), ent('heat_energy', 'sensor'), ent('cop', 'sensor'),
+      ] },
+      { key: 'boiler', fields: [
+        ent('boiler_running'), ent('boiler_temp', ['sensor', 'input_number', 'water_heater']), ent('boiler_target', ['sensor', 'number', 'input_number', 'water_heater']),
+        ent('rod_running'), ent('rod_power', 'sensor'), ent('rod_energy', 'sensor'),
+      ] },
+      { key: 'solar', fields: [
+        ent('solar_running'), ent('solar_supply', ['sensor', 'input_number']), ent('solar_return', ['sensor', 'input_number']),
+        ent('solar_power', 'sensor'), ent('solar_energy', 'sensor'),
+      ] },
+      { key: 'manual', fields: ['supply', 'return', 'outside', 'boiler_temp', 'boiler_target', 'solar_supply', 'solar_return'].map(k => num('manual.' + k, -100, 350, 0.1)) },
+    ],
+  },
+  {
     key: 'climate',
     groups: [
       { key: 'weather', fields: [ent('weather', 'weather', {})] },
