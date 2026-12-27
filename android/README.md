@@ -2,7 +2,7 @@
 
 Die App für Android ab 8.0 öffnet dein Home-Assistant-Dashboard ohne separate Browser-App. Auf dem Startbildschirm erkennst du sie am B.
 
-**[Blutzltronic.apk herunterladen · 0.1.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.0/Blutzltronic.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.0/Blutzltronic.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.1.0)
+**[Blutzltronic.apk herunterladen · 0.1.1](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.1/Blutzltronic.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.1/Blutzltronic.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.1.1)
 
 ![Einrichtung, Dashboard und App-Menü](vorschau.jpg)
 
@@ -14,11 +14,11 @@ Die Android-Pakete sind unabhängig von der Dashboard-Version. Im [Bereich für 
 2. Öffne die APK und bestätige die Installation. Falls Android dafür eine Berechtigung verlangt, erlaube die Installation nur der verwendeten App und entziehe ihr die Berechtigung anschließend wieder.
 3. Starte **Blutzltronic**. Das Dashboard muss bereits auf deinem Server eingerichtet sein.
 
-Version 0.1.0 ist eine Vorschau mit einmaliger Signatur. Bei einem späteren Schlüsselwechsel ist eine Neuinstallation nötig. Notiere vorher die Dashboard-URL. Die lokalen Einstellungen und die Sitzung gehen beim Deinstallieren verloren.
+**Wechsel von 0.1.0 auf 0.1.1** – Die Vorschauversionen sind mit unterschiedlichen Schlüsseln signiert. Sichere die Dashboard-URL und deinstalliere 0.1.0 vor der Installation von 0.1.1. Die lokalen Einstellungen und die Sitzung gehen beim Deinstallieren verloren. Deine Home-Assistant-Konfiguration bleibt erhalten.
 
 ## Bedienung
 
-1. Beim ersten Start die vollständige URL des Dashboards eingeben. Die Adresse `https://haus.example/energie` ist ein Platzhalter.
+1. Beim ersten Start die vollständige URL des Dashboards eingeben oder **URL einfügen** antippen. Prüfe die Adresse vor dem Öffnen. Auch ein Port und ein längerer Pfad sind möglich, etwa `https://haus.example:8123/dashboard-demo/wohnzimmer`. Diese Adresse ist ein Platzhalter.
 2. **Beim Start direkt öffnen** aktivieren, wenn die App künftig sofort zum Dashboard wechseln soll.
 3. **Dashboard öffnen** antippen und gegebenenfalls beim eigenen Home-Assistant-Server anmelden.
 4. Über die Android-Zurück-Geste oder die Zurück-Taste das App-Menü aufrufen. Dort lässt sich die Adresse ändern, das Dashboard neu laden oder die App schließen.
