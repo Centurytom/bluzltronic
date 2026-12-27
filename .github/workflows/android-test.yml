@@ -1,0 +1,60 @@
+name: Android APK installation test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-test.yml'
+      - 'android/check-apk.py'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the published APK
+        run: |
+          set -euo pipefail
+          version=$(sed -n "s/.*versionName '\([0-9.]*\)'.*/\1/p" android/app/build.gradle)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/android-v$version"
+          for file in Blutzltronic.apk Blutzltronic.apk.sha256; do
+            curl --fail --location --retry 3 "$base/$file" --output "$file"
+          done
+          sha256sum --check Blutzltronic.apk.sha256
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Blutzltronic.apk
+      - name: Set up Android 14
+        run: |
+          set -euo pipefail
+          image="system-images;android-34;google_apis;x86_64"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "emulator" "$image"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name test --package "$image" --device pixel_5
+          if [[ ! -w /dev/kvm ]]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+      - name: Install, open test dashboard and check restart
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none > emulator.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          if ! timeout 300 bash -c 'adb wait-for-device && until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'; then
+            tail -60 emulator.log
+            exit 1
+          fi
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb install Blutzltronic.apk
+          python3 android/check-apk.py

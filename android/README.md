@@ -2,6 +2,8 @@
 
 Die App für Android ab 8.0 öffnet dein Home-Assistant-Dashboard ohne separate Browser-App. Auf dem Startbildschirm erkennst du sie am B.
 
+**[Blutzltronic.apk herunterladen · 0.1.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.0/Blutzltronic.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.0/Blutzltronic.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.1.0)
+
 ![Einrichtung, Dashboard und App-Menü](vorschau.jpg)
 
 ## APK und Installation
@@ -12,7 +14,7 @@ Die Android-Pakete sind unabhängig von der Dashboard-Version. Im [Bereich für 
 2. Öffne die APK und bestätige die Installation. Falls Android dafür eine Berechtigung verlangt, erlaube die Installation nur der verwendeten App und entziehe ihr die Berechtigung anschließend wieder.
 3. Starte **Blutzltronic**. Das Dashboard muss bereits auf deinem Server eingerichtet sein.
 
-Vorschauversionen mit einmaliger Signatur können für ein späteres Update eine Neuinstallation erfordern. Notiere vorher die Dashboard-URL. Die lokalen Einstellungen und die Sitzung gehen beim Deinstallieren verloren.
+Version 0.1.0 ist eine Vorschau mit einmaliger Signatur. Bei einem späteren Schlüsselwechsel ist eine Neuinstallation nötig. Notiere vorher die Dashboard-URL. Die lokalen Einstellungen und die Sitzung gehen beim Deinstallieren verloren.
 
 ## Bedienung
 
@@ -37,7 +39,7 @@ Für einen festen Signaturschlüssel verwendet der Workflow die GitHub-Secrets `
 
 ## Lokaler Build und Test
 
-Ein Test auf einem echten Android-Gerät steht noch aus. Private Signaturschlüssel gehören nicht ins Repository. Der Projektordner ist ein Gradle-Projekt ohne mitgelieferten Gradle Wrapper.
+Der [Installationstest](https://github.com/Centurytom/bluzltronic/actions/workflows/android-test.yml) prüft das veröffentlichte Paket mit einem lokalen Testserver im Android-Emulator. Ein Test auf einem echten Gerät mit deiner Home-Assistant-Installation steht noch aus. Private Signaturschlüssel gehören nicht ins Repository. Der Projektordner ist ein Gradle-Projekt ohne mitgelieferten Gradle Wrapper.
 
 Für den ersten Build sind JDK 17, Gradle 8.11.1, Android SDK Platform 36 und die Build-Tools für das Android Gradle Plugin 8.10.1 vorgesehen. Den Android-SDK-Pfad über `ANDROID_HOME` oder die lokale Android-Studio-Konfiguration setzen. Im Projektverzeichnis ausführen.
 

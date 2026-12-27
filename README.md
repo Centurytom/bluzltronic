@@ -10,7 +10,9 @@
 
 Mit der App für Android ab 8.0 öffnest du das Dashboard direkt über das B auf deinem Startbildschirm. Hinterlege einmal die vollständige Dashboard-URL und wähle **Beim Start direkt öffnen**. Über die Android-Zurück-Geste erreichst du das App-Menü. Die Home-Assistant-App ist optional. Dein Server muss erreichbar sein.
 
-[App und Installation](android/README.md) · [Android-Builds](https://github.com/Centurytom/bluzltronic/actions/workflows/android.yml) · [Veröffentlichungen](https://github.com/Centurytom/bluzltronic/releases)
+**[Blutzltronic.apk herunterladen · 0.1.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.0/Blutzltronic.apk)** · [Installation](android/README.md) · [Android-Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.1.0) · [SHA-256](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.0/Blutzltronic.apk.sha256)
+
+Die Android-Vorschau ist separat signiert. Bei einem späteren Schlüsselwechsel ist eine Neuinstallation nötig.
 
 ![Blutzltronic für Android mit Einrichtung, Dashboard und App-Menü](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/android/vorschau.jpg)
 
