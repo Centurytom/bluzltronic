@@ -12,6 +12,8 @@ Ab Android 8.0 öffnet das B auf dem Startbildschirm dein Dashboard im Vollbild.
 
 **[BLUZLTRONIC.apk herunterladen · 0.2.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk)** · [Installation](android/README.md) · [Android-Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.2.0) · [SHA-256](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk.sha256)
 
+![BLUZLTRONIC für Android mit Einrichtung, Home-Assistant-Anmeldung und Energieansicht im Vollbild mit Beispieldaten](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/android/vorschau.jpg)
+
 **Wechsel auf 0.2.0** – Sichere zuerst die Dashboard-Adresse. Die Vorschau hat eine neue Signatur. Deinstalliere die alte App, installiere die neue APK und melde dich erneut an. Deine Home-Assistant-Konfiguration bleibt erhalten.
 
 ## Deutsch oder Englisch wählen

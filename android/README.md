@@ -4,6 +4,8 @@ Die App für Android ab 8.0 öffnet dein Home-Assistant-Dashboard ohne separate 
 
 **[BLUZLTRONIC.apk herunterladen · 0.2.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.2.0)
 
+![BLUZLTRONIC für Android mit Einrichtung, Home-Assistant-Anmeldung und Energieansicht im Vollbild mit Beispieldaten](vorschau.jpg)
+
 ## Neu in 0.2.0
 
 - Das B bleibt beim Laden sichtbar. Bei einem Verbindungsfehler kannst du die Adresse korrigieren oder den Ladevorgang wiederholen.
