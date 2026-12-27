@@ -7,7 +7,7 @@ import time
 import xml.etree.ElementTree as ET
 
 PACKAGE = "at.blutzltronic.dashboard"
-URL = "http://10.0.2.2:8765/dashboard"
+URL = "http://10.0.2.2:8123/dashboard-demo/wohnung"
 ready = threading.Event()
 
 
@@ -19,7 +19,7 @@ class TestServer(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        if self.path == "/dashboard":
+        if self.path == "/dashboard-demo/wohnung":
             self.wfile.write(b"<h1>Test dashboard</h1><script>fetch('/loaded')</script>")
 
 
@@ -49,7 +49,7 @@ def find(label, wait=30):
                 value = node.get(key, "")
                 if value:
                     seen.append(value)
-                if value.casefold() == label.casefold():
+                if " ".join(value.casefold().split()) == " ".join(label.casefold().split()):
                     return node
     raise AssertionError(f"Missing control {label!r}. UI: {seen[:65]}")
 
@@ -72,7 +72,7 @@ def check_load():
     print("WebView loaded the test dashboard and executed JavaScript.", flush=True)
 
 
-with http.server.ThreadingHTTPServer(("127.0.0.1", 8765), TestServer) as server:
+with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         start()
@@ -80,6 +80,9 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8765), TestServer) as server:
         time.sleep(1)
         shell("input", "text", URL)
         time.sleep(0.8)
+        entry = find("android.widget.EditText")
+        print("Entered local test URL:",entry.get("text"),flush=True)
+        assert entry.get("text") == URL
         if "mInputShown=true" in shell("dumpsys", "input_method"):
             shell("input", "keyevent", "KEYCODE_BACK")
         tap("Dashboard öffnen   →")
