@@ -1,20 +1,18 @@
-# ![Bluzltronic – your smarter home](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bluzltronic.png)
+# ![BLUZLTRONIC – your smarter home](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/bluzltronic.png)
 
-**Bluzltronic** ist ein Dashboard für Home Assistant auf Wandtablets und Smartphones. Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
+**BLUZLTRONIC** ist ein Dashboard für Home Assistant auf Wandtablets und Smartphones. Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
 
 **Bestehende Installation** – Der neue Projektname ändert weder die Dateinamen noch den Kartentyp `custom:oriel-shell`. Deine lokalen Ressourcen unter `/local/oriel-rooms/` und deine YAML-Konfiguration kannst du unverändert weiterverwenden.
 
 **[Installation und Einrichtung](docs/raeume.md#installation)** · [Heizung einrichten](docs/deutsch.md#heizung) · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
-## Android-APK · Blutzltronic
+## Android-APK · BLUZLTRONIC
 
-Mit der App für Android ab 8.0 öffnest du das Dashboard direkt über das B auf deinem Startbildschirm. Hinterlege einmal die vollständige Dashboard-URL und wähle **Beim Start direkt öffnen**. Über die Android-Zurück-Geste erreichst du das App-Menü. Die Home-Assistant-App ist optional. Dein Server muss erreichbar sein.
+Ab Android 8.0 öffnet das B auf dem Startbildschirm dein Dashboard im Vollbild. Gib bei der Einrichtung die vollständige URL ein und tippe direkt darunter auf **Bei Home Assistant anmelden**. Mit **Beim Start direkt öffnen** gelangst du künftig sofort zum Dashboard. Über die Android-Zurück-Geste erreichst du die Einstellungen. Du brauchst weder eine separate Browser-App noch die Home-Assistant-App.
 
-**[Blutzltronic.apk herunterladen · 0.1.1](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.1/Blutzltronic.apk)** · [Installation](android/README.md) · [Android-Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.1.1) · [SHA-256](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.1/Blutzltronic.apk.sha256)
+**[BLUZLTRONIC.apk herunterladen · 0.2.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk)** · [Installation](android/README.md) · [Android-Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.2.0) · [SHA-256](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk.sha256)
 
-Zum Wechsel von 0.1.0 auf 0.1.1 zuerst die Dashboard-Adresse sichern und die alte App deinstallieren. Die Vorschauversionen sind unterschiedlich signiert.
-
-![Blutzltronic für Android mit Einrichtung, Dashboard und App-Menü](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/android/vorschau.jpg)
+**Wechsel auf 0.2.0** – Sichere zuerst die Dashboard-Adresse. Die Vorschau hat eine neue Signatur. Deinstalliere die alte App, installiere die neue APK und melde dich erneut an. Deine Home-Assistant-Konfiguration bleibt erhalten.
 
 ## Deutsch oder Englisch wählen
 

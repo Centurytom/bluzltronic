@@ -1,33 +1,39 @@
-# Blutzltronic für Android
+# BLUZLTRONIC für Android
 
 Die App für Android ab 8.0 öffnet dein Home-Assistant-Dashboard ohne separate Browser-App. Auf dem Startbildschirm erkennst du sie am B.
 
-**[Blutzltronic.apk herunterladen · 0.1.1](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.1/Blutzltronic.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.1.1/Blutzltronic.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.1.1)
+**[BLUZLTRONIC.apk herunterladen · 0.2.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.2.0)
 
-![Einrichtung, Dashboard und App-Menü](vorschau.jpg)
+## Neu in 0.2.0
+
+- Das B bleibt beim Laden sichtbar. Bei einem Verbindungsfehler kannst du die Adresse korrigieren oder den Ladevorgang wiederholen.
+- Android blendet die Status- und Navigationsleiste aus. Mit einer Wischgeste vom Rand kannst du die Systemleisten kurz einblenden.
+- Die automatische Ansicht passt sich an Hoch- und Querformat an. Die untere Navigation rückt auf dem Smartphone näher an den Displayrand. Wenn du das Tablet-Layout fest eingestellt hast, bleibt diese Wahl erhalten. Für eine flexible Darstellung unter **Allgemein** die Ansicht auf automatisch stellen.
+- Die Anmeldung bei Home Assistant ist direkt unter der Dashboard-Adresse erreichbar.
 
 ## APK und Installation
 
-Die Android-Pakete sind unabhängig von der Dashboard-Version. Im [Bereich für Veröffentlichungen](https://github.com/Centurytom/bluzltronic/releases) heißen sie **Blutzltronic für Android**. Der [Build-Verlauf](https://github.com/Centurytom/bluzltronic/actions/workflows/android.yml) zeigt den Stand der Erstellung.
+Die Android-Pakete sind unabhängig von der Dashboard-Version. Im [Bereich für Veröffentlichungen](https://github.com/Centurytom/bluzltronic/releases) heißen sie **BLUZLTRONIC für Android**. Der [Build-Verlauf](https://github.com/Centurytom/bluzltronic/actions/workflows/android.yml) zeigt den Stand der Erstellung.
 
-1. Lade die Datei **Blutzltronic.apk** aus einem Android-Release dieses Repositorys auf dein Smartphone. Die zugehörige Datei **Blutzltronic.apk.sha256** enthält die Prüfsumme.
+1. Lade die Datei **BLUZLTRONIC.apk** aus einem Android-Release dieses Repositorys auf dein Smartphone. Die zugehörige Datei **BLUZLTRONIC.apk.sha256** enthält die Prüfsumme.
 2. Öffne die APK und bestätige die Installation. Falls Android dafür eine Berechtigung verlangt, erlaube die Installation nur der verwendeten App und entziehe ihr die Berechtigung anschließend wieder.
-3. Starte **Blutzltronic**. Das Dashboard muss bereits auf deinem Server eingerichtet sein.
+3. Starte **BLUZLTRONIC**. Das Dashboard muss bereits auf deinem Server eingerichtet sein.
 
-**Wechsel von 0.1.0 auf 0.1.1** – Die Vorschauversionen sind mit unterschiedlichen Schlüsseln signiert. Sichere die Dashboard-URL und deinstalliere 0.1.0 vor der Installation von 0.1.1. Die lokalen Einstellungen und die Sitzung gehen beim Deinstallieren verloren. Deine Home-Assistant-Konfiguration bleibt erhalten.
+**Wechsel von 0.1.0 oder 0.1.1 auf 0.2.0** – Die Vorschauversionen sind mit unterschiedlichen Schlüsseln signiert. Sichere die Dashboard-URL und deinstalliere die vorige App vor der Installation von 0.2.0. Die lokalen Einstellungen und die Sitzung gehen beim Deinstallieren verloren. Deine Home-Assistant-Konfiguration bleibt erhalten.
 
 ## Bedienung
 
 1. Beim ersten Start die vollständige URL des Dashboards eingeben oder **URL einfügen** antippen. Prüfe die Adresse vor dem Öffnen. Auch ein Port und ein längerer Pfad sind möglich, etwa `https://haus.example:8123/dashboard-demo/wohnzimmer`. Diese Adresse ist ein Platzhalter.
 2. **Beim Start direkt öffnen** aktivieren, wenn die App künftig sofort zum Dashboard wechseln soll.
-3. **Dashboard öffnen** antippen und gegebenenfalls beim eigenen Home-Assistant-Server anmelden.
-4. Über die Android-Zurück-Geste oder die Zurück-Taste das App-Menü aufrufen. Dort lässt sich die Adresse ändern, das Dashboard neu laden oder die App schließen.
+3. Unter der Adresse auf **Bei Home Assistant anmelden** tippen. Prüfe den angezeigten Server. Gib Benutzername, Passwort und gegebenenfalls den zweiten Faktor im Formular dieses Servers ein. Das Dashboard öffnet sich anschließend im Vollbild. Bei einer gültigen Sitzung überspringt Home Assistant das Formular.
+4. **Dashboard öffnen** verwendet ebenfalls die bestehende Sitzung. Falls sie abgelaufen ist, erscheint die Anmeldung automatisch.
+5. Über die Android-Zurück-Geste oder die Zurück-Taste das App-Menü aufrufen. Mit **Adresse ändern** erreichst du die URL und die Anmeldung erneut. Für einen Kontowechsel zuerst in Home Assistant abmelden.
 
 ## Verbindung
 
-Einrichtung, App-Menü und Fehleransicht sind Android-Ansichten. Das Dashboard stammt vom eingetragenen Server und wird in Android WebView dargestellt. Es wird keine externe Browser-App gestartet. Der Server muss erreichbar sein. Das Dashboard muss dort bereits eingerichtet sein. Die App verändert weder die Dashboard-Konfiguration noch die Oberfläche, die der Server ausliefert.
+Einrichtung, App-Menü und Fehleransicht sind Android-Ansichten. Das Dashboard stammt vom eingetragenen Server und wird in Android WebView dargestellt. Es wird keine externe Browser-App gestartet. Der Server muss erreichbar sein. Das Dashboard muss dort bereits eingerichtet sein. Die Anpassungen für das Vollbild gelten nur innerhalb der App. Die Dashboard-Konfiguration auf dem Server und die Ansicht im Browser bleiben unverändert.
 
-Die App speichert die Dashboard-URL und den Direktstart lokal. Die Anmeldung findet auf dem Server in der WebView statt. Cookies und Webspeicher können die Sitzung erhalten. App-Daten löschen entfernt auch die lokalen Einstellungen. Zugangsdaten und Authentifizierungstoken gehören nicht in die URL.
+Die App speichert die Dashboard-URL und den Direktstart lokal. Das Anmeldeformular des eingetragenen Servers erscheint in derselben WebView wie das Dashboard. Die App liest die Passwortfelder nicht aus und speichert kein Passwort in ihren Einstellungen. Cookies und Webspeicher können die Sitzung erhalten. App-Daten löschen entfernt auch die lokalen Einstellungen. Zugangsdaten und Authentifizierungstoken gehören nicht in die URL.
 
 HTTPS wird empfohlen. Für private IPv4-Adressen und Namen unter `.local` ist HTTP nach Bestätigung vorgesehen. HTTP ist unverschlüsselt. Ungültige TLS-Zertifikate werden nicht akzeptiert. Weiterleitungen im Hauptfenster sind auf das konfigurierte Protokoll, den Host und den Port begrenzt. Eine Anmeldung über eine andere Domain, etwa einen externen Identitätsanbieter, ist in diesem Entwurf nicht vorgesehen.
 
@@ -49,7 +55,9 @@ gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
 Die erwartete Testdatei ist `app/build/outputs/apk/debug/app-debug.apk`. Die Debug-App hat den Paketnamen `at.blutzltronic.dashboard.preview`. Für eine dauerhaft aktualisierbare APK mit `at.blutzltronic.dashboard` ist bei allen Veröffentlichungen derselbe private Signaturschlüssel nötig. Kein Schlüssel gehört ins Repository.
 
-Vor einer Veröffentlichung auf einem Gerät prüfen.
+Den Layouttest im Stammverzeichnis des Repositorys mit `node android/check-layout.mjs` ausführen. Er verwendet Playwright, das Dashboard aus `dist/oriel.js` und simulierte Messwerte.
+
+Auf einem Gerät prüfen.
 
 - HTTPS-Anmeldung, erneuter Start mit und ohne Direktstart, URL-Wechsel und Zurück-Geste
 - Lokale HTTP-Bestätigung, ungültiges Zertifikat, Verbindungsfehler und Wiederholung
