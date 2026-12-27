@@ -20,7 +20,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Android views for setup, recovery and the Back menu. Only the dashboard uses WebView. */
+/** Android views for setup, recovery and the Back menu. Home Assistant renders its own login form. */
 final class DashboardUi {
     private static final int ALL=-1, WRAP=-2;
     private static final int PEACH=0xffffb69e, LIGHT=0xfffff1e2, MUTED=0xffd9cce0;
@@ -114,17 +114,20 @@ final class DashboardUi {
 
     View settings(String saved,boolean direct) {
         LinearLayout body=box(false);
-        int size=Math.min(dp(157),Math.max(dp(94),a.getResources().getDisplayMetrics().heightPixels/5));
+        int size=Math.min(dp(120),Math.max(dp(72),a.getResources().getDisplayMetrics().heightPixels/7));
         add(body,logo(),size,size,0);
-        add(body,text(a.getString(R.string.app_name),36,LIGHT,true),7);
+        TextView name=text(a.getString(R.string.app_name),34,LIGHT,true);
+        name.setSingleLine();
+        name.setAutoSizeTextTypeUniformWithConfiguration(16,34,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        add(body,name,ALL,dp(45),7);
         TextView tag=text("your smarter home",15,0xffe6cec5,true);
         tag.setLetterSpacing(0.10f);
         add(body,tag,3);
 
         LinearLayout card=box(false);
         card.setBackground(fill(0xff493950,0xff30243f,29,0x30ffffff));
-        pad(card,21,23);
-        add(body,card,22);
+        pad(card,21,18);
+        add(body,card,16);
         add(card,text("Dashboard verbinden",22,LIGHT,false),0);
         add(card,text("Gib die vollständige Adresse deines Dashboards ein.",14,MUTED,false),8);
         EditText url=new EditText(a);
@@ -152,6 +155,23 @@ final class DashboardUi {
         url.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_link,0,0,0);
         url.setCompoundDrawablePadding(dp(9));
         add(card,url,12);
+        Switch automatic=new Switch(a);
+        java.util.function.Consumer<Boolean> connect=signIn->{
+            String value=DashboardUrl.cleanEntry(url.getText().toString());
+            DashboardUrl parsed=DashboardUrl.parse(value);
+            if (parsed==null) {
+                url.requestFocus();
+                url.setError(DashboardUrl.entryError(value));
+                return;
+            }
+            a.save(parsed,automatic.isChecked(),signIn);
+        };
+        TextView login=button("Bei Home Assistant anmelden",false,()->connect.accept(true));
+        login.setTextSize(16);
+        login.setMinHeight(dp(48));
+        login.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_lock,0,R.drawable.ic_next,0);
+        login.setCompoundDrawablePadding(dp(6));
+        add(card,login,9);
         LinearLayout tools=box(true);
         TextView paste=button("URL einfügen",false,()->{
             ClipboardManager clipboard=a.getSystemService(ClipboardManager.class);
@@ -189,39 +209,59 @@ final class DashboardUi {
         flex(tools,clear);
         add(card,tools,9);
 
-        Switch automatic=new Switch(a);
         automatic.setText("Beim Start direkt öffnen");
         automatic.setTypeface(type);
         automatic.setTextSize(16);
         automatic.setTextColor(LIGHT);
         automatic.setSwitchPadding(dp(9));
         automatic.setChecked(direct);
-        automatic.setMinHeight(dp(74));
+        automatic.setMinHeight(dp(61));
         int[][] states={{android.R.attr.state_checked},{}};
         automatic.setTrackTintList(new ColorStateList(states,new int[]{PEACH,0xff74667c}));
         automatic.setThumbTintList(new ColorStateList(states,new int[]{0xff522d41,LIGHT}));
         add(card,automatic,0);
-        Runnable connect=()->{
-            String value=DashboardUrl.cleanEntry(url.getText().toString());
-            DashboardUrl parsed=DashboardUrl.parse(value);
-            if (parsed==null) {
-                url.requestFocus();
-                url.setError(DashboardUrl.entryError(value));
-                return;
-            }
-            a.save(parsed,automatic.isChecked());
-        };
+        Runnable open=()->connect.accept(false);
         url.setOnEditorActionListener((v,id,e)->{
             if (id!=EditorInfo.IME_ACTION_GO) return false;
-            connect.run();
+            open.run();
             return true;
         });
-        add(card,button("Dashboard öffnen   →",true,connect),0);
+        add(card,button("Dashboard öffnen   →",true,open),0);
         TextView hint=text("Adresse nur auf diesem Gerät",13,MUTED,true);
         hint.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_lock,0,0,0);
         hint.setCompoundDrawablePadding(dp(7));
         add(body,hint,WRAP,WRAP,21);
         return page(body);
+    }
+
+    View loading() {
+        FrameLayout surface=new FrameLayout(a);
+        surface.setBackgroundColor(a.getColor(R.color.plum));
+        surface.setContentDescription("Dashboard wird geladen");
+        surface.setClickable(true);
+        surface.addView(logo(),new FrameLayout.LayoutParams(dp(145),dp(145),Gravity.CENTER));
+        return surface;
+    }
+
+    // Only the configured URL is shown here. Never display an OAuth callback URL.
+    View loginHeader(String saved,Runnable edit) {
+        LinearLayout row=box(true);
+        row.setBackgroundColor(a.getColor(R.color.plum));
+        pad(row,14,7);
+        LinearLayout left=box(false);
+        add(left,text("Home Assistant · Anmeldung",15,PEACH,false),0);
+        TextView address=text(saved,14,LIGHT,false);
+        address.setTextDirection(View.TEXT_DIRECTION_LTR);
+        address.setMaxLines(2);
+        address.setEllipsize(TextUtils.TruncateAt.END);
+        add(left,address,3);
+        flex(row,left);
+        add(row,new View(a),dp(9),dp(1),0);
+        TextView change=button("Ändern",false,edit);
+        change.setMinHeight(dp(48));
+        change.setTextSize(15);
+        add(row,change,WRAP,WRAP,0);
+        return row;
     }
 
     View failure(String reason,Runnable retry,Runnable edit) {
@@ -241,7 +281,7 @@ final class DashboardUi {
         ScrollView scroll=new ScrollView(a);
         LinearLayout sheet=box(false);
         sheet.setClickable(true);
-        pad(sheet,23,17);
+        sheet.setPadding(dp(23),dp(17),dp(23),dp(9));
         GradientDrawable bg=fill(0xff3d3049,0xff251930,0,0x34ffffff);
         float r=dp(34);
         bg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});
@@ -253,7 +293,10 @@ final class DashboardUi {
         add(brand,logo(),dp(52),dp(58),0);
         LinearLayout words=box(false);
         pad(words,10,0);
-        add(words,text(a.getString(R.string.app_name),23,LIGHT,false),0);
+        TextView name=text(a.getString(R.string.app_name),22,LIGHT,false);
+        name.setSingleLine();
+        name.setAutoSizeTextTypeUniformWithConfiguration(12,22,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        add(words,name,ALL,dp(29),0);
         TextView address=text(host,15,MUTED,false);
         address.setSingleLine();
         address.setEllipsize(TextUtils.TruncateAt.END);

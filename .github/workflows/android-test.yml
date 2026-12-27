@@ -3,7 +3,7 @@ name: Android APK installation test
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ['Blutzltronic Android APK']
+    workflows: ['BLUZLTRONIC Android APK']
     branches: [main]
     types: [completed]
 
@@ -25,11 +25,11 @@ jobs:
           version=$(sed -n "s/.*versionName '\([0-9.]*\)'.*/\1/p" android/app/build.gradle)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/android-v$version"
-          for file in Blutzltronic.apk Blutzltronic.apk.sha256; do
+          for file in BLUZLTRONIC.apk BLUZLTRONIC.apk.sha256; do
             curl --fail --location --retry 3 "$base/$file" --output "$file"
           done
-          sha256sum --check Blutzltronic.apk.sha256
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Blutzltronic.apk
+          sha256sum --check BLUZLTRONIC.apk.sha256
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs BLUZLTRONIC.apk
       - name: Set up Android 14
         run: |
           set -euo pipefail
@@ -66,5 +66,5 @@ jobs:
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
-          adb install Blutzltronic.apk
+          adb install BLUZLTRONIC.apk
           python3 android/check-apk.py

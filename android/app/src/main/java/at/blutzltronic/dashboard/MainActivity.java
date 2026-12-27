@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.RenderEffect;
@@ -11,14 +12,13 @@ import android.graphics.Shader;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Gravity;
+import android.view.WindowManager;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.SslErrorHandler;
-import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -26,7 +26,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.ProgressBar;
 import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 
@@ -36,7 +35,8 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private DashboardUi ui;
     private WebView dashboard;
-    private ProgressBar progress;
+    private DashboardSurface surface;
+    private boolean keyboard;
     private DashboardUrl target;
     private View overlay;
     private boolean editing;
@@ -47,17 +47,32 @@ public final class MainActivity extends Activity {
         ui = new DashboardUi(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(29,17,41));
-        setContentView(root);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
+                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setStatusBarContrastEnforced(false);
+        }
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v, insets) -> {
-                android.graphics.Insets a = insets.getInsets(WindowInsets.Type.systemBars()
-                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(a.left, a.top, a.right, a.bottom);
-                return insets;
+                // Leave the entire display to WebView. Only a keyboard reduces its height.
+                int ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                v.setPadding(0,0,0,ime);
+                if (keyboard && ime == 0) v.post(this::immersive);
+                keyboard = ime > 0;
+                return new WindowInsets.Builder(insets)
+                    .setInsets(WindowInsets.Type.ime(),android.graphics.Insets.NONE).build();
             });
-            root.requestApplyInsets();
         }
+        setContentView(root);
+        immersive();
+        root.requestApplyInsets();
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
@@ -69,12 +84,27 @@ public final class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
-        if (!focused) return;
+        if (focused) immersive();
+    }
+
+    @Override public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        root.post(this::immersive);
+        root.requestApplyInsets();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void immersive() {
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
-            if (c != null) c.hide(WindowInsets.Type.statusBars());
+            if (c == null) return;
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            c.hide(WindowInsets.Type.systemBars());
         } else {
-            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         }
     }
 
@@ -85,6 +115,8 @@ public final class MainActivity extends Activity {
         if (overlay != null) {
             if (dashboard != null) dismissOverlay();
             else finish();
+        } else if (surface != null && surface.signingIn()) {
+            setup();
         } else if (dashboard != null) {
             showMenu();
         } else finish();
@@ -112,11 +144,11 @@ public final class MainActivity extends Activity {
         root.addView(overlay);
     }
 
-    void save(DashboardUrl url, boolean direct) {
+    void save(DashboardUrl url, boolean direct, boolean signIn) {
         Runnable accepted = () -> {
             prefs.edit().putString(URL, url.url).putBoolean(DIRECT, direct).apply();
             target = url;
-            open();
+            open(signIn);
         };
         if (url.localHttp && (target == null || !target.matches(url.url))) {
             new AlertDialog.Builder(this).setTitle("Lokale HTTP-Verbindung")
@@ -140,15 +172,18 @@ public final class MainActivity extends Activity {
             WebView web = dashboard;
             dashboard = null;
             web.stopLoading();
-            root.removeView(web);
+            surface.detach();
+            root.removeView(surface);
+            surface = null;
             web.destroy();
         }
-        if (progress != null) root.removeView(progress);
-        progress = null;
     }
 
-    private void open() {
+    private void open() { open(false); }
+
+    private void open(boolean signIn) {
         dismissOverlay();
+        immersive();
         discard();
         root.removeAllViews();
         final DashboardUrl server = target;
@@ -164,17 +199,10 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
-        root.addView(web);
-        progress = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(100);
-        root.addView(progress,new FrameLayout.LayoutParams(-1, ui.dp(3), Gravity.TOP));
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView view, int value) {
-                if (dashboard != view || progress == null) return;
-                progress.setProgress(value);
-                progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
-            }
-        });
+        final DashboardSurface page = new DashboardSurface(this,ui,web,server,signIn,this::setup);
+        surface = page;
+        root.addView(page);
+        root.requestApplyInsets();
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
                 if (!request.isForMainFrame()) return false;
@@ -197,7 +225,17 @@ public final class MainActivity extends Activity {
                 if (!server.matches(address) && !"about:blank".equals(address)) {
                     v.stopLoading();
                     fail(v, "Die Weiterleitung führt zu einer anderen Adresse.");
+                } else if (dashboard == v && server.matches(address)) {
+                    page.start(address);
                 }
+            }
+
+            @Override public void onPageCommitVisible(WebView v, String address) {
+                if (dashboard == v && server.matches(address)) page.check();
+            }
+
+            @Override public void onPageFinished(WebView v, String address) {
+                if (dashboard == v && server.matches(address)) page.check();
             }
 
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError error) {
