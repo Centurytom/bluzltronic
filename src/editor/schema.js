@@ -30,7 +30,7 @@ const sel = (name, options) => ({ name, selector: { select: { mode: 'dropdown',
 } } });
 /* a dropdown whose choices show in words: ED['opt.<key>.<value>'] */
 const opts = (name, values, key) => sel(name, values.map((v) => ({ value: v, label: ED[`opt.${key || name}.${v}`] || v })));
-const pumpAnimation = name => opts(name, ['auto', 'on', 'off'], 'heating.animation');
+const heatingAnimation = name => opts(name, ['auto', 'on', 'off'], 'heating.animation');
 const SIDE4 = ['back', 'front', 'left', 'right'];
 const icon = (name, list) => sel(name, list || ICONS);
 
@@ -262,17 +262,17 @@ export const SECTIONS = [
         bool('boiler'), bool('rod', 'boiler'), bool('solar'), ent('running'),
       ] },
       { key: 'circuit', fields: [
-        pumpAnimation('circuit_animation'), ent('circuit_running'), ent('supply', ['sensor', 'input_number']), ent('return', ['sensor', 'input_number']), ent('outside', ['sensor', 'input_number']),
+        heatingAnimation('circuit_animation'), ent('circuit_running'), ent('supply', ['sensor', 'input_number']), ent('return', ['sensor', 'input_number']), ent('outside', ['sensor', 'input_number']),
       ] },
       { key: 'energy', note: () => ED['heating.energy_hint'],
         fields: ['power', 'energy', 'heat_power', 'heat_energy', 'cop'].map(name => ent(name, 'sensor', undefined, { required: false })),
       },
       { key: 'boiler', fields: [
-        ent('boiler_running'), ent('boiler_temp', ['sensor', 'input_number', 'water_heater']), ent('boiler_target', ['sensor', 'number', 'input_number', 'water_heater']),
+        heatingAnimation('boiler_animation'), ent('boiler_running'), ent('boiler_temp', ['sensor', 'input_number', 'water_heater']), ent('boiler_target', ['sensor', 'number', 'input_number', 'water_heater']),
         ent('rod_running'), ent('rod_power', 'sensor'), ent('rod_energy', 'sensor'),
       ] },
       { key: 'solar', fields: [
-        pumpAnimation('solar_animation'), ent('solar_running'), ent('solar_supply', ['sensor', 'input_number']), ent('solar_return', ['sensor', 'input_number']),
+        heatingAnimation('solar_animation'), ent('solar_running'), ent('solar_supply', ['sensor', 'input_number']), ent('solar_return', ['sensor', 'input_number']),
         ent('solar_power', 'sensor'), ent('solar_energy', 'sensor'),
       ] },
       { key: 'manual', fields: ['supply', 'return', 'outside', 'boiler_temp', 'boiler_target', 'solar_supply', 'solar_return'].map(k => num('manual.' + k, -100, 350, 0.1)) },

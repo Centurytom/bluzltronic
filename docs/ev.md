@@ -8,7 +8,7 @@ Die Abbildung zeigt simulierte Werte. Das Auto lädt mit 7,35 kW. Der Akku steht
 
 ## Einrichtung
 
-1. [Installiere oder aktualisiere Oriel](raeume.md#installation). Für die deutsche Ausgabe lautet die Ressource `/local/oriel-rooms/oriel-de.js?v=0.28.0`. Das Auto und die weiteren Grafiken sind in der Datei enthalten.
+1. [Installiere oder aktualisiere Oriel](raeume.md#installation). Für die deutsche Ausgabe lautet die Ressource `/local/oriel-rooms/oriel-de.js?v=0.28.1`. Das Auto und die weiteren Grafiken sind in der Datei enthalten.
 2. Öffne **Dashboard bearbeiten → Oriel-Karte bearbeiten → EV · Elektroauto**.
 3. Wähle im Reiter **Fahrzeug** den Sensor für **Ladeleistung** und den **Akkustand**. Den Fahrzeugnamen kannst du frei vergeben. Trage unter **Ladevorgang** die verfügbaren Werte deiner Wallbox ein.
 4. Speichere die Karte. Der Menüpunkt **EV** erscheint ab der ersten zugewiesenen Entität. Er folgt standardmäßig auf **Energie**. Auf dem Smartphone findest du ihn je nach Seitenzahl direkt unten oder unter **Mehr**. Mit `general.pages_order` kannst du `ev` nach vorne setzen.

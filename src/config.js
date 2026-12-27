@@ -39,7 +39,7 @@ export const DEFAULT_CONFIG = {
   },
   heating: {
     enabled: true, source: '', emitter: 'floor', boiler: false, rod: false, solar: false, manual: {},
-    circuit_animation: 'auto', solar_animation: 'auto',
+    circuit_animation: 'auto', boiler_animation: 'auto', solar_animation: 'auto',
     running: '', circuit_running: '', supply: '', return: '', outside: '', power: '', energy: '', heat_power: '', heat_energy: '', cop: '',
     boiler_running: '', boiler_temp: '', boiler_target: '', rod_running: '', rod_power: '', rod_energy: '',
     solar_running: '', solar_supply: '', solar_return: '', solar_power: '', solar_energy: '',

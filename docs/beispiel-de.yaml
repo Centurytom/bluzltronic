@@ -377,6 +377,7 @@ heating:
   emitter: floor
   # Nur für die Darstellung. Möglich sind auto, "on" oder "off".
   circuit_animation: auto
+  boiler_animation: auto
   solar_animation: auto
   boiler: true
   rod: true

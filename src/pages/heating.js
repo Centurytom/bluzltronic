@@ -27,7 +27,7 @@ for (const k of ['heat_pump','oil','gas']) t[k] = ED['opt.heating.source.'+k];
 for (const k of ['floor','radiator']) t[k] = ED['opt.heating.emitter.'+k];
 
 // Native selectors work with a touch screen and keyboard. Only the editor saves defaults.
-function pumpMode(name) {
+function animationSelector(name) {
   const title = ED['heating.'+name+'_animation'];
   const options = ['auto','on','off'].map(mode =>
     `<option value="${mode}">${esc(ED['opt.heating.animation.'+mode])}</option>`).join('');
@@ -44,7 +44,7 @@ function layout(c) {
   const pair = (a,b,ta,tb,colors=true) => `<div class="htPair">${temp(a,ta,colors?'htHot':'')}${temp(b,tb,colors?'htCold':'')}</div>`;
   const row = (k,title,always=false) => !always && !has(k) ? '' : `<div class="htRow"${tap(k)}><span>${title}</span><b data-ht="${k}"></b></div>`;
   const panel = (name,title,glyph,body) => `<section class="glass htPanel">
-    <div class="htPanelTitle">${icon(glyph)}${title}${name==='boiler' ? '<span data-ht-state="boiler"></span>' : pumpMode(name)}</div>${body}</section>`;
+    <div class="htPanelTitle">${icon(glyph)}${title}${animationSelector(name)}</div>${body}</section>`;
   const flow = (key,title) => `<span><svg class="${key}" viewBox="0 0 32 12" aria-hidden="true"><path d="M1 6H29M24 1L30 6L24 11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${title}</span>`;
   const stats = [['power', t.power], ['heat_power', t.heat_power],
     ['energy',c.source==='oil'?ED['heating.oil_consumption']:c.source==='gas'?t.gasUsed:t.electricity],['heat_energy',t.heat_energy]];

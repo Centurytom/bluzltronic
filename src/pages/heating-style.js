@@ -22,10 +22,8 @@ export const HEATING_CSS = `
 #htWrap .htSide{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:14px}
 #htWrap .htPanel{flex:1;display:flex;min-height:0;max-height:342px;flex-direction:column;justify-content:center;gap:10px;padding:17px 21px}
 #htWrap .htPanel:has(em){gap:6px}
-#htWrap .htPanelTitle{font-size:19px;letter-spacing:-.015em;font-weight:500;gap:9px}
+#htWrap .htPanelTitle{font-size:19px;letter-spacing:-.015em;font-weight:500;gap:7px;min-height:26px}
 #htWrap .htPanelTitle .ic{width:22px;height:22px}
-#htWrap .htPanelTitle>span{margin-left:auto}
-#htWrap .htPanelTitle:has(.htMode){gap:7px;min-height:26px}
 #htWrap .htMode{position:relative;display:inline-flex;align-items:center;margin-left:auto;gap:7px;padding:5px 10px 5px 9px;border-radius:20px;background:rgba(var(--oriel-glass),.25);border:1px solid rgba(var(--oriel-ink),.16);height:28px;flex-shrink:0}
 #htWrap .htMode::after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1px) rotate(45deg)}
 #htWrap .htMode select{position:absolute;inset:-8px 0;width:100%;height:44px;opacity:0;cursor:pointer;font:inherit;font-size:16px}
@@ -106,8 +104,8 @@ export const HEATING_CSS = `
 #wrap.phone #htWrap .htMetric [data-ht]{font-size:clamp(23px,7vw,30px)}
 #wrap.phone #htWrap .htSub{font-size:13px}
 @media (max-width:359px){
-  #wrap.phone #htWrap .htPanelTitle:has(.htMode){font-size:16px;gap:5px}
-  #wrap.phone #htWrap .htPanelTitle:has(.htMode) .ic{width:18px}
+  #wrap.phone #htWrap .htPanelTitle{font-size:16px;gap:5px}
+  #wrap.phone #htWrap .htPanelTitle .ic{width:18px}
   #wrap.phone #htWrap .htMode{padding-inline:7px;gap:5px}
 }
 #wrap.phone #htWrap .htStats{display:grid;grid-template-columns:1fr 1fr;gap:12px;order:2}

@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.28.1] - 2026-12-27
+
+- Unter **Heizung → Warmwasser** lässt sich die Animation der Boilerladung auch ohne Statusentität ein- oder ausschalten. Der Karteneditor speichert die Voreinstellung. Heizkreis, Solarpumpe und Heizstab bleiben unabhängig.
+- The hot water tank charging animation now has its own automatic, on and off modes. A status entity is optional. This setting only affects the display.
+
 ## [0.28.0] - 2026-12-27
 
 - Heizkreispumpe und Solarpumpe lassen sich unabhängig voneinander auf **Automatisch**, **Animation ein** oder **Animation aus** stellen. Die Auswahl auf der Karte gilt bis zum Neuladen. Im Editor lässt sich die Vorgabe speichern. Die Pumpen selbst bleiben unberührt.

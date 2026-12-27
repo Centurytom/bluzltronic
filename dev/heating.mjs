@@ -115,6 +115,44 @@ try {
     await checkFlow(false,false);
     await page.evaluate(fixture=>{card.hass={...card.hass,states:fixture};},fixture);
     await checkFlow(true,false);
+    // Hot water has its own override even with no status, temperature or power sensors.
+    assert.equal(await mode('boiler').count(),0);
+    await page.evaluate(()=>{
+      card.setConfig({heating:{source:'oil',boiler:true,solar:true,rod:true,rod_running:'binary_sensor.active'}});
+      card._setPage('heating');
+    });
+    const checkTank=async active=>{
+      assert.deepEqual(await flow('boiler'),[active,active]);
+      assert.equal(await page.locator('.htOn-boiler').count(),Number(active));
+    };
+    assert.equal(await mode('boiler').inputValue(),'auto');
+    await checkTank(false);
+    await mode('boiler').selectOption('on');
+    await checkTank(true);
+    await checkFlow(false,false);
+    await mode('solar').selectOption('on');await mode('circuit').selectOption('on');
+    await page.evaluate(()=>{card.hass={...card.hass};card._setPage('home');card._setPage('heating');});
+    await checkTank(true);
+    await mode('boiler').selectOption('off');
+    await checkTank(false);
+    await checkFlow(true,true);
+    assert.equal(await page.locator('.htOn-rod').count(),1);
+    await mode('boiler').selectOption('auto');
+    await checkTank(false);
+    await page.evaluate(()=>{
+      card.setConfig({heating:{source:'heat_pump',boiler:true,boiler_animation:'on',boiler_running:'binary_sensor.tank'}});
+      card._setPage('heating');
+    });
+    await checkTank(true);
+    const tankState=state=>page.evaluate(state=>{
+      card.hass={...card.hass,states:{...card.hass.states,'binary_sensor.tank':{state,attributes:{}}}};
+    },state);
+    await tankState('off');await checkTank(true);
+    await mode('boiler').selectOption('auto');await checkTank(false);
+    await tankState('on');await checkTank(true);
+    await mode('boiler').selectOption('off');await checkTank(false);
+    await mode('boiler').selectOption('auto');await checkTank(true);
+    await tankState('unavailable');await checkTank(false);
     assert.deepEqual(await page.evaluate(()=>pumpCalls),[]);
     // Every subset of the five energy readings is valid, including an empty selection.
     const metrics=await page.evaluate(()=>{
@@ -192,6 +230,9 @@ try {
       await tab('Heizkreis');
       assert.equal(await f('circuit_animation').inputValue(),'auto');
       await f('circuit_animation').selectOption('on');
+      await tab('Warmwasser');
+      assert.equal(await f('boiler_animation').inputValue(),'auto');
+      await f('boiler_animation').selectOption('on');
       await tab('Solarthermie');
       assert.equal(await f('solar_animation').inputValue(),'auto');
       await f('solar_animation').selectOption('off');
@@ -201,6 +242,8 @@ try {
       assert.equal(await page.evaluate(()=>'energy' in saved.heating),false);
       assert.equal(await page.evaluate(()=>saved.heating.circuit_animation),'on');
       assert.equal(await page.evaluate(()=>saved.heating.solar_animation),'off');
+      assert.equal(await page.evaluate(()=>saved.heating.boiler_animation),'on');
+      assert.equal(await page.evaluate(()=>'boiler_running' in saved.heating),false);
       await tab('Anlage');await f('source').selectOption({label:'Ölheizung'});
       await tab('Energie');
       assert.equal(await f('energy').evaluate(e=>e.closest('label').textContent),'Ölverbrauch seit letzter Tankfüllung');
