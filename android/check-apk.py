@@ -94,7 +94,25 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         shell("input", "keyevent", "KEYCODE_BACK")
         tap("Adresse ändern")
         assert find("android.widget.EditText").get("text") == URL
-        print("Restart, Android Back, app menu and saved URL verified.")
+        print("Restart, Android Back, app menu and saved URL verified.", flush=True)
+
+        # A reserved, non-resolving host separates URL validation from network errors.
+        # Only a successfully parsed address can reach the WebView error screen.
+        secure = "https://panel.haus.invalid:8123/dashboard-demo/wohnzimmer"
+        tap("Löschen")
+        tap("android.widget.EditText")
+        time.sleep(1)
+        shell("input", "text", secure)
+        time.sleep(0.8)
+        entry = find("android.widget.EditText")
+        assert entry.get("text") == secure, entry.get("text")
+        if "mInputShown=true" in shell("dumpsys", "input_method"):
+            shell("input", "keyevent", "KEYCODE_BACK")
+        tap("Dashboard öffnen   →")
+        find("Erneut versuchen", wait=55)
+        tap("Adresse ändern")
+        assert find("android.widget.EditText").get("text") == secure
+        print("HTTPS address with port 8123 and nested path accepted and saved intact.")
     except Exception:
         print(adb("logcat", "-d", "-b", "crash", "-t", "40"))
         raise

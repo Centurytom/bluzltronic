@@ -1,5 +1,7 @@
 package at.blutzltronic.dashboard;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -112,7 +114,7 @@ final class DashboardUi {
 
     View settings(String saved,boolean direct) {
         LinearLayout body=box(false);
-        int size=Math.min(dp(200),Math.max(dp(126),a.getResources().getDisplayMetrics().heightPixels/4));
+        int size=Math.min(dp(157),Math.max(dp(94),a.getResources().getDisplayMetrics().heightPixels/5));
         add(body,logo(),size,size,0);
         add(body,text(a.getString(R.string.app_name),36,LIGHT,true),7);
         TextView tag=text("your smarter home",15,0xffe6cec5,true);
@@ -122,18 +124,23 @@ final class DashboardUi {
         LinearLayout card=box(false);
         card.setBackground(fill(0xff493950,0xff30243f,29,0x30ffffff));
         pad(card,21,23);
-        add(body,card,36);
+        add(body,card,22);
         add(card,text("Dashboard verbinden",22,LIGHT,false),0);
         add(card,text("Gib die vollständige Adresse deines Dashboards ein.",14,MUTED,false),8);
         EditText url=new EditText(a);
         url.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        url.setSingleLine(true);
+        url.setHorizontallyScrolling(false);
+        url.setMinLines(2);
+        url.setMaxLines(5);
+        url.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        url.setSelectAllOnFocus(true);
+        url.setFocusableInTouchMode(true);
         url.setTextDirection(View.TEXT_DIRECTION_LTR);
         url.setImeOptions(EditorInfo.IME_ACTION_GO);
         url.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         url.setText(saved);
         url.setSelection(saved.length());
-        url.setHint("https://haus.example/energie");
+        url.setHint("https://haus.example:8123/lovelace/0");
         url.setContentDescription("Dashboard-Adresse");
         url.setTextSize(15);
         url.setTypeface(type);
@@ -144,7 +151,43 @@ final class DashboardUi {
         url.setMinHeight(dp(56));
         url.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_link,0,0,0);
         url.setCompoundDrawablePadding(dp(9));
-        add(card,url,18);
+        add(card,url,12);
+        LinearLayout tools=box(true);
+        TextView paste=button("URL einfügen",false,()->{
+            ClipboardManager clipboard=a.getSystemService(ClipboardManager.class);
+            ClipData clip=clipboard==null?null:clipboard.getPrimaryClip();
+            if (clip==null || clip.getItemCount()==0) {
+                url.setError("Die Zwischenablage ist leer.");
+                return;
+            }
+            ClipData.Item item=clip.getItemAt(0);
+            CharSequence copied=item.getText();
+            if (item.getUri()!=null && ("https".equalsIgnoreCase(item.getUri().getScheme())
+                    || "http".equalsIgnoreCase(item.getUri().getScheme()))) copied=item.getUri().toString();
+            String value=DashboardUrl.cleanEntry(copied==null?"":copied.toString());
+            if (value.isEmpty()) {
+                url.setError("Kopiere zuerst die vollständige Dashboard-Adresse.");
+                return;
+            }
+            url.setText(value);
+            url.setSelection(value.length());
+            url.setError(null);
+        });
+        TextView clear=button("Löschen",false,()->{
+            url.setText("");
+            url.setError(null);
+            url.requestFocus();
+        });
+        for (TextView tool : new TextView[]{paste,clear}) {
+            tool.setTextSize(15);
+            tool.setMinHeight(dp(48));
+            pad(tool,5,7);
+            tool.setTextColor(PEACH);
+        }
+        flex(tools,paste);
+        add(tools,new View(a),dp(10),dp(1),0);
+        flex(tools,clear);
+        add(card,tools,9);
 
         Switch automatic=new Switch(a);
         automatic.setText("Beim Start direkt öffnen");
@@ -159,10 +202,11 @@ final class DashboardUi {
         automatic.setThumbTintList(new ColorStateList(states,new int[]{0xff522d41,LIGHT}));
         add(card,automatic,0);
         Runnable connect=()->{
-            DashboardUrl parsed=DashboardUrl.parse(url.getText().toString());
+            String value=DashboardUrl.cleanEntry(url.getText().toString());
+            DashboardUrl parsed=DashboardUrl.parse(value);
             if (parsed==null) {
                 url.requestFocus();
-                url.setError("Gib eine vollständige HTTPS-Adresse ohne Zugangsdaten ein. Lokales HTTP ist für private IPv4-Adressen und .local möglich.");
+                url.setError(DashboardUrl.entryError(value));
                 return;
             }
             a.save(parsed,automatic.isChecked());
