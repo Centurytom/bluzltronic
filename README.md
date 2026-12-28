@@ -6,6 +6,14 @@
 
 **[Installation und Einrichtung](docs/raeume.md#installation)** · [Heizung einrichten](docs/deutsch.md#heizung) · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) · [English documentation](#original-oriel-features)
 
+## BLUZLTRONIC im Video
+
+Wie schaltest du vom Sofa aus das Licht im Flur aus? Das Video zeigt die Raumsteuerung, den Weg des Solarstroms, das Laden eines E-Autos und die Heizung. Ab 1:40 siehst du, wie du die Android-App einrichtest.
+
+[![Erklärvideo öffnen – BLUZLTRONIC zeigt, wohin der Solarstrom fließt](docs/video/vorschau.jpg)](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/video/BLUZLTRONIC.mp4)
+
+**[▶ Erklärvideo öffnen · 2:05 Minuten](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/video/BLUZLTRONIC.mp4)** · Deutsch mit Untertiteln · Full HD · [MP4-Datei auf GitHub](docs/video/BLUZLTRONIC.mp4)
+
 ## Android-APK · BLUZLTRONIC
 
 Ab Android 8.0 öffnet das B auf dem Startbildschirm dein Dashboard im Vollbild. Gib bei der Einrichtung die vollständige URL ein und tippe direkt darunter auf **Bei Home Assistant anmelden**. Mit **Beim Start direkt öffnen** gelangst du künftig sofort zum Dashboard. Über die Android-Zurück-Geste erreichst du die Einstellungen. Du brauchst weder eine separate Browser-App noch die Home-Assistant-App.
