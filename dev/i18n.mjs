@@ -36,6 +36,7 @@ try {
     await page.setContent(`<!doctype html><html lang="${lang}"><body style="margin:0"><oriel-shell style="display:block;width:100vw"></oriel-shell></body></html>`);
     await page.addScriptTag({path:`dist/${file}.js`,type:'module'});
     await page.waitForFunction(()=>customElements.get('oriel-shell'));
+    assert.deepEqual(await page.evaluate(() => window.customCards.filter(c => c.type === 'oriel-shell').map(c => c.name)), ['BLUZLTRONIC (Oriel)']);
     await page.evaluate(({cfg,states,lang,ws,api})=>{
       window.__calls = []; window.__ws = []; window.__api = [];
       window.card = document.querySelector('oriel-shell');

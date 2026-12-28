@@ -2,7 +2,9 @@
 
 [Deutsche Anleitung](deutsch.md) · [Beispiel auf Deutsch](beispiel-de.yaml)
 
-Choose one module from [dist](../dist) for 0.28.1. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
+[Install through the Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) or [use HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) for automatic language selection. Add **BLUZLTRONIC (Oriel)** to a panel view. Load just one module for `custom:oriel-shell`. See [installation and migration](../README.md#install).
+
+For a manual installation, choose one module from [dist](../dist) for 0.28.2. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
 
 Every key is optional. The visual editor writes all of this for you, so you only need this page if you prefer YAML or want to know what a field does. Entity fields take an entity ID, and the expected domain is in brackets. A full example with made-up entities is in [`example.yaml`](example.yaml).
 

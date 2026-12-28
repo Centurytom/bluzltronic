@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.28.2] - 2026-12-28
+
+- BLUZLTRONIC lässt sich über den [Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) oder [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) als Dashboard installieren. Die Karte heißt in der Auswahl **BLUZLTRONIC (Oriel)**. Dateiname und Kartentyp bleiben erhalten.
+- Seit dem letzten stabilen Release v0.23.0 sind Anwesenheit pro Raum, Kamerakacheln, Livebild, die einstellbare Popup-Dauer und die Heizungsansicht hinzugekommen. Heizkreis, Solarpumpe und Boilerladung lassen sich auch ohne Statussensor animieren.
+- Beim Umstieg nur eine Ressource für `custom:oriel-shell` laden. Die [Anleitung](https://github.com/Centurytom/bluzltronic/blob/main/docs/raeume.md#installation) erklärt den Wechsel und die Einrichtung mit YAML. Die Android-App bleibt ein eigener Download.
+- Der Tablet-Test berücksichtigt das Wasserzeichen der Systemseite und prüft dessen Position. Das Vorschaubild zum Video verwendet eine absolute Adresse.
+
+**English** – Install BLUZLTRONIC as a dashboard through the Marketplace or HACS. The automatic build includes German and English, room presence, live camera tiles, EV charging and heating. Keep one resource for `custom:oriel-shell` and reuse your current card configuration.
+
 ## [0.28.1] - 2026-12-27
 
 - Unter **Heizung → Warmwasser** lässt sich die Animation der Boilerladung auch ohne Statusentität ein- oder ausschalten. Der Karteneditor speichert die Voreinstellung. Heizkreis, Solarpumpe und Heizstab bleiben unabhängig.

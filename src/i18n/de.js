@@ -1,6 +1,6 @@
 /* German dashboard and editor text. Keys and placeholders match en.js. */
 export const S = {
-  "card_name": "Oriel",
+  "card_name": "BLUZLTRONIC (Oriel)",
   "card_description": "Dashboard für Wandtablets in Milchglasoptik. Jede Seite ist optional.",
   "dash": "–",
   "page_home": "Start",

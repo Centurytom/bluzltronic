@@ -26,4 +26,4 @@ window.customCards = window.customCards || [];
 if (!window.customCards.find((c) => c.type === 'oriel-shell')) {
   window.customCards.push({ type: 'oriel-shell', name: S.card_name, description: S.card_description, preview: false });
 }
-console.info(`%c ORIEL %c v${VERSION} `, ...BANNER);
+console.info(`%c BLUZLTRONIC %c v${VERSION} `, ...BANNER);

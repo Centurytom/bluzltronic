@@ -59,6 +59,18 @@ return all;
 }
 const base = await takeAll(fs.readFileSync(process.env.BASELINE || BASELINE_FILE, 'utf8')), all = await takeAll(fs.readFileSync('dist/oriel.js', 'utf8'));
 await browser.close();
+
+/* BLUZLTRONIC reserves a strip under the System diagram for the watermark.
+   Keep the original bundle as the reference for every other element, including
+   the System page behind the shopping popup. Coordinates are in 1280x800 units. */
+for (const snap of Object.values(base)) {
+  const box = snap['#syArt'];
+  if (!box) continue;
+  const [x, y, width] = box, scale = width / 570;
+  const rect = (dx, dy, w, h) => [x + dx * scale, y + dy * scale, w * scale, h * scale];
+  snap['#syArt'] = rect(0, -4, 570, 540);
+  snap['#syWatermark'] = rect(197, 551.75, 176, 56.25);
+}
 const bad = [];
 for (const [view, snap] of Object.entries(all)) {
   const b = base[view]; if (!b) { bad.push(view + ': not in the baseline'); continue; }
@@ -70,5 +82,5 @@ for (const [view, snap] of Object.entries(all)) {
   const gone = Object.keys(b).filter((k) => !(k in snap)).map((k) => b[k].join()), news = Object.entries(snap).filter(([k]) => !(k in b));
   news.forEach(([k, n]) => { const i = gone.indexOf(n.join()); if (i >= 0) { gone.splice(i, 1); const j = bad.findIndex((x) => x.startsWith(`${view} `) && x.endsWith(': missing') && b[x.slice(view.length + 1, -9)] && b[x.slice(view.length + 1, -9)].join() === n.join()); if (j >= 0) bad.splice(j, 1); } else bad.push(`${view} ${k}: a new element takes room on the tablet (${n.join(',')})`); });
 }
-if (bad.length) { console.log('FAIL tablet layout differs from the 0.6.4 bundle in ' + bad.length + ' place(s):'); bad.slice(0, 25).forEach((x) => console.log('  ' + x)); process.exit(1); }
-console.log(`ok   tablet layout matches the 0.6.4 bundle (${Object.keys(base).length} views, ${Object.values(base).reduce((n, v) => n + Object.keys(v).length, 0)} elements, both rendered here)`);
+if (bad.length) { console.log('FAIL tablet layout differs from the BLUZLTRONIC baseline in ' + bad.length + ' place(s):'); bad.slice(0, 25).forEach((x) => console.log('  ' + x)); process.exit(1); }
+console.log(`ok   tablet layout matches the BLUZLTRONIC baseline (${Object.keys(base).length} views, ${Object.values(base).reduce((n, v) => n + Object.keys(v).length, 0)} elements, both rendered here)`);

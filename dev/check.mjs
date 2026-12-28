@@ -7,7 +7,7 @@
    4. the editor checks pass
    4b. the Climate page's pure logic (dev/climate-data.mjs), the live camera card choice (dev/live-card.mjs), the Living room's (dev/living-data.mjs) and its page checks (dev/living.mjs)
    5. the Climate and Family page checks pass, then the Climate dials page (dev/climate.mjs)
-   6. the phone layout checks pass (every page at three phone sizes), the phone pop-up checks pass, the live camera pop-up checks pass (dev/live-popup.mjs), and the tablet layout still matches the 0.6.4 bundle
+   6. the phone layout checks pass (every page at three phone sizes), the phone pop-up checks pass, the live camera pop-up checks pass (dev/live-popup.mjs), and the tablet layout matches the approved baseline
    7. no two tap areas overlap on any phone page (dev/phone-taps.mjs)
    8. the rail and the phone's tab bar are the topmost element over every item, on every page and state
    9. the sliding indicator and the card fade (dev/nav-motion.mjs), and auto rotation (dev/auto-rotate.mjs)
@@ -36,9 +36,15 @@ if (rv !== pkg) fail(`README manual install says ?v=${rv}, the version is ${pkg}
 ok('README manual install uses ?v=' + pkg);
 const RAW = 'https://raw.githubusercontent.com/Centurytom/bluzltronic/main/'; /* HACS strips relative image paths, so README images are absolute raw URLs */
 const imgs = [...readme.matchAll(/(?:src="|\]\()([^")\s]+\.(?:jpg|jpeg|png|gif|svg))/g)].map((m) => m[1]);
-const badImg = imgs.filter((u) => !u.startsWith(RAW) || !fs.existsSync(u.slice(RAW.length)));
-if (badImg.length) fail('README images must be ' + RAW + '<file that exists in the repo>: ' + badImg.join(', '));
-ok('README has ' + imgs.length + ' images, all absolute raw.githubusercontent.com URLs to files that exist');
+const badge = 'https://my.home-assistant.io/badges/marketplace_repository.svg';
+const repository = 'owner=Centurytom&repository=bluzltronic&category=plugin';
+const marketplace = 'https://my.home-assistant.io/redirect/marketplace_repository/?' + repository;
+if (!readme.includes('](' + badge + ')](' + marketplace + ')')) fail('Missing or incorrect Marketplace link');
+const manifest = JSON.parse(fs.readFileSync('hacs.json', 'utf8'));
+if (manifest.name !== 'BLUZLTRONIC' || manifest.filename !== 'oriel.js' || !fs.existsSync('dist/' + manifest.filename)) fail('Marketplace must install the automatic dashboard');
+const badImg = imgs.filter((u) => u !== badge && (!u.startsWith(RAW) || !fs.existsSync(u.slice(RAW.length))));
+if (badImg.length) fail('README images other than the Marketplace badge must be ' + RAW + '<file that exists in the repo>: ' + badImg.join(', '));
+ok('README has ' + imgs.length + ' images, all verified repository paths or the official Marketplace badge');
 
 try { execFileSync(process.execPath, ['--check', 'dist/oriel.js'], { stdio: 'pipe' }); } catch (e) { fail('dist/oriel.js does not parse'); }
 ok('dist/oriel.js parses');
@@ -63,7 +69,7 @@ const CHECKS = [
   ['nav-motion', 'navigation motion checks (dev/nav-motion.mjs)', 'sliding indicator is behind the links, measured, and in place at every page, resize and rebuild; the card fade ends clean; reduced motion turns both off'],
   ['phone', 'phone layout checks', 'phone layout checks pass'],
   ['rail', 'rail and tab bar checks', 'rail and tab bar are on top on every page and state, and every tap switches the page; the pop-ups still cover the rail'],
-  ['tablet-geometry', 'the tablet layout changed (dev/tablet-geometry.mjs)', 'tablet layout matches the 0.6.4 bundle (rendered in the same run)'],
+  ['tablet-geometry', 'the tablet layout changed (dev/tablet-geometry.mjs)', 'tablet layout matches the BLUZLTRONIC baseline (rendered in the same run)'],
   ['shots', 'card harness', 'card renders in ' + configs.length + ' configs: ' + configs.join(', ')],
   ['editor', 'editor checks', 'editor checks pass'],
   ['climate-data', 'Climate logic checks (dev/climate-data.mjs)', 'Climate logic checks pass'],

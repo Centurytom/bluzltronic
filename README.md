@@ -2,15 +2,34 @@
 
 **BLUZLTRONIC** ist ein Dashboard für Home Assistant auf Wandtablets und Smartphones. Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
 
-**Bestehende Installation** – Der neue Projektname ändert weder die Dateinamen noch den Kartentyp `custom:oriel-shell`. Deine lokalen Ressourcen unter `/local/oriel-rooms/` und deine YAML-Konfiguration kannst du unverändert weiterverwenden.
+## Home Assistant Marketplace
+
+<!-- ha-marketplace:exclude-start -->
+
+[![BLUZLTRONIC im Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin)
+
+1. [BLUZLTRONIC im Marketplace öffnen](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) und **Centurytom/bluzltronic** als **Dashboard** hinzufügen. Zum Hinzufügen per Link brauchst du Administratorrechte und eine GitHub-Verbindung im Marketplace. Vor Home Assistant 2026.11 verwende [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin).
+2. **Installieren** wählen und den Browser auf jedem Gerät neu laden. [Anleitung für den Wechsel von Oriel und für YAML-Ressourcen](docs/raeume.md#installation)
+
+<!-- ha-marketplace:exclude-end -->
+
+Öffne eine Ansicht vom Typ **Panel** und füge die Karte **BLUZLTRONIC (Oriel)** hinzu. In YAML genügt `type: custom:oriel-shell`. Verwende nur eine Ressource für diesen Kartentyp, da auch das ursprüngliche Oriel ihn registriert.
+
+Das Dashboard enthält die Raumwahl, alle 13 Raumbilder, Kameras, Energie, EV, Heizung und den visuellen Editor. Es wählt Deutsch oder Englisch anhand deiner Sprache in Home Assistant. Die Android-App ist optional und wird separat auf dem Smartphone installiert.
+
+<!-- ha-marketplace:exclude-start -->
+
+**Bisherige manuelle Installation** – Bleibst du bei der manuellen Installation, kannst du deine Ressourcen unter `/local/oriel-rooms/` weiterverwenden. Entferne beim Wechsel zum Marketplace den alten Ressourceneintrag. Deine Kartenkonfiguration bleibt erhalten.
 
 **[Installation und Einrichtung](docs/raeume.md#installation)** · [Heizung einrichten](docs/deutsch.md#heizung) · [EV einrichten](docs/ev.md) · [YAML-Beispiel](docs/raeume.md#yaml-beispiel) · [oriel.js herunterladen](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) · [English documentation](#original-oriel-features)
+
+<!-- ha-marketplace:exclude-end -->
 
 ## BLUZLTRONIC im Video
 
 Wie schaltest du vom Sofa aus das Licht im Flur aus? Das Video zeigt die Raumsteuerung, den Weg des Solarstroms, das Laden eines E-Autos und die Heizung. Ab 1:40 siehst du, wie du die Android-App einrichtest.
 
-[![Erklärvideo öffnen – BLUZLTRONIC zeigt, wohin der Solarstrom fließt](docs/video/vorschau.jpg)](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/video/BLUZLTRONIC.mp4)
+[![Erklärvideo öffnen – BLUZLTRONIC zeigt, wohin der Solarstrom fließt](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/video/vorschau.jpg)](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/video/BLUZLTRONIC.mp4)
 
 **[▶ Erklärvideo öffnen · 2:05 Minuten](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/video/BLUZLTRONIC.mp4)** · Deutsch mit Untertiteln · Full HD · [MP4-Datei auf GitHub](docs/video/BLUZLTRONIC.mp4)
 
@@ -26,13 +45,19 @@ Ab Android 8.0 öffnet das B auf dem Startbildschirm dein Dashboard im Vollbild.
 
 ## Deutsch oder Englisch wählen
 
-Ab **[v0.23.0](https://github.com/Centurytom/bluzltronic/releases/tag/v0.23.0)** verwenden Dashboard und Karteneditor durchgehend dieselbe Sprache. Wähle **eine** Datei und ersetze bei einer vorhandenen Installation den bisherigen Ressourceneintrag. Der Kartentyp `custom:oriel-shell` bleibt gleich.
+Dashboard und Editor wechseln gemeinsam die Sprache. Lade nach einer Änderung der Profilsprache die Seite neu.
+
+<!-- ha-marketplace:exclude-start -->
+
+**Manuelle Installation ohne Marketplace** – Wähle eine Datei und ersetze bei einer vorhandenen Installation den bisherigen Ressourceneintrag.
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.28.1` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.28.1` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.28.1` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.28.2` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.28.2` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.28.2` |
+
+<!-- ha-marketplace:exclude-end -->
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
@@ -170,20 +195,26 @@ All screenshots use made-up example data. The original page gallery shows differ
 
 You need Home Assistant 2024.1 or newer, and a tablet or phone to show it on.
 
-### Using the fork
+<!-- ha-marketplace:exclude-start -->
 
-The standard HACS listing installs upstream Oriel. For a new Bluzltronic installation, follow the manual steps below. The repository rename leaves existing local paths, file names and `custom:oriel-shell` configurations unchanged. Keep only one Oriel resource active because the original and the fork register the same custom element.
+### Home Assistant Marketplace
+
+[Open BLUZLTRONIC in the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) or [use HACS on older versions](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin). Add `Centurytom/bluzltronic` as a dashboard, install it and reload the browser. Adding a custom repository requires an administrator and a GitHub connection. The Marketplace manages updates and registers the JavaScript module automatically unless you manage dashboard resources in YAML.
+
+Keep just one resource for `custom:oriel-shell`. If migrating from upstream Oriel or a manual copy, back up your card configuration and remove the previous resource before loading the fork. The card configuration stays the same.
 
 ### Manual installation
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.28.1`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.28.2`. Edit the existing resource if you already use Oriel. Reload the browser.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Quick start
 
 1. Create a dashboard (Settings › Dashboards › Add dashboard), open it, choose Edit dashboard, and set the view type to Panel (single card).
-2. Add a card and choose Oriel, or use `type: custom:oriel-shell` in a manual card.
+2. Add a card and choose **BLUZLTRONIC (Oriel)**, or use `type: custom:oriel-shell` in a manual card.
 3. Open a section in the editor and press Auto-detect. Tick the suggestions you want, fill in the rest, and save.
 
 With nothing set you get the greeting, the clock, a plain house outline, a short "Set up Oriel" card that links back here, and the System page. The card goes away as soon as anything is set. Add things one section at a time.

@@ -4,10 +4,32 @@ Der Fork [Centurytom/bluzltronic](https://github.com/Centurytom/bluzltronic) bas
 
 ## Installation
 
+### Über den Home Assistant Marketplace
+
+1. Sichere bei einem Wechsel von Oriel die Kartenkonfiguration und die bisherige Ressourcenadresse. Entferne den alten JavaScript-Eintrag, bevor du den Fork lädst. Falls du die Originalkarte als Paket installiert hast, deinstalliere dieses Paket. Die bestehende Dashboard-Karte kannst du behalten.
+2. Öffne [BLUZLTRONIC im Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin). Alternativ wähle unter **Einstellungen → Marketplace** die Funktion zum Hinzufügen per Link. Verwende `https://github.com/Centurytom/bluzltronic` und den Typ **Dashboard**. Als Administrator kannst du bei Bedarf GitHub mit dem Marketplace verbinden.
+3. Prüfe den Herausgeber **Centurytom** und wähle **Installieren**. Der Marketplace registriert die Ressource automatisch. Wenn du Ressourcen in YAML verwaltest, ergänze stattdessen den Eintrag unten. Übernimm den Pfad aus dem Installationsdialog, falls er abweicht.
+4. Lade den Browser auf allen Geräten neu. Falls Home Assistant einen Neustart anfordert, führe ihn zuerst aus. Wähle in einer **Panel**-Ansicht eine einzelne Karte **BLUZLTRONIC (Oriel)** oder verwende `type: custom:oriel-shell`. Die vorhandenen Karten und ihre Einstellungen bleiben nutzbar.
+
+Nur bei manueller YAML-Verwaltung unter dem vorhandenen Eintrag `lovelace.resources` ergänzen und den bisherigen Oriel-Eintrag ersetzen.
+
+```yaml
+- url: /local/community/bluzltronic/oriel.js
+  type: module
+```
+
+Der Marketplace hält die automatische Sprachversion aktuell. Deutsch und Englisch, alle Seiten, der Editor und die Raumbilder sind enthalten. Updates findest du unter **Einstellungen → Updates**. Für ein benutzerdefiniertes Repository muss GitHub verbunden bleiben.
+
+### Mit HACS vor Home Assistant 2026.11
+
+[BLUZLTRONIC in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) oder über **HACS → ⋮ → Benutzerdefinierte Repositories** die oben genannte GitHub-Adresse als **Dashboard** hinzufügen. Lade BLUZLTRONIC herunter und aktualisiere die Seite. Bei YAML-Ressourcen verwendet HACS den Pfad `/hacsfiles/bluzltronic/oriel.js`. Lade immer nur ein Modul für `custom:oriel-shell`.
+
+### Manuell ohne Marketplace oder HACS
+
 1. Sichere bei einer vorhandenen Oriel-Installation die bisherige JavaScript-Datei und die Kartenkonfiguration.
 2. Lade [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) herunter und speichere sie als `/config/www/oriel-rooms/oriel-de.js` auf dem Home-Assistant-System. Der Ordner `www` ist für statische Dateien gedacht. Lege dort keine Zugangsdaten ab.
-3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel-de.js?v=0.28.1`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da alle Ausgaben denselben Kartentyp registrieren.
-4. Lade den Browser und das Wandtablet vollständig neu. Verwende für ein neues Dashboard eine Ansicht vom Typ **Panel** mit einer einzigen Oriel-Karte. Bei einer vorhandenen Karte kannst du die Konfiguration beibehalten.
+3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel-de.js?v=0.28.2`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da alle Ausgaben denselben Kartentyp registrieren.
+4. Lade den Browser und das Wandtablet vollständig neu. Verwende für ein neues Dashboard eine Ansicht vom Typ **Panel** mit einer einzigen Karte **BLUZLTRONIC (Oriel)**. Bei einer vorhandenen Karte kannst du die Konfiguration beibehalten.
 
 Für den Rückweg stellst du die ursprüngliche Ressource wieder ein und lädst den Browser neu. Die Installation über den HACS-Eintrag des Originalprojekts enthält diese Erweiterung nicht.
 

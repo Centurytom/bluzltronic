@@ -1,7 +1,7 @@
 /* Every user-facing string, UK English. Use t('key', { name: value }) to fill {name} placeholders. */
 export const S = {
   // card
-  card_name: 'Oriel',
+  card_name: 'BLUZLTRONIC (Oriel)',
   card_description: 'Wall-tablet dashboard with a frosted-glass look. Every page is optional.',
   dash: '–',
 
