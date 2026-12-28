@@ -44,6 +44,14 @@ const ALIGN = `const nav = r.getElementById('%NAV%'), a = nav.querySelector('a.o
   return { d: Math.max(Math.abs(x.left - y.left), Math.abs(x.top - y.top), Math.abs(x.width - y.width), Math.abs(x.height - y.height)) };`;
 const aligned = async (page, nav) => { const o = await run(page, ALIGN.replace('%NAV%', nav)); return { ok: !o.err && o.d < 1, why: o.err || o.d.toFixed(2) + ' px off' }; };
 
+/* Measure after the indicator's actual transition, even on a busy CI runner.
+   Keep the subpixel alignment checks independent of animation timing. */
+const waitForSlide = (page, nav) => page.waitForFunction(id => {
+  const box = document.querySelector('oriel-shell').shadowRoot.getElementById(id);
+  const indicators = box?.querySelectorAll('.navI');
+  return indicators?.length && [...indicators].every(el => el.getAnimations().length === 0);
+}, nav, { timeout: 5000 });
+
 /* ---------- tablet rail ---------- */
 {
   const { page, errors } = await open(1280, 800, full);
@@ -66,13 +74,13 @@ const aligned = async (page, nav) => { const o = await run(page, ALIGN.replace('
   check('rail: a page change animates the chip (a transition runs)', slide.n >= 1 && slide.dur !== '0s', JSON.stringify(slide));
   const cur = await run(page, `const a = r.querySelector('#rail a.on'); return [a && a.dataset.k, a && a.getAttribute('aria-current'), r.querySelectorAll('#rail a[aria-current]').length];`);
   check('rail: the active item has aria-current after a page change, and only one does', cur[0] === 'energy' && cur[1] === 'page' && cur[2] === 1, JSON.stringify(cur));
-  await page.waitForTimeout(700);
+  await waitForSlide(page, 'rail');
   al = await aligned(page, 'rail'); check('rail: the chip lines up with the active item after a page change', al.ok, al.why);
 
   /* every item, including the .end group that sits outside .pl */
   const keys = await run(page, `return [...r.querySelectorAll('#rail a[data-k]')].map((a) => a.dataset.k);`);
   const miss = [];
-  for (const k of keys) { await run(page, `e._setPage('${k}');`); await page.waitForTimeout(550); const o = await aligned(page, 'rail'); if (!o.ok) miss.push(k + ' (' + o.why + ')'); }
+  for (const k of keys) { await run(page, `e._setPage('${k}');`); await waitForSlide(page, 'rail'); const o = await aligned(page, 'rail'); if (!o.ok) miss.push(k + ' (' + o.why + ')'); }
   check('rail: the chip lines up with every page in turn, the bottom group too', !miss.length, miss.join(', '));
 
   /* when the page icons scroll (.pl.scroll), the chip scrolls with them: it lives inside .pl */
@@ -133,7 +141,7 @@ for (const [label, cfg, expectMore] of [['four pages', few, false], ['more than 
   let al = await aligned(page, 'tabs'); check(`phone bar (${label}): the bubble is on the active tab as opened`, al.ok, al.why);
   const keys = await run(page, `return [...r.getElementById('tabs').querySelectorAll('a[data-t]')].map((a) => a.dataset.t).concat(e._tabRest || []);`);
   const miss = [];
-  for (const k of keys) { await run(page, `e._setPage('${k}');`); await page.waitForTimeout(550); const o = await aligned(page, 'tabs'); if (!o.ok) miss.push(k + ' (' + o.why + ')'); }
+  for (const k of keys) { await run(page, `e._setPage('${k}');`); await waitForSlide(page, 'tabs'); const o = await aligned(page, 'tabs'); if (!o.ok) miss.push(k + ' (' + o.why + ')'); }
   check(`phone bar (${label}): the bubble lines up with every page in turn${expectMore ? ', More included' : ''}`, !miss.length, miss.join(', '));
   /* resize: a narrower phone */
   await run(page, "e._setPage('living');"); await page.waitForTimeout(500);

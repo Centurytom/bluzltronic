@@ -1,6 +1,6 @@
 {
   "name": "oriel",
-  "version": "0.28.2",
+  "version": "0.28.3",
   "description": "Wall-tablet dashboard card for Home Assistant",
   "main": "dist/oriel.js",
   "scripts": {
@@ -15,7 +15,7 @@
   "license": "MIT",
   "type": "module",
   "devDependencies": {
-    "esbuild": "^0.28.2",
+    "esbuild": "^0.28.3",
     "playwright": "^1.64.1"
   },
   "private": true,

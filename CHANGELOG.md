@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.28.3] - 2026-12-28
+
+- [BLUZLTRONIC im Home Assistant Marketplace öffnen](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) oder [mit HACS installieren](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin). Wähle **Centurytom/bluzltronic** als Dashboard und lade den Browser nach der Installation neu.
+- Im Kartenwähler findest du **BLUZLTRONIC (Oriel)**. Vorhandene Karten mit `custom:oriel-shell` funktionieren unverändert. Lade auf jedem Gerät nur eine Oriel-Ressource.
+- Der Navigationstest misst die Position der Markierung nach dem Ende der Animation. Darstellung und Bedienung des Dashboards bleiben unverändert.
+
+**English** – Install **Centurytom/bluzltronic** as a dashboard via the Marketplace or HACS. Select **BLUZLTRONIC (Oriel)** in the card picker, or keep your existing `custom:oriel-shell` configuration. The navigation test now waits for transitions to finish. Dashboard behavior is unchanged.
+
 ## [0.28.2] - 2026-12-28
 
 - BLUZLTRONIC lässt sich über den [Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) oder [HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) als Dashboard installieren. Die Karte heißt in der Auswahl **BLUZLTRONIC (Oriel)**. Dateiname und Kartentyp bleiben erhalten.
