@@ -10,13 +10,13 @@ Der [Marketplace oder HACS](raeume.md#installation) installiert die automatische
 
 ### Manuelle Installation
 
-Lade für Version 0.28.3 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Lade für Version 0.29.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.28.3` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.28.3` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.28.3` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.0` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.0` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.0` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
@@ -28,11 +28,35 @@ Lade für Version 0.28.3 **eine** JavaScript-Datei aus dem Ordner [dist](../dist
 type: custom:oriel-shell
 ```
 
-Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.28.3&lang=de` oder `&lang=en` festlegen.
+Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.29.0&lang=de` oder `&lang=en` festlegen.
 
 ![Energieansicht auf dem Tablet mit Beispieldaten](screenshots/energie-de.jpg)
 
 [Ansicht auf dem Smartphone](screenshots/energie-de-handy.jpg)
+
+## Symbole
+
+1. Öffne im Karteneditor **Startseite → Raumsteuerung → Geräte**. Wähle einen Eintrag mit Statussensor oder füge ein Gerät hinzu.
+2. Unter **Symbol** kannst du die integrierte **Kaffeemaschine** wählen. Für die Symbolsuche wähle **Home Assistant (MDI)** und tippe im neuen Feld **MDI-Symbol** beispielsweise `coffee` ein.
+3. Wähle `mdi:coffee-maker` und speichere die Karte. Durch Auswahl einer Vorlage wechselst du wieder zurück. Das Symbol ändert weder die Entität noch die Aktion beim Antippen.
+
+Ist die Kaffeemaschine ein Schalter, ordnest du ihn unter **Raumsteuerung → Licht** zu. Deaktiviere **Bei „Alle Lichter aus“ berücksichtigen**, wenn der Schalter davon ausgenommen sein soll.
+
+Das folgende YAML-Beispiel zeigt die Vorlage an einem Schalter. Ersetze die Beispielentität durch deine eigene. Für das MDI-Symbol ändere nur die Zeile mit `icon` zu `icon: mdi:coffee-maker`.
+
+```yaml
+home:
+  room_panel:
+    lights:
+      - name: Kaffeemaschine
+        entity: switch.kaffeemaschine
+        icon: coffee
+        all_off: false
+```
+
+Die MDI-Auswahl steht auch bei Tageskacheln, Schnellzugriff, Räumen, Räumen im Hausplan und den Medienraum-Einträgen für Öffnungen, Streaminggeräte, Licht, Szenen und Apps zur Verfügung. Ein hinterlegtes App-Bild hat Vorrang. Die Energieansicht übernimmt das Symbol der manuell zugeordneten Geräte aus der Raumsteuerung.
+
+Unter **Heizung → Anlage → Heizkreissymbol** kannst du statt einer der beiden Zeichnungen ein MDI-Symbol wählen. Die Leitungen und die Anzeige der Flussrichtung bleiben aktiv, wenn du die Heizkreisanimation einschaltest.
 
 ## Seiten einrichten
 
@@ -57,7 +81,7 @@ Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danac
 ## Heizung
 
 1. Öffne im vorhandenen Karteneditor **Heizung → Anlage**. Wähle unter **Heizungstyp** die Wärmepumpe, Ölheizung oder Gastherme. Erst diese Auswahl blendet die Seite ins Dashboard ein. Mit **Heizung im Menü anzeigen** kannst du sie wieder ausblenden, ohne Einstellungen zu verlieren.
-2. Wähle bei **Heizkreissymbol** die **Fussbodenheizung** (Vorgabe) oder den **Heizkörper**. Aktiviere bei Bedarf **Warmwasserboiler vorhanden** und **Thermische Solaranlage vorhanden**. Der Heizstab ist nur bei aktiviertem Boiler verfügbar.
+2. Wähle bei **Heizkreissymbol** die **Fussbodenheizung** (Vorgabe), den **Heizkörper** oder **Home Assistant (MDI)**. Aktiviere bei Bedarf **Warmwasserboiler vorhanden** und **Thermische Solaranlage vorhanden**. Der Heizstab ist nur bei aktiviertem Boiler verfügbar.
 3. Speichere die Karte. Öffne **Heizung** in der Seitenleiste oder auf dem Smartphone in der unteren Leiste bzw. unter **Mehr**. Die bisherigen Einstellungen für Raumthermostate und Klima bleiben erhalten.
 
 ![Heizungsseite mit Beispieldaten](screenshots/heizung-de.jpg)

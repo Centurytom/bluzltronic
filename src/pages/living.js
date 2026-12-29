@@ -3,7 +3,7 @@
 import { registerPage } from '../core.js';
 import { S, t, roomLabel } from '../strings.js';
 import { hasEntities } from '../config.js';
-import { clamp, isEnt, esc, el } from '../util.js';
+import { clamp, isEnt, esc, el, icon as renderIcon } from '../util.js';
 import { LIGHT, WHITES, COLOURS, SCENE, SEC } from '../theme/fixed.js';
 import { mountArt, roomArt } from '../room-images/view.js';
 import { sceneActive, badgeInk, badgeText, pictureSrc, ownMedia, nowInfo, autoPop } from './living-data.js';
@@ -26,7 +26,7 @@ const P = {
   prev: 'M7 5v14M18 5l-9 7 9 7z', next: 'M17 5v14M6 5l9 7-9 7z',
   vdn: 'M4 10v4h4l5 4V6L8 10zM17 10a3 3 0 010 4', vup: 'M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 010 6', win: 'M5 3h14v18H5zM12 3v18M5 12h14',
 };
-const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || P.bulb}"/></svg>`;
+const icon = (n, fallback = 'bulb') => renderIcon(n, fallback, P);
 /* a device counts as running only when its entity is on: off, unavailable and unknown all mean nothing is happening */
 const alive = (s) => !!s && !['off', 'unavailable', 'unknown'].includes(s.state);
 /* an app only runs on a device that is awake: standby keeps an old app_id */
@@ -83,6 +83,9 @@ const CSS = `
 .lrdv{display:flex;gap:4px;padding:3px;border-radius:20px;background:rgba(var(--oriel-glass),.35);flex:none}
 .lrdv button{height:32px;padding:0 14px;border-radius:16px;border:0;background:transparent;font-size:13px;cursor:pointer;color:rgb(var(--oriel-ink));display:flex;align-items:center;gap:6px;font-family:inherit;white-space:nowrap}
 .lrdv button[aria-pressed=true]{background:rgb(var(--oriel-raised));box-shadow:0 2px 8px rgba(var(--oriel-shadow-deep),.18)}
+.lrdv button .ic{width:16px;height:16px;flex:none}
+.lrdv button:has(.ic){gap:5px;padding:0 9px;min-width:0}
+.lrdv button:has(.ic) span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrdv button i{width:8px;height:8px;border-radius:50%;background:rgba(var(--oriel-ink),.3)}.lrdv button.run i{background:rgb(var(--oriel-accent-strong))}
 #lrNow{flex:none;min-height:76px;border-radius:20px;display:flex;align-items:center;gap:14px;padding:8px 14px;background:rgba(var(--oriel-glass),.34);border:1px solid rgba(var(--oriel-glass),.5);cursor:pointer;color:rgb(var(--oriel-ink))}
 #lrNow.run{box-shadow:0 0 0 1.5px var(--c),0 0 22px -4px var(--c)}
@@ -235,7 +238,7 @@ const LivingExt = {
     // doors and windows
     L.open = c.openings.filter((o) => o && isEnt(o.entity)).map((o) => {
       const d = document.createElement('div'); d.className = 'ot';
-      d.innerHTML = `${icon(o.icon === 'door' ? 'door' : 'win')}<div><span></span><b>–</b></div>`; d.querySelector('span').textContent = o.name || this.name(o.entity);
+      d.innerHTML = `${icon(o.icon === 'window' ? 'win' : o.icon, 'win')}<div><span></span><b>–</b></div>`; d.querySelector('span').textContent = o.name || this.name(o.entity);
       this.tap(d, () => this.moreInfo(o.entity)); $('lrOg').appendChild(d);
       return { o, d, b: d.querySelector('b') };
     });
@@ -304,7 +307,7 @@ const LivingExt = {
     const useSel = isEnt(c.streamers.selector) && devices.length > 1;
     L.dv = (useSel ? devices : []).map((dv) => {
       const mk = (box) => {
-        const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = dv.name || this.name(dv.media_player);
+        const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<i></i>${dv.icon ? icon(dv.icon, 'tv') : ''}<span></span>`; b.lastChild.textContent = dv.name || this.name(dv.media_player);
         b.addEventListener('click', () => { this.override('dev', dv.option, 3000); this.call('input_select', 'select_option', { entity_id: c.streamers.selector, option: dv.option }); this._updateLiving(); });
         $(box).appendChild(b); return b;
       };

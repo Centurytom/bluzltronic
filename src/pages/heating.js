@@ -2,7 +2,7 @@
 import { registerPage } from '../core.js';
 import { ED, S } from '../strings.js';
 import { GERMAN, language } from '../locale.js';
-import { esc, icon, isEnt } from '../util.js';
+import { esc, icon, isEnt, isMdiIcon } from '../util.js';
 import { animationMode, heatingAvailable, heatingReadings } from './heating-data.js';
 import { heatingArt } from './heating-art.js';
 import { HEATING_CSS } from './heating-style.js';
@@ -52,7 +52,7 @@ function layout(c) {
   const metrics = stats.filter(([k])=>isEnt(c[k])).map(([k,label])=>`<div class="htMetric"${tap(k)}><div class="htSub">${label}</div><div data-ht="${k}"></div></div>`).join('');
   const rod = c.boiler && c.rod ? `<div class="htRow htRodRow"${tap('rod_running')}><span>${icon('bolt')}${t.rod}</span><span data-ht-state="rod"></span><b data-ht="rod_power"${has('rod_power')?'':' hidden'}></b></div>${row('rod_energy',t.rod+' '+t.today)}` : '';
   const panels = [
-    panel('circuit',t.circuit,'thermo',pair('supply','return',t.supply,t.return)+
+    panel('circuit',t.circuit,isMdiIcon(c.emitter) ? c.emitter : 'thermo',pair('supply','return',t.supply,t.return)+
       row('delta',t.delta,has('supply') && has('return'))+row('outside',t.outside)),
     c.boiler ? panel('boiler',t.warm,'drop',pair('boiler_temp','boiler_target',t.tank,t.target,false)+rod) : '',
     c.solar ? panel('solar',t.solar,'sun',pair('solar_supply','solar_return',t.supply,t.return)+

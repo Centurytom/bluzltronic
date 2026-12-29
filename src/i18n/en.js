@@ -763,6 +763,10 @@ export const ED = {
   'g.security.status': 'Status', 'g.security.openings': 'Doors and windows', 'g.security.presence': 'Presence', 'g.security.cameras': 'Cameras and batteries',
 
   // shared item fields
+  'mdi_option': 'Home Assistant (MDI)',
+  'mdi_label': 'MDI icon',
+  'mdi_help': 'Search for an icon, e.g. mdi:coffee-maker.',
+  'mdi_invalid': 'Choose an MDI icon starting with mdi:.',
   'f.name': 'Name', 'f.label': 'Label', 'f.icon': 'Icon', 'f.entity': 'Entity', 'f.colour': 'Colour (hex, e.g. #4aa3ff)', 'f.title': 'Title',
   'f.rect.0': 'x (from the left)', 'f.rect.1': 'y (from the back)', 'f.rect.2': 'Width', 'f.rect.3': 'Depth',
   'f.pill_offset.0': 'Pill nudge across (px)', 'f.pill_offset.1': 'Pill nudge down (px)', 'f.pill': 'Show the name pill',

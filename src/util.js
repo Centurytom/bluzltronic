@@ -47,6 +47,8 @@ export const P = {
   sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z',
   hood: 'M4 14h16l-3-8H7zM9 14v4M15 14v4', fire: 'M12 3c1 3 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z',
+  coffee: 'M4 20V5a2 2 0 012-2h12a2 2 0 012 2v4H8v9h12v3H4zM8 6h2m6 0h.4M11 9v1h4V9m-2 2v.6M10 13h7v2a3 3 0 01-3 3h-1a3 3 0 01-3-3zM17 13h1.5a1.5 1.5 0 010 3H17',
+  spots: 'M3 5h18M7 5v4m10-4v4M5 9h4l2 5H3zM15 9h4l2 5h-8zM7 17v2m10-2v2',
   washer: 'M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zM12 9a4.5 4.5 0 100 9 4.5 4.5 0 000-9zM7.5 6h.01M10.5 6h.01',
   dryer: 'M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zM12 9a4.5 4.5 0 100 9 4.5 4.5 0 000-9zM10 14c1-2 3-2 4 0M7.5 6h.01',
   dish: 'M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zM4 8h16M12 12a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
@@ -62,7 +64,15 @@ export const P = {
   calendar: 'M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM4 10h16M8 3v4M16 3v4', bin: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', bell: 'M6 16v-5a6 6 0 0112 0v5l1.5 2h-15zM10 21h4', wind: 'M3 9h10a3 3 0 10-3-3M3 14h14a3 3 0 11-3 3M3 19h6',
 };
-export const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || ''}"/></svg>`;
+// Only a validated HA icon name or a path from our own tables can reach the markup.
+export const isMdiIcon = n => typeof n === 'string' && /^mdi:[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n);
+const pathOf = (paths, n) => typeof n === 'string' && Object.prototype.hasOwnProperty.call(paths, n) ? paths[n] : '';
+export function icon(name, fallback = 'grid', paths = P) {
+  const d = pathOf(paths, name) || pathOf(P, name) || pathOf(paths, fallback) || pathOf(P, fallback) || P.grid;
+  const svg = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  // The light DOM fallback is visible only until HA upgrades the element.
+  return isMdiIcon(name) ? `<ha-icon class="ic" icon="${name}" aria-hidden="true">${svg}</ha-icon>` : svg;
+}
 
 /* ---------- energy history maths (watt-seconds per 3-hour bin) ---------- */
 export function wattHours(points, a, b) {

@@ -2,6 +2,15 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.29.0] - 2026-12-29
+
+- In den Symbolfeldern öffnet **Home Assistant (MDI)** die native Symbolsuche. Die bisherigen Vorlagen und gespeicherten Werte bleiben gültig.
+- **Startseite → Raumsteuerung** bietet die neue Vorlage **Kaffeemaschine** für Geräte und Schalter. In YAML verwendest du `icon: coffee` oder z. B. `icon: mdi:coffee-maker`.
+- Die Raumwahl berücksichtigt individuell festgelegte Symbole. Die Energieansicht zeigt die Symbole zugeordneter Geräte. Für den Heizkreis stehen zusätzlich MDI-Symbole zur Verfügung.
+- [Anleitung und Beispiel](https://github.com/Centurytom/bluzltronic/blob/main/docs/deutsch.md#symbole)
+
+**English** – Choose Home Assistant (MDI) in any icon dropdown, or use the new coffee machine preset for room controls. The room menu, linked energy consumers and heating circuit also support MDI icons. Existing configurations remain compatible.
+
 ## [0.28.3] - 2026-12-28
 
 - [BLUZLTRONIC im Home Assistant Marketplace öffnen](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) oder [mit HACS installieren](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin). Wähle **Centurytom/bluzltronic** als Dashboard und lade den Browser nach der Installation neu.

@@ -18,6 +18,8 @@ export const HEATING_CSS = `
 #htWrap .htLegend .htCold{transform:rotate(180deg)}
 #htWrap .htDrawing{display:grid;place-items:center;min-height:0;min-width:0}
 #htWrap .htScene{width:100%;height:100%;min-height:0;overflow:visible}
+#htWrap .htSymbol .ic{width:100%;height:100%;color:#44404d}
+#htWrap.htOn-circuit .htSymbol .ic{color:#953d1f}
 #htWrap .htScene text{fill:currentColor;text-anchor:middle;font-size:18px;font-weight:450}
 #htWrap .htSide{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:14px}
 #htWrap .htPanel{flex:1;display:flex;min-height:0;max-height:342px;flex-direction:column;justify-content:center;gap:10px;padding:17px 21px}

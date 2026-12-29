@@ -4,7 +4,7 @@
 
 [Install through the Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) or [use HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) for automatic language selection. Add **BLUZLTRONIC (Oriel)** to a panel view. Load just one module for `custom:oriel-shell`. See [installation and migration](../README.md#install).
 
-For a manual installation, choose one module from [dist](../dist) for 0.28.3. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
+For a manual installation, choose one module from [dist](../dist) for 0.29.0. Use `oriel-en.js` for English or `oriel-de.js` for German. The default `oriel.js` reads the available Home Assistant language or document language at load time, falling back to English. Append `&lang=de` or `&lang=en` after the version parameter to override automatic selection. Reload after a language change. All three builds share the same configuration. User-supplied names, service values and content from integrations are preserved.
 
 Every key is optional. The visual editor writes all of this for you, so you only need this page if you prefer YAML or want to know what a field does. Entity fields take an entity ID, and the expected domain is in brackets. A full example with made-up entities is in [`example.yaml`](example.yaml).
 
@@ -24,6 +24,12 @@ nova: { ... }
 ```
 
 A page appears in the side rail once at least one of its entities is set. System is always there.
+
+## Icons
+
+In any icon dropdown, select **Home Assistant (MDI)** to open the native icon picker. Choose a built-in preset to switch back. The editor saves a single string in the existing field. You can also use `icon: mdi:coffee-maker` in YAML. The bundled coffee machine preset is `icon: coffee`.
+
+This applies to Home's Today tiles, quick actions, room panel lights and appliances, room entries, floor plan rooms, and the media room's openings, streamers, lights, scenes and apps. A configured app picture still takes priority. The room menu uses the manual room icon first, then the plan or Home Assistant area icon. In Heating, use `emitter: mdi:radiator` to replace the drawing while preserving the circuit animation.
 
 ## general
 
@@ -120,7 +126,7 @@ Existing media dashboards keep this YAML block. Their fields now appear under **
 | `presence`, `temperature`, `humidity`, `illuminance` | entities | Room status chips. |
 | `room_render` | true or false | Show the small room drawing or the selected image on tablet (default true). |
 | `room_image`, `picture` | text | Same choices as [Room images](#room-images). The default keeps the live living room drawing. A chosen illustration or photo is static. |
-| `openings` | list | `name`, `entity` (binary_sensor), `icon` (`window` or `door`). |
+| `openings` | list | `name`, `entity` (binary_sensor), `icon` (`window`, `door` or an MDI name). |
 | `blinds` | object | `cover`, `my_position` (button), `subtitle`. |
 | `speaker` | object | `media_player`, `label`, `night_sound` (switch), `audio_format` (sensor). |
 | `tv` | object | `media_player`, `inputs` (list of `label`, `script`, `source`), `source_labels` (a map from the TV's source value to a friendly name). |
@@ -176,7 +182,7 @@ In the existing card editor, open **Heating → System** and select a heat sourc
 | Key | Purpose |
 | --- | --- |
 | `source`, `enabled` | Select `heat_pump`, `oil` or `gas`. The page stays hidden without a source. Set `enabled: false` to hide it while keeping the configuration. |
-| `emitter` | `floor` for underfloor heating (default) or `radiator`. |
+| `emitter` | `floor` for underfloor heating (default), `radiator` or an MDI name. |
 | `boiler`, `rod`, `solar` | Optional booleans, all off by default. The immersion heater requires a hot water tank. Solar thermal can also be shown without a tank. |
 | `circuit_animation`, `boiler_animation`, `solar_animation` | Independent visual defaults for the heating circuit, hot water tank charging and solar loop. Choose `auto` (default), `"on"` or `"off"`. The selectors on the Heating page override the defaults until the card reloads. No commands are sent. |
 | `running`, `circuit_running` | Compressor or burner and circuit pump status. Without those mappings the source follows positive heat output and the circuit follows the source. |

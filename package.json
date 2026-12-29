@@ -1,6 +1,6 @@
 {
   "name": "oriel",
-  "version": "0.28.3",
+  "version": "0.29.0",
   "description": "Wall-tablet dashboard card for Home Assistant",
   "main": "dist/oriel.js",
   "scripts": {

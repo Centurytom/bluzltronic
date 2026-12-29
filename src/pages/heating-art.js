@@ -1,4 +1,6 @@
 /* Isometric hydronic circuit. All animated paths are ordered in the actual direction of flow. */
+import { icon, isMdiIcon } from '../util.js';
+
 const rep = (n, fn) => Array.from({length:n}, (_,i)=>fn(i)).join('');
 const gradient = (name,colors,vertical=false) => `<linearGradient id="ht-${name}" x2="${vertical?0:1}" y2="${vertical?1:0}">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const defs = `<defs>
@@ -90,6 +92,16 @@ function solar() {
       <path class="htShine" d="M10 7L59 7L106 92L55 92Z" fill="#d3e6ff" opacity=".14"/>
     </g>`;
 }
+// A custom emitter connects to the same supply and return as the radiator.
+function customEmitter(name) {
+  return `${shade(115,38)}
+    <path d="M-83 -98h26m-26 23h26" stroke="url(#ht-steel)" stroke-width="10"/>
+    <rect x="-65" y="-116" width="144" height="136" rx="22" fill="url(#ht-side)"/>
+    <rect x="-69" y="-122" width="144" height="136" rx="22" fill="url(#ht-ivory)"/>
+    <rect x="-69" y="-122" width="144" height="136" rx="22" class="htRadLight" fill="url(#ht-halo)"/>
+    <foreignObject class="htSymbol" x="-43" y="-100" width="92" height="92">${icon(name, 'thermo')}</foreignObject>`;
+}
+
 function radiator() {
   return `${shade(148,52)}
     <g transform="translate(-85 -104) skewY(24)">
@@ -195,7 +207,8 @@ export function heatingArt(c,t) {
   const tx = c.solar ? 393 : 476;
   const node = (x,y,content,label,offset,scale=1) => `<g transform="translate(${x} ${y})">
     <g transform="scale(${scale})">${content}</g><text y="${offset}">${label}</text></g>`;
-  const floor = c.emitter !== 'radiator';
+  const custom = isMdiIcon(c.emitter);
+  const floor = !custom && c.emitter !== 'radiator';
   const circuit = floor ? radiantLoop(bare) : bare
     ? loop('circuit',[[232,225],[398,321],[572,221]],[[232,252],[398,348],[572,248]])
     : loop('circuit',[[191,235],[410,362],[537,289]],[[191,258],[410,385],[537,312]]);
@@ -208,6 +221,7 @@ export function heatingArt(c,t) {
     ${c.boiler ? node(tx,205,tank(c.rod,c.solar),t.boiler,-178) : ''}
     ${c.solar ? node(662,173,solar(),t.solar,73) : ''}
     ${node(bare?180:146,bare?286:284,source,t[c.source],bare?117:95,bare?1.24:1)}
-    ${floor ? radiantFloor(bare,t.floor) : node(bare?655:613,bare?338:386,radiator(),t.radiator,bare?103:79,bare?1.16:1)}
+    ${floor ? radiantFloor(bare,t.floor) : node(bare?655:613,bare?338:386,
+      custom ? customEmitter(c.emitter) : radiator(), custom ? t.circuit : t.radiator, bare?103:79, bare?1.16:1)}
   </svg>`;
 }

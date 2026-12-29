@@ -22,6 +22,9 @@ const CSS = `
 .abs{position:absolute} svg{display:block}
 .hide{display:none!important}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ha-icon.ic{display:inline-flex;flex:none;align-items:center;justify-content:center;--mdc-icon-size:100%;--icon-primary-color:currentColor;stroke:none;fill:currentColor;pointer-events:none}
+ha-icon.ic:defined>svg{display:none}
+ha-icon.ic:not(:defined)>svg.ic{width:100%;height:100%}
 .glass{background:linear-gradient(140deg,rgba(var(--oriel-glass),.42),rgba(var(--oriel-glass),.14));backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15);border:1px solid rgba(var(--oriel-glass),.45);box-shadow:0 22px 44px rgba(var(--oriel-shadow-glass),.22),inset 0 1px 0 rgba(var(--oriel-glass),.55);border-radius:28px}
 .glass.mid{background:linear-gradient(140deg,rgba(var(--oriel-glass),.3),rgba(var(--oriel-glass),.08))}
 .dark{background:linear-gradient(150deg,rgba(var(--oriel-dark-a),.82),rgba(var(--oriel-dark-b),.92));border:1px solid rgba(var(--oriel-on-dark),.12);color:rgb(var(--oriel-on-dark-text));box-shadow:0 22px 44px rgba(var(--oriel-shadow-dark),.4),inset 0 1px 0 rgba(var(--oriel-on-dark),.1);border-radius:28px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -552,7 +555,7 @@ export class OrielShell extends HTMLElement {
     const lights = (R.lights || []).filter((l) => l && isEnt(l.entity));
     lights.forEach((l) => {
       const b = document.createElement('button'); b.className = 'tl';
-      b.innerHTML = `<div class="r">${icon(l.icon || 'bulb')}<span class="tg"></span></div><span class="nm"></span>`; b.querySelector('.nm').textContent = l.name || this.name(l.entity);
+      b.innerHTML = `<div class="r">${icon(l.icon, 'bulb')}<span class="tg"></span></div><span class="nm"></span>`; b.querySelector('.nm').textContent = l.name || this.name(l.entity);
       b.addEventListener('click', () => this.call('homeassistant', 'toggle', { entity_id: l.entity }));
       lw.appendChild(b); this._lightEls.push({ l, b });
     });
@@ -586,7 +589,7 @@ export class OrielShell extends HTMLElement {
     (R.appliances || []).filter((a) => a && isEnt(a.state)).forEach((a0) => {
       const a = Object.assign({}, APPLIANCE_DEFAULTS, a0);
       const d = document.createElement('div'); d.className = 'ap'; d.style.setProperty('--c', a.colour);
-      d.innerHTML = `<div class="r">${icon(a.icon)}<i></i></div><div><div class="nm"></div><div class="st">–</div></div>`; d.querySelector('.nm').textContent = a.name || this.name(a.state);
+      d.innerHTML = `<div class="r">${icon(a.icon, 'washer')}<i></i></div><div><div class="nm"></div><div class="st">–</div></div>`; d.querySelector('.nm').textContent = a.name || this.name(a.state);
       this.tap(d, () => { if (isEnt(a.tap_script)) this.runScript(a.tap_script); else this.moreInfo(a.state); });
       aw.appendChild(d); this._apps.push({ a, d, st: d.querySelector('.st') });
     });

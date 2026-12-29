@@ -32,7 +32,13 @@ const sel = (name, options) => ({ name, selector: { select: { mode: 'dropdown',
 const opts = (name, values, key) => sel(name, values.map((v) => ({ value: v, label: ED[`opt.${key || name}.${v}`] || v })));
 const heatingAnimation = name => opts(name, ['auto', 'on', 'off'], 'heating.animation');
 const SIDE4 = ['back', 'front', 'left', 'right'];
-const icon = (name, list) => sel(name, list || ICONS);
+// The dropdown keeps legacy values. The editor expands the MDI option to HA's icon picker.
+export const MDI_OPTION = '__mdi__';
+const icon = (name, list = ICONS) => ({
+  ...sel(name, [{ value: MDI_OPTION, label: ED.mdi_option }, ...list.map(v =>
+    v === 'coffee' ? { value: v, label: GERMAN ? choices.coffee : 'Coffee machine' } : v)]),
+  mdi: true,
+});
 
 const POWER = { dc: 'power', unit: ['W', 'kW'] };
 const ENERGY = { dc: 'energy', unit: ['kWh', 'Wh'] };
@@ -54,7 +60,7 @@ export const LEGACY_LIVING = {
         { name: 'area', selector: { area: {} } }, txt('title'), ent('climate', 'climate'), ent('presence', PRESENCE), num('presence_minutes', 1, 60), ent('temperature', 'sensor', Object.assign({ w: ['living'] }, TEMP)),
         ent('humidity', 'sensor', { dc: 'humidity', w: ['living'] }), ent('illuminance', 'sensor', { dc: 'illuminance', w: ['living'] }), bool('room_render'),
       ],
-      lists: [{ key: 'openings', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', 'binary_sensor'), sel('icon', ['window', 'door'])] } }],
+      lists: [{ key: 'openings', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', 'binary_sensor'), icon('icon', ['window', 'door'])] } }],
     },
     {
       key: 'sound',
@@ -148,7 +154,7 @@ export const SECTIONS = [
           { key: 'room_panel.heating', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', 'climate'), num('step', 0.1, 5, 0.1)] } },
           {
             key: 'room_panel.appliances', label: (i) => i.name || i.state,
-            item: { fields: [txt('name'), icon('icon', ['washer', 'dryer', 'dish', 'oven', 'micro', 'cook', 'fridge', 'hood', 'heatp']), txt('colour'), sel('kind', ['machine', 'cooktop']), ent('state', 'sensor'), ent('finish', 'sensor', { dc: 'timestamp' }), csv('run_states'), csv('pause_states'), ent('door', 'binary_sensor'), ent('temperature', 'sensor'), ent('setpoint', 'sensor'), ents('burners', 'sensor'), ent('tap_script', 'script')] },
+            item: { fields: [txt('name'), icon('icon', ['washer', 'dryer', 'dish', 'oven', 'micro', 'cook', 'coffee', 'fridge', 'hood', 'heatp']), txt('colour'), sel('kind', ['machine', 'cooktop']), ent('state', 'sensor'), ent('finish', 'sensor', { dc: 'timestamp' }), csv('run_states'), csv('pause_states'), ent('door', 'binary_sensor'), ent('temperature', 'sensor'), ent('setpoint', 'sensor'), ents('burners', 'sensor'), ent('tap_script', 'script')] },
           },
         ],
       },
@@ -171,7 +177,7 @@ export const SECTIONS = [
             note: (fl) => (fl.rooms && fl.rooms.length ? '' : ED.floor_empty), /* a floor with no rooms is left out of the drawing */
             lists: [{
               key: 'rooms', label: (i) => i.name,
-              item: { roomImages: true, fields: [txt('name'), opts('type', TYPES, 'room'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', PRESENCE, { dc: ['occupancy', 'presence', 'motion'] }), num('presence_minutes', 1, 60), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
+              item: { roomImages: true, fields: [txt('name'), opts('type', TYPES, 'room'), icon('icon'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', PRESENCE, { dc: ['occupancy', 'presence', 'motion'] }), num('presence_minutes', 1, 60), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
             }],
           },
         }, {
@@ -188,7 +194,7 @@ export const SECTIONS = [
       lists: [{
         key: 'items', label: i => i.name || i.area,
         item: { roomImages: true, fields: [
-          { name: 'area', selector: { area: {} } }, txt('name'), txt('floor'), bool('hidden'),
+          { name: 'area', selector: { area: {} } }, txt('name'), txt('floor'), icon('icon'), bool('hidden'),
           ent('climate', 'climate'), ents('heating', 'climate'),
           ent('temperature', 'sensor'), HUM, ents('presence', PRESENCE), num('presence_minutes', 1, 60),
           ents('lights', 'light'), ents('covers', 'cover'), ents('openings', 'binary_sensor'), ents('media', 'media_player'),
@@ -258,7 +264,7 @@ export const SECTIONS = [
     groups: [
       { key: 'plant', fields: [
         bool('enabled'), opts('source', ['heat_pump', 'oil', 'gas'], 'heating.source'),
-        opts('emitter', ['floor', 'radiator'], 'heating.emitter'),
+        icon('emitter', ['floor', 'radiator'].map(value => ({ value, label: ED['opt.heating.emitter.' + value] }))),
         bool('boiler'), bool('rod', 'boiler'), bool('solar'), ent('running'),
       ] },
       { key: 'circuit', fields: [

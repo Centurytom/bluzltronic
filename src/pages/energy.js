@@ -4,7 +4,7 @@ import { fixed } from '../locale.js';
 import { registerPage } from '../core.js';
 import { S, t } from '../strings.js';
 import { hasEntities } from '../config.js';
-import { isEnt, tidy, pad, hm, esc, el, parseHistory, binsOf, wattHours } from '../util.js';
+import { isEnt, tidy, pad, hm, esc, el, parseHistory, binsOf, wattHours, icon } from '../util.js';
 import { ENERGY, STRING_COL } from '../theme/fixed.js';
 import { houseArt, solarArt, gridArt, battArt, battLevel } from './energy-art.js';
 import { flowSplit, rankConsumers, sumChanges, sumDevices, fmtPower, isHeatPump } from './energy-data.js';
@@ -24,8 +24,8 @@ const P = {
   home2: 'M4 11l8-7 8 7v9H4z', fridge: 'M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM6 10h12M9 6v2M9 13v3',
   plug: 'M9 3v5M15 3v5M7 8h10v3a5 5 0 01-10 0zM12 16v5',
 };
-const devIcon = (n) => { const s = n.toLowerCase(); return /heat ?pump/.test(s) ? 'heatp' : /wash/.test(s) ? 'washer' : /dry/.test(s) ? 'dryer' : /dish/.test(s) ? 'dish' : /oven|cook|hob/.test(s) ? 'oven' : /fridge|freez/.test(s) ? 'fridge' : 'plug'; };
-const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || P.bolt}"/></svg>`;
+const devIcon = (n) => { const s = n.toLowerCase(); return /coffee|kaffee/.test(s) ? 'coffee' : /heat ?pump/.test(s) ? 'heatp' : /wash/.test(s) ? 'washer' : /dry/.test(s) ? 'dryer' : /dish/.test(s) ? 'dish' : /oven|cook|hob/.test(s) ? 'oven' : /fridge|freez/.test(s) ? 'fridge' : 'plug'; };
+const ic = n => icon(n, 'bolt', P);
 const sv = el;
 const k2 = (v) => fixed(v, 2);
 /* an amount that shows as zero (0.00 kW, £0.00) gets the class z: dimmed on the phone */

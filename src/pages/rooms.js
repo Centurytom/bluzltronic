@@ -37,9 +37,8 @@ const number = (s, n) => n.toLocaleString(s.lang(), { maximumFractionDigits: 2 }
 const current = (s, r, k) => r[k].filter(id => live(s.st(id)));
 const active = (s, r, k) => k === 'presence' ? Number(r.occupied === true) : current(s, r, k).filter(id => !['off', 'closed', 'standby', 'idle', 'paused'].includes(s.sv(id))).length;
 const roomIcon = r => {
-  if (r.icon && /^mdi:[a-z0-9-]+$/.test(r.icon) && customElements.get('ha-icon')) return `<ha-icon icon="${r.icon}"></ha-icon>`;
   const name = (r.type || '') + ' ' + r.name;
-  return icon(/kitchen|küche/i.test(name) ? 'cook' : /living|wohn/i.test(name) ? 'sofa' :
+  return icon(r.icon, /kitchen|küche/i.test(name) ? 'cook' : /living|wohn/i.test(name) ? 'sofa' :
     /bath|bad/i.test(name) ? 'drop' : /hall|flur|eingang/i.test(name) ? 'door' :
     /bedroom|schlaf|gäste/i.test(name) ? 'bed' : /büro|office|arbeit/i.test(name) ? 'desk' :
     /garden|garten|terrasse/i.test(name) ? 'sun' : /utility|wasch/i.test(name) ? 'washer' : 'home');

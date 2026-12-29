@@ -53,15 +53,21 @@ Dashboard und Editor wechseln gemeinsam die Sprache. Lade nach einer Änderung d
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.28.3` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.28.3` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.28.3` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.0` |
 
 <!-- ha-marketplace:exclude-end -->
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
 ![Energie auf Deutsch mit PV-Anlage, Netz, Speicher und Tagesverbrauch. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de.jpg)
+
+## Symbole aus Home Assistant ab 0.29.0
+
+Öffne **Startseite → Raumsteuerung → Geräte**, wähle dein Gerät und dann **Symbol → Kaffeemaschine**. Für ein anderes Symbol wähle **Home Assistant (MDI)** im selben Menü und suche zum Beispiel nach `mdi:coffee-maker`. Auch bei **Licht** kannst du damit einen zugeordneten Schalter kennzeichnen.
+
+[Symbole auswählen und YAML-Beispiele](docs/deutsch.md#symbole) · [Icons in English](docs/configuration.md#icons)
 
 ## Heizung ab 0.27.0
 
@@ -207,7 +213,7 @@ Keep just one resource for `custom:oriel-shell`. If migrating from upstream Orie
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.28.3`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.29.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 <!-- ha-marketplace:exclude-end -->
 

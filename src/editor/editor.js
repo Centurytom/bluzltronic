@@ -3,14 +3,14 @@
    that are missing or the wrong type, and Auto-detect suggestions that apply only when accepted.
    It only reports changes (config-changed); saving is Home Assistant's own Save button. */
 import { gallery, GALLERY_CSS } from './room-images.js';
-import { SECTIONS, EXAMPLE_HOUSE, LEGACY_LIVING } from './schema.js';
+import { SECTIONS, EXAMPLE_HOUSE, LEGACY_LIVING, MDI_OPTION } from './schema.js';
 import { validate, detect, getPath, setPath } from './detect.js';
 import { themeNames } from '../i18n/editor-de.js';
 import { GERMAN } from '../locale.js';
 import { ED, t } from '../strings.js';
 import { normalise, entitiesIn, DEFAULT_CONFIG } from '../config.js';
 import { PAGES } from '../core.js';
-import { esc } from '../util.js';
+import { esc, isMdiIcon } from '../util.js';
 import { HA } from '../theme/fixed.js';
 import { THEMES, DEFAULT_THEME, themeTokens } from '../theme/themes.js';
 import { ROLE, CLASSIC_PAGE } from '../theme/tokens.js';
@@ -126,6 +126,47 @@ function clean(o, keepEmpty) {
     out[k] = v;
   });
   return keepEmpty || Object.keys(out).length ? out : {};
+}
+
+// Keep the picker mode and its temporary value local to ha-form. A saved
+// dashboard still has one field, e.g. icon: coffee or icon: mdi:coffee-maker.
+const pickerName = f => '__mdi_' + f.name;
+function setupFields(host, form, fields, data, label, help) {
+  const icons = fields.filter(f => f.mdi);
+  const isPicker = sc => icons.some(f => pickerName(f) === sc.name);
+  form.computeLabel = sc => isPicker(sc) ? ED.mdi_label : label(sc);
+  form.computeHelper = sc => isPicker(sc) ? ED.mdi_help : help(sc);
+  const schema = values => fields.flatMap(f => {
+    const { name, selector, required } = f;
+    const entry = required === undefined ? { name, selector } : { name, selector, required };
+    if (!f.mdi || values[name] !== MDI_OPTION) return [entry];
+    return [entry, { name: pickerName(f), selector: { icon: {} }, required: false }];
+  });
+  for (const f of icons) {
+    if (!isMdiIcon(data[f.name])) continue;
+    data[pickerName(f)] = data[f.name];
+    data[f.name] = MDI_OPTION;
+  }
+  form.data = data;
+  form.schema = schema(data);
+  host.appendChild(form);
+  if (!icons.length) return values => { form.data = values; };
+
+  const warning = document.createElement('div');
+  warning.setAttribute('role', 'alert');
+  warning.className = 'hint';
+  warning.hidden = true;
+  warning.textContent = ED.mdi_invalid;
+  form.after(warning);
+  let previous = data;
+  return values => {
+    const changed = icons.some(f => (previous[f.name] === MDI_OPTION) !== (values[f.name] === MDI_OPTION));
+    for (const f of icons) if (values[f.name] !== MDI_OPTION) delete values[pickerName(f)];
+    warning.hidden = !icons.some(f => values[pickerName(f)] && !isMdiIcon(values[pickerName(f)]));
+    form.data = values;
+    if (changed) form.schema = schema(values);
+    previous = values;
+  };
 }
 
 export class OrielShellEditor extends HTMLElement {
@@ -346,18 +387,28 @@ export class OrielShellEditor extends HTMLElement {
       fields.forEach((f) => { const v = getPath(obj, f.name); if (v !== undefined) data[f.name] = f.name === 'presence' && f.multi && typeof v === 'string' ? [v] : f.csv && Array.isArray(v) ? v.join(', ') : f.media && typeof v === 'string' ? { media_content_id: v } : v; else if (dflt(f) !== undefined) data[f.name] = dflt(f); });
       const form = document.createElement('ha-form');
       form.hass = this._hass;
-      form.computeLabel = (sc) => this._label(sec, ctx, sc.name);
-      form.computeHelper = (sc) => { const f = fields.find((x) => x.name === sc.name); return sc.name === 'presence_minutes' ? ED.presence_delay_help : f && f.csv ? ED.csv_hint : ED[`help.${sec}.${ctx.replace(/\.\d+\./g, '.')}${sc.name}`] || undefined; };
-      form.data = data;
-      form.schema = fields.map(({ name, selector, required }) => required === undefined ? { name, selector } : { name, selector, required });
+      const syncForm = setupFields(host, form, fields, data,
+        sc => this._label(sec, ctx, sc.name),
+        sc => {
+          if (sc.name === 'presence_minutes') return ED.presence_delay_help;
+          if (fields.find(f => f.name === sc.name)?.csv) return ED.csv_hint;
+          return ED[`help.${sec}.${ctx.replace(/\.\d+\./g, '.')}${sc.name}`] || undefined;
+        });
       form.addEventListener('value-changed', (e) => {
         e.stopPropagation();
-        const v = e.detail.value || {}, target = objOf(true);
+        const v = { ...e.detail.value }, target = objOf(true);
         /* a field elsewhere shows only while one of these is true: draw again when one changes, so it comes or goes */
         const whens = SECTIONS.flatMap((s) => s.groups.flatMap((g) => (g.fields || []).filter((x) => x.when).map((x) => s.key + '.' + x.when)));
         const watched = fields.filter((f) => whens.includes(path.concat(f.name).join('.'))), was = watched.map((f) => getPath(target, f.name));
         fields.forEach((f) => {
           let nv = v[f.name];
+          if (f.mdi && nv === MDI_OPTION) {
+            nv = v[pickerName(f)];
+            // Entering search mode or cancelling it must not discard a preset.
+            if (nv && !isMdiIcon(nv)) return;
+            if (!nv && !isMdiIcon(getPath(target, f.name))) return;
+            if (!nv) nv = undefined;
+          }
           if (f.csv && typeof nv === 'string') nv = nv.split(',').map((x) => x.trim()).filter(Boolean).map((x) => (/^\d+$/.test(x) && /weekdays/.test(f.name) ? Number(x) : x));
           if (f.media && nv) nv = nv.media_content_id || undefined;
           if (Array.isArray(nv) && !nv.length) nv = undefined;
@@ -369,12 +420,12 @@ export class OrielShellEditor extends HTMLElement {
           if (nv !== undefined && nv === dflt(f) && getPath(target, f.name) === undefined) nv = undefined;
           setPath(target, f.name, nv);
         });
-        form.data = v;
+        syncForm(v);
         if (images) images.refresh();
         this._emit();
         if (watched.some((f, i) => getPath(target, f.name) !== was[i])) this._render();
       });
-      host.appendChild(form); this._forms.push(form);
+      this._forms.push(form);
       if (yaml.length) host.insertAdjacentHTML('beforeend', `<div class="hint">${esc(t('yaml_only', { f: yaml.map((n) => this._label(sec, ctx, n)).join(', ') }))}</div>`);
       const notes = document.createElement('div'); notes.className = 'notes'; host.appendChild(notes);
       this._notes.push({ el: notes, where: path.join('.'), sec, ctx, names: new Set(fields.map((f) => f.name)) });

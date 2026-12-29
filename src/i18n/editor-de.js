@@ -62,6 +62,7 @@ export const choices = {
   "up": "Aufwärts",
   "user": "Person",
   "vacuum": "Saugroboter",
+  "coffee": "Kaffeemaschine",
   "washer": "Waschmaschine",
   "win": "Fenster",
   "wind": "Wind",

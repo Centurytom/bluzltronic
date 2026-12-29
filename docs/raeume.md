@@ -28,7 +28,7 @@ Der Marketplace hält die automatische Sprachversion aktuell. Deutsch und Englis
 
 1. Sichere bei einer vorhandenen Oriel-Installation die bisherige JavaScript-Datei und die Kartenkonfiguration.
 2. Lade [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) herunter und speichere sie als `/config/www/oriel-rooms/oriel-de.js` auf dem Home-Assistant-System. Der Ordner `www` ist für statische Dateien gedacht. Lege dort keine Zugangsdaten ab.
-3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel-de.js?v=0.28.3`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da alle Ausgaben denselben Kartentyp registrieren.
+3. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls nötig, aktiviere im Profil den erweiterten Modus. Verwende als JavaScript-Modul `/local/oriel-rooms/oriel-de.js?v=0.29.0`. Bei einem Wechsel von Oriel ändere den vorhandenen Eintrag. Lade nur eine Oriel-Version, da alle Ausgaben denselben Kartentyp registrieren.
 4. Lade den Browser und das Wandtablet vollständig neu. Verwende für ein neues Dashboard eine Ansicht vom Typ **Panel** mit einer einzigen Karte **BLUZLTRONIC (Oriel)**. Bei einer vorhandenen Karte kannst du die Konfiguration beibehalten.
 
 Für den Rückweg stellst du die ursprüngliche Ressource wieder ein und lädst den Browser neu. Die Installation über den HACS-Eintrag des Originalprojekts enthält diese Erweiterung nicht.
@@ -38,6 +38,10 @@ Für den Rückweg stellst du die ursprüngliche Ressource wieder ein und lädst 
 Tippe auf **Räume** in der Seitenleiste oder in der unteren Leiste auf dem Handy. Der erste Eintrag **Übersicht** zeigt alle Räume nach Etage. Ein Raumname öffnet direkt die Detailseite. Über **Raumwahl** wechselst du den Raum. Das Symbol mit den vier Quadraten führt zurück zur Übersicht. Lange Listen lassen sich scrollen. Mit der Tastatur funktionieren Pfeiltasten, Eingabe und Escape.
 
 ![Raumwahl mit zwei Etagen](screenshots/room-menu.jpg)
+
+### Symbol für die Raumwahl
+
+Wähle unter **Räume** im jeweiligen Eintrag oder im **Hausplan** beim Raum ein **Symbol**. Du kannst eine Vorlage oder **Home Assistant (MDI)** verwenden. Beispielsweise zeigt `icon: mdi:coffee-maker` eine Kaffeemaschine in der Raumwahl. Der manuelle Raumeintrag hat Vorrang vor dem Hausplan und dem Bereichssymbol aus Home Assistant. Raumbilder und eigene Fotos bleiben erhalten.
 
 ## Automatisch erkannte Räume
 

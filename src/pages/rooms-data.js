@@ -66,7 +66,7 @@ export function resolveRooms(c, hass = {}) {
     const area = areas[areaId] || {}, floor = floors[area.floor_id];
     const room = map.get(key) || { key, areaId, name: area.name || areaId, floor: floor?.name || '',
       level: floor?.level, icon: area.icon, ...Object.fromEntries(Object.keys(domains).map(k => [k, []])) };
-    for (const k of ['name', 'floor', 'type', 'room_image', 'picture']) if (item[k]) room[k] = item[k];
+    for (const k of ['name', 'floor', 'type', 'icon', 'room_image', 'picture']) if (item[k]) room[k] = item[k];
     if (item.room_image && !item.picture) delete room.picture;
     if (item.picture && !item.room_image) delete room.room_image;
     if (item.hidden != null) room.hidden = item.hidden;
