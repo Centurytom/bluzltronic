@@ -124,6 +124,18 @@ def start():
     print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity"), flush=True)
 
 
+def enter_address(url):
+    tap("android.widget.EditText")
+    time.sleep(1)
+    shell("input", "text", url)
+    time.sleep(0.8)
+    entry = find("android.widget.EditText")
+    assert entry.get("text") == url, entry.get("text")
+    if "mInputShown=true" in shell("dumpsys", "input_method"):
+        shell("input", "keyevent", "KEYCODE_BACK")
+    tap("Dashboard öffnen   →")
+
+
 def check_load():
     if not ready.wait(45):
         raise AssertionError("Local dashboard did not start in WebView")
@@ -150,16 +162,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
             shell("input", "swipe", "180", "1650", "180", "700", "450")
             find(CREDIT)
         print("Settings credit and default-off switch verified.", flush=True)
-        tap("android.widget.EditText")
-        time.sleep(1)
-        shell("input", "text", URL)
-        time.sleep(0.8)
-        entry = find("android.widget.EditText")
-        print("Entered local test URL:",entry.get("text"),flush=True)
-        assert entry.get("text") == URL
-        if "mInputShown=true" in shell("dumpsys", "input_method"):
-            shell("input", "keyevent", "KEYCODE_BACK")
-        tap("Dashboard öffnen   →")
+        enter_address(URL)
         tap("Lokal öffnen")
         assert launch.wait(35)
         find("Dashboard wird geladen")
@@ -176,9 +179,10 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         tap("Menü schließen")
         check_display(True)
         assert not ready.is_set(), "Toggling the display reloaded the page"
-        shell("input", "keyevent", "KEYCODE_HOME")
-        check_display(False)
-        print("Always on Display enabled live and released on Home.", flush=True)
+        print("Always on Display enabled without reloading.", flush=True)
+
+        # Restart from the foreground. A pending launcher transition after
+        # KEYCODE_HOME can take focus back from a freshly started activity.
         shell("am", "force-stop", PACKAGE)
         start()
         check_load()
@@ -223,23 +227,28 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         # Only a successfully parsed address can reach the WebView error screen.
         secure = "https://panel.haus.invalid:8123/dashboard-demo/wohnzimmer"
         tap("Löschen")
-        tap("android.widget.EditText")
-        time.sleep(1)
-        shell("input", "text", secure)
-        time.sleep(0.8)
-        entry = find("android.widget.EditText")
-        assert entry.get("text") == secure, entry.get("text")
-        if "mInputShown=true" in shell("dumpsys", "input_method"):
-            shell("input", "keyevent", "KEYCODE_BACK")
-        tap("Dashboard öffnen   →")
+        enter_address(secure)
         find("Erneut versuchen", wait=55)
         check_display(False)
         tap("Adresse ändern")
         assert find("android.widget.EditText").get("text") == secure
         print("HTTPS address with port 8123 and nested path accepted and saved intact.")
+
+        # Verify background behavior separately, after returning to a live dashboard.
+        ready.clear()
+        tap("Löschen")
+        enter_address(URL)
+        tap("Lokal öffnen")
+        check_load()
+        check_display(True)
+        shell("input", "keyevent", "KEYCODE_HOME")
+        check_display(False)
+        print("System released the display on Home.", flush=True)
     except Exception:
         print(adb("logcat", "-d", "-b", "crash", "-t", "40"))
-        for line in shell("dumpsys", "window", "windows").splitlines():
+        print(adb("logcat", "-d", "-b", "events", "-t", "100", "wm_resume_activity:I",
+                  "wm_pause_activity:I", "wm_finish_activity:I", "wm_task_moved:I", "*:S"))
+        for line in shell("dumpsys", "window", "displays").splitlines():
             if "mCurrentFocus" in line or "mFocusedApp" in line:
                 print(line)
         print(adb("exec-out", "uiautomator", "dump", "/dev/tty")[:2200])
