@@ -2,11 +2,21 @@
 
 Die App für Android ab 8.0 öffnet dein Home-Assistant-Dashboard ohne separate Browser-App. Auf dem Startbildschirm erkennst du sie am B.
 
-**[BLUZLTRONIC.apk herunterladen · 0.2.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.2.0)
+**[BLUZLTRONIC.apk herunterladen · 0.3.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.3.0/BLUZLTRONIC.apk)** · [Prüfsumme](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.3.0/BLUZLTRONIC.apk.sha256) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.3.0)
 
 ![BLUZLTRONIC für Android mit Einrichtung, Home-Assistant-Anmeldung und Energieansicht im Vollbild mit Beispieldaten](vorschau.jpg)
 
-## Neu in 0.2.0
+## Always on Display ab Version 0.3.0
+
+Öffne über die Android-Zurück-Geste das App-Menü, schalte **Always on Display** ein und kehre zum Dashboard zurück. Du findest denselben Schalter auch in der Einrichtung unter **Beim Start direkt öffnen**. Die Auswahl wird sofort auf dem Gerät gespeichert und bleibt nach einem Neustart erhalten. Beim ersten Start ist sie ausgeschaltet.
+
+- Bei sichtbarem Dashboard bleibt der Bildschirm auch ohne Berührung an. Du kannst dein Gerät weiterhin mit der Ein/Aus-Taste sperren.
+- Im Hintergrund, in den App-Menüs, bei der Anmeldung, auf dem Ladebildschirm und in der Fehleransicht gilt wieder die normale Abschaltzeit. Die App verändert weder die Android-Einstellungen noch den Sperrbildschirm.
+- Ein dauerhaft leuchtendes Display verbraucht mehr Strom. Für ein Wandtablet empfiehlt sich eine reduzierte Helligkeit. Schalte die Funktion im App-Menü wieder aus, wenn du sie nicht mehr brauchst.
+
+Unten in den Einstellungen steht der Hinweis „Powered by Erna Nikolig Enterprises“.
+
+## Vollbild und Anmeldung
 
 - Das B bleibt beim Laden sichtbar. Bei einem Verbindungsfehler kannst du die Adresse korrigieren oder den Ladevorgang wiederholen.
 - Android blendet die Status- und Navigationsleiste aus. Mit einer Wischgeste vom Rand kannst du die Systemleisten kurz einblenden.
@@ -21,7 +31,7 @@ Die Android-Pakete sind unabhängig von der Dashboard-Version. Im [Bereich für 
 2. Öffne die APK und bestätige die Installation. Falls Android dafür eine Berechtigung verlangt, erlaube die Installation nur der verwendeten App und entziehe ihr die Berechtigung anschließend wieder.
 3. Starte **BLUZLTRONIC**. Das Dashboard muss bereits auf deinem Server eingerichtet sein.
 
-**Wechsel von 0.1.0 oder 0.1.1 auf 0.2.0** – Die Vorschauversionen sind mit unterschiedlichen Schlüsseln signiert. Sichere die Dashboard-URL und deinstalliere die vorige App vor der Installation von 0.2.0. Die lokalen Einstellungen und die Sitzung gehen beim Deinstallieren verloren. Deine Home-Assistant-Konfiguration bleibt erhalten.
+**Wechsel von einer früheren Vorschau auf 0.3.0** – Sichere zuerst die Dashboard-Adresse. Wegen der unterschiedlichen Signaturschlüssel musst du die alte App deinstallieren, bevor du die neue APK installierst. Dabei gehen die lokalen Einstellungen und die Sitzung verloren. Gib anschließend die Adresse wieder ein und melde dich erneut an. Deine Home-Assistant-Konfiguration bleibt erhalten.
 
 ## Bedienung
 
@@ -35,7 +45,7 @@ Die Android-Pakete sind unabhängig von der Dashboard-Version. Im [Bereich für 
 
 Einrichtung, App-Menü und Fehleransicht sind Android-Ansichten. Das Dashboard stammt vom eingetragenen Server und wird in Android WebView dargestellt. Es wird keine externe Browser-App gestartet. Der Server muss erreichbar sein. Das Dashboard muss dort bereits eingerichtet sein. Die Anpassungen für das Vollbild gelten nur innerhalb der App. Die Dashboard-Konfiguration auf dem Server und die Ansicht im Browser bleiben unverändert.
 
-Die App speichert die Dashboard-URL und den Direktstart lokal. Das Anmeldeformular des eingetragenen Servers erscheint in derselben WebView wie das Dashboard. Die App liest die Passwortfelder nicht aus und speichert kein Passwort in ihren Einstellungen. Cookies und Webspeicher können die Sitzung erhalten. App-Daten löschen entfernt auch die lokalen Einstellungen. Zugangsdaten und Authentifizierungstoken gehören nicht in die URL.
+Die App speichert die Dashboard-URL und die Einstellungen für Direktstart und Always on Display lokal. Das Anmeldeformular des eingetragenen Servers erscheint in derselben WebView wie das Dashboard. Die App liest die Passwortfelder nicht aus und speichert kein Passwort in ihren Einstellungen. Cookies und Webspeicher können die Sitzung erhalten. App-Daten löschen entfernt auch die lokalen Einstellungen. Zugangsdaten und Authentifizierungstoken gehören nicht in die URL.
 
 HTTPS wird empfohlen. Für private IPv4-Adressen und Namen unter `.local` ist HTTP nach Bestätigung vorgesehen. HTTP ist unverschlüsselt. Ungültige TLS-Zertifikate werden nicht akzeptiert. Weiterleitungen im Hauptfenster sind auf das konfigurierte Protokoll, den Host und den Port begrenzt. Eine Anmeldung über eine andere Domain, etwa einen externen Identitätsanbieter, ist in diesem Entwurf nicht vorgesehen.
 
@@ -47,7 +57,7 @@ Für einen festen Signaturschlüssel verwendet der Workflow die GitHub-Secrets `
 
 ## Lokaler Build und Test
 
-Der [Installationstest](https://github.com/Centurytom/bluzltronic/actions/workflows/android-test.yml) prüft das veröffentlichte Paket mit einem lokalen Testserver im Android-Emulator. Ein Test auf einem echten Gerät mit deiner Home-Assistant-Installation steht noch aus. Private Signaturschlüssel gehören nicht ins Repository. Der Projektordner ist ein Gradle-Projekt ohne mitgelieferten Gradle Wrapper.
+Der [Installationstest](https://github.com/Centurytom/bluzltronic/actions/workflows/android-test.yml) prüft das veröffentlichte Paket mit einem lokalen Testserver im Android-Emulator. Er prüft auch den Hinweis in den Einstellungen, beide Schalter für Always on Display und die Bildschirmfreigabe beim Wechsel in den Hintergrund. Ein Test auf einem echten Gerät mit deiner Home-Assistant-Installation steht noch aus. Private Signaturschlüssel gehören nicht ins Repository. Der Projektordner ist ein Gradle-Projekt ohne mitgelieferten Gradle Wrapper.
 
 Für den ersten Build sind JDK 17, Gradle 8.11.1, Android SDK Platform 36 und die Build-Tools für das Android Gradle Plugin 8.10.1 vorgesehen. Den Android-SDK-Pfad über `ANDROID_HOME` oder die lokale Android-Studio-Konfiguration setzen. Im Projektverzeichnis ausführen.
 

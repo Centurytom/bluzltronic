@@ -18,7 +18,7 @@ final class DashboardSurface extends FrameLayout {
     private final View header, cover;
     private final DashboardUrl server;
     private final String layout;
-    private boolean requestLogin, checking, detached;
+    private boolean requestLogin, checking, detached, keepScreenAllowed;
     private long navigation;
     private final Runnable timeout = () -> reveal(navigation);
 
@@ -71,12 +71,24 @@ final class DashboardSurface extends FrameLayout {
 
     boolean signingIn() { return header.getVisibility() == VISIBLE; }
 
+    // Only the visible dashboard may prevent an idle timeout. No wake lock,
+    // device-wide setting or override of the Android lock screen is needed.
+    void allowKeepScreenOn(boolean allowed) {
+        keepScreenAllowed = allowed;
+        updateDisplay();
+    }
+
+    private void updateDisplay() {
+        setKeepScreenOn(keepScreenAllowed && !detached && !signingIn() && cover.getVisibility() == GONE);
+    }
+
     void start(String address) {
         navigation++;
         checking = false;
         if (loginPage(address)) requestLogin = false;
         header.setVisibility(requestLogin || loginPage(address) ? VISIBLE : GONE);
         cover.setVisibility(VISIBLE);
+        updateDisplay();
         removeCallbacks(timeout);
         postDelayed(timeout,20000);
     }
@@ -92,6 +104,7 @@ final class DashboardSurface extends FrameLayout {
             // Never run the dashboard layout script on an authorization page.
             requestLogin = false;
             header.setVisibility(VISIBLE);
+            updateDisplay();
             ready(navigation);
         } else {
             inspect(navigation);
@@ -124,10 +137,12 @@ final class DashboardSurface extends FrameLayout {
         if (detached || id != navigation) return;
         removeCallbacks(timeout);
         cover.setVisibility(GONE);
+        updateDisplay();
     }
 
     void detach() {
         detached = true;
+        updateDisplay();
         removeCallbacks(timeout);
         ((FrameLayout)web.getParent()).removeView(web);
     }

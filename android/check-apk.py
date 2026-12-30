@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 
 PACKAGE = "at.blutzltronic.dashboard"
 URL = "http://10.0.2.2:8123/dashboard-demo/wohnung"
+DISPLAY = "Always on Display"
+CREDIT = "Powered by Erna Nikolig Enterprises"
 ready = threading.Event()
 login = threading.Event()
 resume = threading.Event()
@@ -95,6 +97,28 @@ def tap_node(node):
     shell("input", "tap", str((x1+x2)//2), str((y1+y2)//2))
 
 
+def check_display(expected):
+    # Ask WindowManager which app currently holds the screen, independent
+    # of whether this emulator is charging or has a long idle timeout.
+    end = time.monotonic() + 10
+    holders = []
+    while time.monotonic() < end:
+        dump = shell("dumpsys", "window", "displays")
+        if "mHoldScreenWindow=" not in dump:
+            dump = shell("dumpsys", "window")
+        holders = re.findall(r"mHoldScreenWindow=([^\n]*)", dump)
+        if holders and any(PACKAGE in window for window in holders) == expected:
+            return
+        time.sleep(0.35)
+    raise AssertionError(f"Expected dashboard to hold screen: {expected}. Windows: {holders}")
+
+
+def display_toggle(enabled):
+    switch = find(DISPLAY)
+    assert switch.get("checked") == str(enabled).lower(), switch.attrib
+    return switch
+
+
 def start():
     ready.clear()
     print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity"), flush=True)
@@ -118,6 +142,14 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
     try:
         start()
         assert find("BLUZLTRONIC").get("text") == "BLUZLTRONIC"
+        display_toggle(False)
+        try:
+            find(CREDIT, wait=6)
+        except AssertionError:
+            # The footer is below the fold on smaller displays.
+            shell("input", "swipe", "180", "1650", "180", "700", "450")
+            find(CREDIT)
+        print("Settings credit and default-off switch verified.", flush=True)
         tap("android.widget.EditText")
         time.sleep(1)
         shell("input", "text", URL)
@@ -133,11 +165,30 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         find("Dashboard wird geladen")
         release.set()
         check_load()
+        check_display(False)
+
+        # Change the option immediately from the menu, without reloading.
+        ready.clear()
+        shell("input", "keyevent", "KEYCODE_BACK")
+        tap_node(display_toggle(False))
+        display_toggle(True)
+        check_display(False)
+        tap("Menü schließen")
+        check_display(True)
+        assert not ready.is_set(), "Toggling the display reloaded the page"
+        shell("input", "keyevent", "KEYCODE_HOME")
+        check_display(False)
+        print("Always on Display enabled live and released on Home.", flush=True)
         shell("am", "force-stop", PACKAGE)
         start()
         check_load()
+        check_display(True)
         shell("input", "keyevent", "KEYCODE_BACK")
+        display_toggle(True)
+        check_display(False)
         tap("Adresse ändern")
+        display_toggle(True)
+        check_display(False)
         assert find("android.widget.EditText").get("text") == URL
         print("Restart, Android Back, app menu and saved URL verified.", flush=True)
 
@@ -146,14 +197,26 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         ready.clear()
         tap("Bei Home Assistant anmelden")
         find("Home Assistant · Anmeldung")
+        check_display(False)
         find(URL)
         find("Ändern")
         assert int(re.findall(r"\d+", find("android.webkit.WebView").get("bounds"))[1]) > 0
         login.clear()
         resume.set()
         check_load()
+        check_display(True)
+        shell("input", "keyevent", "KEYCODE_BACK")
+        tap_node(display_toggle(True))
+        display_toggle(False)
+        tap("Menü schließen")
+        find("android.webkit.WebView")
+        check_display(False)
         shell("input", "keyevent", "KEYCODE_BACK")
         tap("Adresse ändern")
+        tap_node(display_toggle(False))
+        display_toggle(True)
+        check_display(False)
+        print("Persistence, login, disabling and settings switch verified.", flush=True)
         print("Inline sign-in, return to fullscreen and Back menu verified.", flush=True)
 
         # A reserved, non-resolving host separates URL validation from network errors.
@@ -170,6 +233,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
             shell("input", "keyevent", "KEYCODE_BACK")
         tap("Dashboard öffnen   →")
         find("Erneut versuchen", wait=55)
+        check_display(False)
         tap("Adresse ändern")
         assert find("android.widget.EditText").get("text") == secure
         print("HTTPS address with port 8123 and nested path accepted and saved intact.")

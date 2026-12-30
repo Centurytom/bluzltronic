@@ -35,13 +35,13 @@ Wie schaltest du vom Sofa aus das Licht im Flur aus? Das Video zeigt die Raumste
 
 ## Android-APK · BLUZLTRONIC
 
-Ab Android 8.0 öffnet das B auf dem Startbildschirm dein Dashboard im Vollbild. Gib bei der Einrichtung die vollständige URL ein und tippe direkt darunter auf **Bei Home Assistant anmelden**. Mit **Beim Start direkt öffnen** gelangst du künftig sofort zum Dashboard. Über die Android-Zurück-Geste erreichst du die Einstellungen. Du brauchst weder eine separate Browser-App noch die Home-Assistant-App.
+Ab Android 8.0 öffnet das B auf dem Startbildschirm dein Dashboard im Vollbild. Gib bei der Einrichtung die vollständige URL ein und tippe direkt darunter auf **Bei Home Assistant anmelden**. Mit **Beim Start direkt öffnen** gelangst du künftig sofort zum Dashboard. Über die Android-Zurück-Geste erreichst du das App-Menü. Dort und in den Einstellungen kannst du **Always on Display** einschalten. Das Display bleibt dann bei sichtbarem Dashboard an. Du brauchst weder eine separate Browser-App noch die Home-Assistant-App.
 
-**[BLUZLTRONIC.apk herunterladen · 0.2.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk)** · [Installation](android/README.md) · [Android-Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.2.0) · [SHA-256](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.2.0/BLUZLTRONIC.apk.sha256)
+**[BLUZLTRONIC.apk herunterladen · 0.3.0](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.3.0/BLUZLTRONIC.apk)** · [Installation](android/README.md) · [Android-Release](https://github.com/Centurytom/bluzltronic/releases/tag/android-v0.3.0) · [SHA-256](https://github.com/Centurytom/bluzltronic/releases/download/android-v0.3.0/BLUZLTRONIC.apk.sha256)
 
 ![BLUZLTRONIC für Android mit Einrichtung, Home-Assistant-Anmeldung und Energieansicht im Vollbild mit Beispieldaten](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/android/vorschau.jpg)
 
-**Wechsel auf 0.2.0** – Sichere zuerst die Dashboard-Adresse. Die Vorschau hat eine neue Signatur. Deinstalliere die alte App, installiere die neue APK und melde dich erneut an. Deine Home-Assistant-Konfiguration bleibt erhalten.
+**Wechsel auf 0.3.0** – Sichere zuerst die Dashboard-Adresse. Die neue Signatur erfordert eine Neuinstallation. Dabei gehen die lokalen App-Einstellungen und die Sitzung verloren. Melde dich anschließend erneut an. Deine Home-Assistant-Konfiguration bleibt erhalten.
 
 ## Deutsch oder Englisch wählen
 

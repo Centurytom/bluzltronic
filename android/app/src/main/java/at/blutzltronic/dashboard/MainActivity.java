@@ -31,6 +31,7 @@ import java.io.ByteArrayInputStream;
 
 public final class MainActivity extends Activity {
     private static final String URL = "dashboard", DIRECT = "direct";
+    private static final String ALWAYS_ON = "always_on_display";
     private SharedPreferences prefs;
     private FrameLayout root;
     private DashboardUi ui;
@@ -39,7 +40,7 @@ public final class MainActivity extends Activity {
     private boolean keyboard;
     private DashboardUrl target;
     private View overlay;
-    private boolean editing;
+    private boolean editing, resumed;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -122,6 +123,17 @@ public final class MainActivity extends Activity {
         } else finish();
     }
 
+    boolean alwaysOn() { return prefs.getBoolean(ALWAYS_ON, false); }
+
+    void setAlwaysOn(boolean enabled) {
+        prefs.edit().putBoolean(ALWAYS_ON, enabled).apply();
+        syncDisplay();
+    }
+
+    private void syncDisplay() {
+        if (surface != null) surface.allowKeepScreenOn(resumed && overlay == null && alwaysOn());
+    }
+
     private void dismissOverlay() {
         if (overlay != null) {
             InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -134,6 +146,7 @@ public final class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 31) dashboard.setRenderEffect(null);
         }
         editing = false;
+        syncDisplay();
     }
 
     private void setup() {
@@ -142,6 +155,7 @@ public final class MainActivity extends Activity {
         if (dashboard != null) dashboard.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         overlay = ui.settings(target == null ? "" : target.url, prefs.getBoolean(DIRECT, true));
         root.addView(overlay);
+        syncDisplay();
     }
 
     void save(DashboardUrl url, boolean direct, boolean signIn) {
@@ -165,6 +179,7 @@ public final class MainActivity extends Activity {
             RenderEffect.createBlurEffect(ui.dp(5), ui.dp(5), Shader.TileMode.CLAMP));
         overlay = ui.menu(target.authority, this::dismissOverlay, this::setup, this::open, this::finish);
         root.addView(overlay);
+        syncDisplay();
     }
 
     private void discard() {
@@ -202,6 +217,7 @@ public final class MainActivity extends Activity {
         final DashboardSurface page = new DashboardSurface(this,ui,web,server,signIn,this::setup);
         surface = page;
         root.addView(page);
+        syncDisplay();
         root.requestApplyInsets();
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
@@ -266,6 +282,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        syncDisplay();
         if (dashboard != null) {
             dashboard.onPause();
             CookieManager.getInstance().flush();
@@ -275,6 +293,8 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
+        syncDisplay();
         if (dashboard != null) dashboard.onResume();
     }
 

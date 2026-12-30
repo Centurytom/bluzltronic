@@ -112,6 +112,27 @@ final class DashboardUi {
         return scroll;
     }
 
+    private Switch toggle(String label, boolean checked) {
+        Switch control=new Switch(a);
+        control.setText(label);
+        control.setTypeface(type);
+        control.setTextSize(16);
+        control.setTextColor(LIGHT);
+        control.setSwitchPadding(dp(9));
+        control.setChecked(checked);
+        control.setMinHeight(dp(48));
+        int[][] states={{android.R.attr.state_checked},{}};
+        control.setTrackTintList(new ColorStateList(states,new int[]{PEACH,0xff74667c}));
+        control.setThumbTintList(new ColorStateList(states,new int[]{0xff522d41,LIGHT}));
+        return control;
+    }
+
+    private Switch displayToggle() {
+        Switch control=toggle("Always on Display",a.alwaysOn());
+        control.setOnCheckedChangeListener((button,checked)->a.setAlwaysOn(checked));
+        return control;
+    }
+
     View settings(String saved,boolean direct) {
         LinearLayout body=box(false);
         int size=Math.min(dp(120),Math.max(dp(72),a.getResources().getDisplayMetrics().heightPixels/7));
@@ -155,7 +176,7 @@ final class DashboardUi {
         url.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_link,0,0,0);
         url.setCompoundDrawablePadding(dp(9));
         add(card,url,12);
-        Switch automatic=new Switch(a);
+        Switch automatic=toggle("Beim Start direkt öffnen",direct);
         java.util.function.Consumer<Boolean> connect=signIn->{
             String value=DashboardUrl.cleanEntry(url.getText().toString());
             DashboardUrl parsed=DashboardUrl.parse(value);
@@ -209,28 +230,20 @@ final class DashboardUi {
         flex(tools,clear);
         add(card,tools,9);
 
-        automatic.setText("Beim Start direkt öffnen");
-        automatic.setTypeface(type);
-        automatic.setTextSize(16);
-        automatic.setTextColor(LIGHT);
-        automatic.setSwitchPadding(dp(9));
-        automatic.setChecked(direct);
-        automatic.setMinHeight(dp(61));
-        int[][] states={{android.R.attr.state_checked},{}};
-        automatic.setTrackTintList(new ColorStateList(states,new int[]{PEACH,0xff74667c}));
-        automatic.setThumbTintList(new ColorStateList(states,new int[]{0xff522d41,LIGHT}));
-        add(card,automatic,0);
+        add(card,automatic,4);
+        add(card,displayToggle(),0);
         Runnable open=()->connect.accept(false);
         url.setOnEditorActionListener((v,id,e)->{
             if (id!=EditorInfo.IME_ACTION_GO) return false;
             open.run();
             return true;
         });
-        add(card,button("Dashboard öffnen   →",true,open),0);
+        add(card,button("Dashboard öffnen   →",true,open),7);
         TextView hint=text("Adresse nur auf diesem Gerät",13,MUTED,true);
         hint.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_lock,0,0,0);
         hint.setCompoundDrawablePadding(dp(7));
-        add(body,hint,WRAP,WRAP,21);
+        add(body,hint,WRAP,WRAP,17);
+        add(body,text("Powered by Erna Nikolig Enterprises",12,0xffbfafc8,true),9);
         return page(body);
     }
 
@@ -309,6 +322,8 @@ final class DashboardUi {
         pad(close,0,0);
         add(brand,close,dp(48),dp(48),0);
         add(sheet,brand,20);
+        add(sheet,displayToggle(),14);
+        add(sheet,text("Das Display bleibt an, solange das Dashboard sichtbar ist. Das erhöht den Stromverbrauch.",14,MUTED,false),0);
         for(int i=0;i<3;i++) {
             TextView link=button(new String[]{"Adresse ändern","Dashboard neu laden","App schließen"}[i],
                 false,new Runnable[]{edit,reload,quit}[i]);
@@ -317,7 +332,7 @@ final class DashboardUi {
             link.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 new int[]{R.drawable.ic_edit,R.drawable.ic_refresh,R.drawable.ic_power}[i],0,R.drawable.ic_next,0);
             link.setCompoundDrawablePadding(dp(12));
-            add(sheet,link,i==0?21:4);
+            add(sheet,link,i==0?16:4);
         }
         add(sheet,button("Zum Dashboard   →",true,dismiss),20);
         scroll.addView(sheet,new ScrollView.LayoutParams(ALL,WRAP));

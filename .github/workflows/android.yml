@@ -98,9 +98,15 @@ jobs:
             echo "Release already exists. The new build is available as a workflow artifact."
             exit 0
           fi
-          echo "BLUZLTRONIC für Android ab 8.0. Die URL deines Dashboards wird beim ersten Start hinterlegt. Unter der Dashboard-Adresse öffnet „Bei Home Assistant anmelden“ die Anmeldung deines Servers. Die App startet mit dem B und zeigt das Dashboard im Vollbild. Über die Zurück-Geste erreichst du das App-Menü." > notes.md
+          cat > notes.md <<'NOTES'
+          BLUZLTRONIC für Android ab 8.0
+
+          **Always on Display** hält den Bildschirm bei sichtbarem Dashboard an. Aktiviere den Schalter in den Einstellungen oder über die Android-Zurück-Geste im App-Menü. Er ist zunächst ausgeschaltet. Die App merkt sich die Auswahl auf deinem Gerät. Im Hintergrund gilt die normale Abschaltzeit.
+
+          [Einrichtung und Installation](https://github.com/Centurytom/bluzltronic/blob/main/android/README.md)
+          NOTES
           if [[ "$PREVIEW" == true ]]; then
-            printf '\nVorschau mit einmaliger Signatur. Bei einem Wechsel des Signaturschlüssels ist eine Neuinstallation nötig. Dabei gehen die lokale App-Konfiguration und Anmeldung verloren.\n' >> notes.md
+            printf '\nVorschau mit einmaliger Signatur. Sichere zuerst deine Dashboard-Adresse. Für den Wechsel von einer früheren Vorschau musst du die alte App deinstallieren. Dabei gehen die lokalen Einstellungen und die Sitzung verloren. Melde dich anschließend erneut an.\n' >> notes.md
           fi
           gh release create "$tag" output/BLUZLTRONIC.apk output/BLUZLTRONIC.apk.sha256 \
             --target "$GITHUB_SHA" --title "BLUZLTRONIC für Android $VERSION" \
