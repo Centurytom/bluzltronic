@@ -121,7 +121,8 @@ def display_toggle(enabled):
 
 def start():
     ready.clear()
-    print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity"), flush=True)
+    print(shell("am", "start", "-W", "-a", "android.intent.action.MAIN",
+                "-c", "android.intent.category.LAUNCHER", "-n", PACKAGE + "/.MainActivity"), flush=True)
 
 
 def enter_address(url):
@@ -149,9 +150,26 @@ def check_load():
     print("WebView covers the whole display and executed JavaScript.", bounds, flush=True)
 
 
+def activity_log():
+    events = adb("logcat", "-d", "-b", "events", "wm_resume_activity:I", "wm_pause_activity:I",
+                 "wm_finish_activity:I", "wm_task_moved:I", "am_kill:I", "am_proc_died:I", "am_crash:I", "*:S")
+    for line in events.splitlines():
+        if PACKAGE in line or "wm_resume_activity" in line:
+            print(line[:280], flush=True)
+
+
 with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
+        # A fresh Pixel emulator still has first-boot tasks after sys.boot_completed.
+        # Let the launcher settle before testing the app's own lifecycle.
+        uptime = float(shell("cat", "/proc/uptime").split()[0])
+        if uptime < 110:
+            print("Waiting for first boot to settle. Uptime:", uptime, flush=True)
+            time.sleep(110 - uptime)
+            shell("input", "keyevent", "KEYCODE_WAKEUP")
+            shell("wm", "dismiss-keyguard")
+        activity_log()
         start()
         assert find("BLUZLTRONIC").get("text") == "BLUZLTRONIC"
         display_toggle(False)
@@ -181,8 +199,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         assert not ready.is_set(), "Toggling the display reloaded the page"
         print("Always on Display enabled without reloading.", flush=True)
 
-        # Restart from the foreground. A pending launcher transition after
-        # KEYCODE_HOME can take focus back from a freshly started activity.
+        # Test cold restart independently of switching to the home screen.
         shell("am", "force-stop", PACKAGE)
         start()
         check_load()
@@ -244,10 +261,11 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 8123), TestServer) as server:
         shell("input", "keyevent", "KEYCODE_HOME")
         check_display(False)
         print("System released the display on Home.", flush=True)
+        activity_log()
     except Exception:
         print(adb("logcat", "-d", "-b", "crash", "-t", "40"))
-        print(adb("logcat", "-d", "-b", "events", "-t", "100", "wm_resume_activity:I",
-                  "wm_pause_activity:I", "wm_finish_activity:I", "wm_task_moved:I", "*:S"))
+        activity_log()
+        print(shell("dumpsys", "activity", "exit-info", PACKAGE)[:2200])
         for line in shell("dumpsys", "window", "displays").splitlines():
             if "mCurrentFocus" in line or "mFocusedApp" in line:
                 print(line)
