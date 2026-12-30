@@ -53,9 +53,9 @@ Dashboard und Editor wechseln gemeinsam die Sprache. Lade nach einer Änderung d
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.0` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.0` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.0` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.1` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.1` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.1` |
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -213,7 +213,7 @@ Keep just one resource for `custom:oriel-shell`. If migrating from upstream Orie
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.29.0`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.29.1`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 <!-- ha-marketplace:exclude-end -->
 

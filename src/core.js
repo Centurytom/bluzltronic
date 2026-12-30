@@ -3,6 +3,7 @@
    Pages register themselves with registerPage(); a page shows in the rail only when it is configured. */
 import { language, fixed, decimal, GERMAN } from './locale.js';
 import { VERSION } from './version.js';
+import { applianceStatus } from './appliance.js';
 import { S, t, roomLabel } from './strings.js';
 import { normalise, hasEntities, CAMERA_CLOSE_MAX_SECONDS } from './config.js';
 import { clamp, cap, tidy, hm, hhmm, bad, isEnt, esc, el, icon, parseHistory, energySummary } from './util.js';
@@ -142,7 +143,7 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible,input:focus-vis
 .ap .r{display:flex;justify-content:space-between;align-items:center} .ap .ic{width:20px;height:20px}
 .ap .nm{font-size:12.5px;color:rgb(var(--oriel-ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ap .st{line-height:1.3;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ap.run{background:rgba(var(--oriel-glass),.62);color:rgb(var(--oriel-ink));box-shadow:0 0 0 1.5px var(--c),0 0 18px 2px var(--c)}
-.ap.run .st{color:rgb(var(--oriel-ink))} .ap i{width:7px;height:7px;border-radius:50%;background:var(--c);display:none} .ap.run i{display:block}
+.ap.run .st{color:rgb(var(--oriel-ink))} .ap i{width:7px;height:7px;border-radius:50%;background:var(--c);display:none} .ap.run i,.ap.ready i{display:block}
 .ap.warn .st{color:rgb(var(--oriel-bad));font-weight:500}
 .fr{height:38px;border-radius:16px;background:rgba(var(--oriel-glass),.28);border:1px solid rgba(var(--oriel-glass),.5);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:13px;cursor:pointer}
 .fr small{color:rgba(var(--oriel-ink),var(--oriel-soft,.62));margin-left:auto;font-size:12px} .fr .ic{width:20px;height:20px}
@@ -225,7 +226,7 @@ function loadFont() {
   document.head.appendChild(s);
 }
 
-const APPLIANCE_DEFAULTS = { icon: 'washer', colour: LIGHT.appliance, kind: 'machine', run_states: ['run', 'running'], pause_states: ['pause', 'paused'], burners: [] };
+const APPLIANCE_DEFAULTS = { icon: 'washer', colour: LIGHT.appliance, kind: 'machine', burners: [] };
 
 export class OrielShell extends HTMLElement {
   setConfig(config) {
@@ -765,18 +766,14 @@ export class OrielShell extends HTMLElement {
       return { run: false, text: S.idle };
     }
     if (isEnt(a.door) && this.sv(a.door) === 'on') return { run: false, text: S.door_open, warn: true };
-    const run = a.run_states || [], pause = a.pause_states || [];
-    if (run.includes(s) || pause.includes(s)) {
-      const paused = pause.includes(s);
-      let text = paused ? S.paused : S.running;
-      if (isEnt(a.temperature) && isEnt(a.setpoint) && !paused) {
-        const tt = parseFloat(this.sv(a.temperature)), sp = parseFloat(this.sv(a.setpoint));
-        if (tt > 0 && sp > 0) text = `${Math.round(tt)}°→${Math.round(sp)}°`;
-      }
-      if (text === S.running || text === S.paused) { const f = isEnt(a.finish) ? hhmm(this.sv(a.finish)) : ''; if (f && !paused) text = t('finish_at', { t: f }); }
-      return { run: true, text };
+    const status = applianceStatus(a, this.st(a.state), this._h);
+    if (!status.run || status.paused) return status;
+    if (isEnt(a.temperature) && isEnt(a.setpoint)) {
+      const tt = parseFloat(this.sv(a.temperature)), sp = parseFloat(this.sv(a.setpoint));
+      if (tt > 0 && sp > 0) return { run: true, text: `${Math.round(tt)}°→${Math.round(sp)}°` };
     }
-    return { run: false, text: S.idle };
+    const finish = isEnt(a.finish) ? hhmm(this.sv(a.finish)) : '';
+    return finish ? { run: true, text: t('finish_at', { t: finish }) } : status;
   }
 
   /* ---------- Home energy card and history ---------- */
@@ -979,7 +976,13 @@ export class OrielShell extends HTMLElement {
     $('mot').classList.toggle('on', motion === true);
     this._lightEls.forEach(({ l, b }) => b.classList.toggle('on', this.sv(l.entity) === 'on'));
     this._renderHeat(); this._renderBoost();
-    this._apps.forEach(({ a, d, st }) => { const r = this._appState(a); d.classList.toggle('run', !!r.run); d.classList.toggle('warn', !!r.warn); st.textContent = r.text; });
+    this._apps.forEach(({ a, d, st }) => {
+      const r = this._appState(a);
+      d.classList.toggle('run', !!r.run);
+      d.classList.toggle('ready', !!r.ready);
+      d.classList.toggle('warn', !!r.warn);
+      st.textContent = st.title = r.text;
+    });
     const F = R.fridge, fo = this.sv(F.door) === 'on', ft = this.fmt(F.fridge_temp), fz = this.fmt(F.freezer_temp);
     $('fridge').classList.toggle('alert', fo);
     $('fridgeT').textContent = fo ? S.door_open : (ft.n !== '–' ? t('fridge_temps', { f: ft.n, z: fz.n }) : '–');

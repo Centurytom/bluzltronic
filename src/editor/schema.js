@@ -154,7 +154,7 @@ export const SECTIONS = [
           { key: 'room_panel.heating', label: (i) => i.name || i.entity, item: { fields: [txt('name'), ent('entity', 'climate'), num('step', 0.1, 5, 0.1)] } },
           {
             key: 'room_panel.appliances', label: (i) => i.name || i.state,
-            item: { fields: [txt('name'), icon('icon', ['washer', 'dryer', 'dish', 'oven', 'micro', 'cook', 'coffee', 'fridge', 'hood', 'heatp']), txt('colour'), sel('kind', ['machine', 'cooktop']), ent('state', 'sensor'), ent('finish', 'sensor', { dc: 'timestamp' }), csv('run_states'), csv('pause_states'), ent('door', 'binary_sensor'), ent('temperature', 'sensor'), ent('setpoint', 'sensor'), ents('burners', 'sensor'), ent('tap_script', 'script')] },
+            item: { fields: [txt('name'), icon('icon', ['washer', 'dryer', 'dish', 'oven', 'micro', 'cook', 'coffee', 'fridge', 'hood', 'heatp']), txt('colour'), sel('kind', ['machine', 'cooktop']), ent('state', ['sensor', 'binary_sensor', 'switch', 'input_boolean']), ent('finish', 'sensor', { dc: 'timestamp' }), csv('run_states'), csv('pause_states'), ent('door', 'binary_sensor'), ent('temperature', 'sensor'), ent('setpoint', 'sensor'), ents('burners', 'sensor'), ent('tap_script', 'script')] },
           },
         ],
       },

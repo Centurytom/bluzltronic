@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.29.1] - 2026-12-30
+
+- **Startseite → Raumsteuerung → Geräte** zeigt den aktuellen Gerätestatus auch bei Kaffeemaschinen. Bei „Bereit“ erscheint ein Punkt. Während des Aufheizens, der Zubereitung oder des Spülens leuchtet die Kachel.
+- Weitere Sensorwerte, Hinweise und Messwerte mit Einheit sind auch bei den zugeordneten Geräten in der Energieansicht sichtbar. Schalter, Binärsensoren und Eingabe-Helfer vom Typ `input_boolean` können den Status liefern.
+- [Gerätestatus einrichten](https://github.com/Centurytom/bluzltronic/blob/main/docs/deutsch.md#gerätestatus-in-der-raumsteuerung)
+
+**English** – Home and Energy display actual appliance states, including coffee machine readiness, brewing and maintenance messages. The status picker also accepts binary sensors, switches and input booleans.
+
 ## [0.29.0] - 2026-12-29
 
 - In den Symbolfeldern öffnet **Home Assistant (MDI)** die native Symbolsuche. Die bisherigen Vorlagen und gespeicherten Werte bleiben gültig.

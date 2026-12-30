@@ -131,6 +131,7 @@ const CSS = `
 #enCons .ap2 .ic{grid-row:1/3}
 #enCons .ap2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #enCons .ap2 small{font-size:12.5px;text-align:right;white-space:nowrap}
+#enCons .ap2 small.appState{max-width:15ch;overflow:clip;text-overflow:ellipsis}
 #enCons .ap2 small em{font-style:normal;color:rgba(var(--oriel-ink),var(--oriel-soft,.62));margin-left:6px}
 #enCons .ap2 .bar{grid-column:2/4;height:5px;border-radius:3px;background:rgba(var(--oriel-ink),.1);overflow:hidden}
 #enCons .ap2 .bar i{display:block;width:0;height:100%;border-radius:3px;background:${ENERGY.heat}}
@@ -493,7 +494,7 @@ const EnergyExt = {
     if (E.cons) this._enConsDraw();
     (E.rows || []).forEach((r) => {
       if (r.kind === 'hp') { const HP = c.consumers.heat_pump, kw = this._enKw(HP.power), kd = this.num(HP.today); r.s.innerHTML = (kw === null ? '–' : k2(kw) + ' kW') + (isEnt(HP.today) && kd !== null ? `<em>${esc(t('kwh_today', { v: fixed(kd, 1) }))}</em>` : ''); r.bar.classList.add('hide'); r.d.classList.toggle('run', kw !== null && kw > T); }
-      else if (r.kind === 'app') { const s = this._appState(r.a); r.s.textContent = s.text; r.bar.classList.add('hide'); r.d.classList.toggle('run', !!s.run); }
+      else if (r.kind === 'app') { const s = this._appState(r.a); r.s.classList.add('appState'); r.s.textContent = r.s.title = s.text; r.bar.classList.add('hide'); r.d.classList.toggle('run', !!s.run); }
     });
     this._enAllDraw();
     if (!E.consBusy && now.getTime() - E.consAt > 300000) this._enConsLoad();

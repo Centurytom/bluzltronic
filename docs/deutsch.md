@@ -10,13 +10,13 @@ Der [Marketplace oder HACS](raeume.md#installation) installiert die automatische
 
 ### Manuelle Installation
 
-Lade für Version 0.29.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Lade für Version 0.29.1 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.0` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.0` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.0` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.1` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.1` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.1` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
@@ -28,11 +28,21 @@ Lade für Version 0.29.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist
 type: custom:oriel-shell
 ```
 
-Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.29.0&lang=de` oder `&lang=en` festlegen.
+Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.29.1&lang=de` oder `&lang=en` festlegen.
 
 ![Energieansicht auf dem Tablet mit Beispieldaten](screenshots/energie-de.jpg)
 
 [Ansicht auf dem Smartphone](screenshots/energie-de-handy.jpg)
+
+## Gerätestatus in der Raumsteuerung
+
+Unter **Startseite → Raumsteuerung → Geräte** wählst du als **Statussensor** die Entität, die in Home Assistant den aktuellen Gerätestatus anzeigt. Bei einer DeLonghi-Kaffeemaschine ist das zum Beispiel „Gerätestatus“. Das Symbol kannst du frei wählen.
+
+- Bei **Bereit** erscheint ein farbiger Punkt. Während des Aufheizens, der Zubereitung oder des Spülens leuchtet die Kachel. Meldungen wie „Wassertank leer“ erscheinen ebenfalls in der Kachel.
+- Lass **Zustände für laufenden Betrieb** und **Zustände für Pause** für die automatische Erkennung leer. Eigene Listen wie `heating, brewing, rinsing` ersetzen die jeweilige Automatik. Verwende dafür die internen Werte aus **Entwicklerwerkzeuge → Zustände**.
+- Ein Schalter oder ein Binärsensor liefert seinen Ein-/Aus-Zustand. Ein Messsensor zeigt seinen Messwert mit Einheit. Aus einem Wattwert allein lässt sich die Phase der Maschine nicht ablesen.
+
+Die zugeordneten Geräte in der Energieansicht verwenden dieselbe Anzeige. Die Auswahl des Statussensors löst keinen Schaltvorgang aus.
 
 ## Symbole
 
