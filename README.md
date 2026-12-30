@@ -218,9 +218,7 @@ You need Home Assistant 2024.1 or newer, and a tablet or phone to show it on.
 
 <!-- ha-marketplace:exclude-start -->
 
-#**Windows 11** · [Desktop-Widgets auf Deutsch](windows/README.md) · [Desktop widgets in English](windows/README.en.md) · [Android](android/README.md)
-
-## Home Assistant Marketplace
+### Home Assistant Marketplace
 
 [Open BLUZLTRONIC in the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) or [use HACS on older versions](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin). Add `Centurytom/bluzltronic` as a dashboard, install it and reload the browser. Adding a custom repository requires an administrator and a GitHub connection. The Marketplace manages updates and registers the JavaScript module automatically unless you manage dashboard resources in YAML.
 
