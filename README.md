@@ -2,6 +2,8 @@
 
 **BLUZLTRONIC** ist ein Dashboard für Home Assistant auf Wandtablets und Smartphones. Dieser Fork erweitert [Oriel](https://github.com/abz2much/oriel) um eine **Raumübersicht nach Etagen**, eine **Raumwahl per Dropdown**, **13 wählbare Raumbilder** und eine **separate Steuerung für Klimaanlage und Heizung**. Deine bisherigen Oriel-Seiten, Farbthemen und Karteneinstellungen bleiben erhalten.
 
+**Windows 11** · [Desktop-Widgets auf Deutsch](windows/README.md) · [Desktop widgets in English](windows/README.en.md) · [Android](android/README.md)
+
 ## Home Assistant Marketplace
 
 <!-- ha-marketplace:exclude-start -->
@@ -42,6 +44,19 @@ Ab Android 8.0 öffnet das B auf dem Startbildschirm dein Dashboard im Vollbild.
 ![BLUZLTRONIC für Android mit Einrichtung, Home-Assistant-Anmeldung und Energieansicht im Vollbild mit Beispieldaten](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/android/vorschau.jpg)
 
 **Wechsel auf 0.3.0** – Sichere zuerst die Dashboard-Adresse. Die neue Signatur erfordert eine Neuinstallation. Dabei gehen die lokalen App-Einstellungen und die Sitzung verloren. Melde dich anschließend erneut an. Deine Home-Assistant-Konfiguration bleibt erhalten.
+
+## BLUZLTRONIC Desktop · Windows 11
+
+**Deutsch** · Wie viel Strom liefert das Dach, wie warm ist es im Wohnzimmer und ist der Kaffee schon bereit? Wähle die passenden Home-Assistant-Entitäten aus und ziehe jedes Widget dorthin, wo du es brauchst. Größe, Farbe und Darstellung lassen sich pro Fenster einstellen. Die vier Beispiele funktionieren sofort ohne Zugangsdaten.
+
+**English** · Keep an eye on solar power, room temperature or your coffee machine while you work. Choose your Home Assistant entities, pick one of five views and move or resize each desktop window independently. Try four sample widgets before connecting your own home.
+
+**[Windows ZIP · 0.1.0](https://github.com/Centurytom/bluzltronic/releases/download/windows-v0.1.0/BLUZLTRONIC-Windows-0.1.0.zip)** · [Anleitung auf Deutsch](windows/README.md) · [English guide](windows/README.en.md) · [Release](https://github.com/Centurytom/bluzltronic/releases/tag/windows-v0.1.0) · [SHA-256](https://github.com/Centurytom/bluzltronic/releases/download/windows-v0.1.0/BLUZLTRONIC-Windows-0.1.0.zip.sha256)
+
+[![BLUZLTRONIC Desktop – vier Widgets mit Beispieldaten / four demo widgets on Windows 11](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/windows/screenshots/dashboard.png)](windows/README.md)
+
+Portable Vorschau mit deutscher Oberfläche und Lesezugriff. ZIP entpacken und `BLUZLTRONIC.exe` starten. Die EXE ist unsigniert.  
+Portable read-only preview with a German interface. Extract the ZIP and run `BLUZLTRONIC.exe`. The executable is unsigned.
 
 ## Deutsch oder Englisch wählen
 
@@ -203,7 +218,9 @@ You need Home Assistant 2024.1 or newer, and a tablet or phone to show it on.
 
 <!-- ha-marketplace:exclude-start -->
 
-### Home Assistant Marketplace
+#**Windows 11** · [Desktop-Widgets auf Deutsch](windows/README.md) · [Desktop widgets in English](windows/README.en.md) · [Android](android/README.md)
+
+## Home Assistant Marketplace
 
 [Open BLUZLTRONIC in the Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Centurytom&repository=bluzltronic&category=plugin) or [use HACS on older versions](https://my.home-assistant.io/redirect/hacs_repository/?owner=Centurytom&repository=bluzltronic&category=plugin). Add `Centurytom/bluzltronic` as a dashboard, install it and reload the browser. Adding a custom repository requires an administrator and a GitHub connection. The Marketplace manages updates and registers the JavaScript module automatically unless you manage dashboard resources in YAML.
 
