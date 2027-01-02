@@ -43,7 +43,12 @@ const sr = (page, fn, arg) => page.evaluate(({ src, arg }) => new Function('r', 
   const seg = await sr(page, (r) => ['climate.ground_floor', 'climate.first_floor'].map((id) => r.querySelectorAll(`.dc[data-id="${id}"] .sp2 .ln`).length).join());
   check('history: an unavailable stretch leaves a gap (ground floor line in two pieces, no zero; first floor one piece)', seg === '2,1', 'pieces: ' + seg);
   const cnt = await sr(page, (r) => ({ days: r.querySelectorAll('#clDays .dr').length, hours: r.querySelectorAll('#clHrsSvg text[y]').length > 4, dials: r.querySelectorAll('#clDials .dc').length, rooms: r.querySelectorAll('#clRl .rr').length }));
-  check('climate: 5 days, the hourly chart, 3 dials, 3 house rooms', JSON.stringify(cnt) === '{"days":5,"hours":true,"dials":3,"rooms":3}', JSON.stringify(cnt));
+  check('climate: 5 days, the hourly chart, 3 dials, all 6 house rooms', JSON.stringify(cnt) === '{"days":5,"hours":true,"dials":3,"rooms":6}', JSON.stringify(cnt));
+  const values = await sr(page, r => Object.fromEntries([...r.querySelectorAll('#clRl .rr')].map(row =>
+    [row.querySelector('.cnm').firstChild.textContent, row.querySelector('b').textContent])));
+  check('climate: only rooms without a reading show a dash',
+    ['Hall','Bedroom 2','Bathroom'].every(name => values[name] === '–') &&
+    ['Living room','Kitchen','Bedroom'].every(name => /^\d+\.\d°$/.test(values[name])), JSON.stringify(values));
   // thermostat +: the entity's step (0.5), sent after the debounce
   await sr(page, (r) => r.querySelectorAll('.dc[data-id="climate.ground_floor"] .ctl2 button')[1].click());
   await page.waitForTimeout(700);
