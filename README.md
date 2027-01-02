@@ -68,15 +68,21 @@ Dashboard und Editor wechseln gemeinsam die Sprache. Lade nach einer Änderung d
 
 | Sprache · Language | Datei · File | JavaScript-Modul in Home Assistant |
 | --- | --- | --- |
-| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.1` |
-| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.1` |
-| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.1` |
+| Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.30.0` |
+| English | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.30.0` |
+| Automatisch · Automatic | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.30.0` |
 
 <!-- ha-marketplace:exclude-end -->
 
 [Deutsche Anleitung für alle Seiten](docs/deutsch.md) · [Deutsches YAML-Beispiel](docs/beispiel-de.yaml) · [Energie auf dem Smartphone](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de-handy.jpg)
 
 ![Energie auf Deutsch mit PV-Anlage, Netz, Speicher und Tagesverbrauch. Simulierte Messwerte.](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/docs/screenshots/energie-de.jpg)
+
+## Klima und Hausplan ab 0.30.0
+
+Blättere unter **Klima** mit den Pfeilen oder einem Wisch durch alle eingerichteten Thermostate. Die Raumliste verbindet eigene Einträge mit dem Hausplan und der Raumübersicht. Längere Listen lassen sich bis zum letzten Raum scrollen.
+
+Unter **Startseite → Hausplan → Etagen → Räume → Ist-Temperatur** kannst du für die Anwesenheitsanzeige jedes Raums einen Thermostat oder eine eigene Messwert-Entität wählen. [Beispiel für das Wohnzimmer](docs/deutsch.md#klima-und-hausplan) · [English guide](docs/configuration.md#climate)
 
 ## Symbole aus Home Assistant ab 0.29.0
 
@@ -228,7 +234,7 @@ Keep just one resource for `custom:oriel-shell`. If migrating from upstream Orie
 
 1. Download [oriel.js from this fork](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js).
 2. Copy it to `/config/www/oriel-rooms/oriel.js`.
-3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.29.1`. Edit the existing resource if you already use Oriel. Reload the browser.
+3. Under Settings › Dashboards › ⋮ › Resources, set the Oriel JavaScript module to `/local/oriel-rooms/oriel.js?v=0.30.0`. Edit the existing resource if you already use Oriel. Reload the browser.
 
 <!-- ha-marketplace:exclude-end -->
 

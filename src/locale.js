@@ -33,7 +33,7 @@ const states = {
   normal:'Normal', low:'Niedrig', medium:'Mittel', high:'Hoch', max:'Maximal', quiet:'Leise', silent:'Leise',
   balanced:'Ausgewogen', standard:'Standard', strong:'Stark', intensive:'Intensiv', empty:'Leer',
   full:'Voll', clean:'Sauber', dirty:'Verschmutzt', installed:'Eingesetzt', missing:'Fehlt', no_error:'Kein Fehler',
-  enabled:'Aktiviert', disabled:'Deaktiviert', disarmed:'Deaktiviert', armed_away:'Scharf (abwesend)',
+  enabled:'Aktiviert', disabled:'Deaktiviert', disarmed:'Inaktiv', armed_away:'Scharf (abwesend)',
   armed_home:'Scharf (anwesend)', armed_night:'Scharf (Nacht)', triggered:'Ausgelöst', boost:'Schnellladen'
 };
 export const stateLabel = raw => GERMAN && Object.prototype.hasOwnProperty.call(states, raw) ? states[raw] : undefined;

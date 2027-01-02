@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [0.30.0] - 2027-01-02
+
+- **Klima** zeigt alle konfigurierten Thermostate. Wischen, Ziehen und Pfeile wechseln die Ansicht. Die automatische Suche bietet alle passenden Thermostate und Raumsensoren an.
+- **Räume** führt eigene Klimaeinträge, Hausplan und Raumübersicht zusammen. Die Liste ist scrollbar und zeigt fehlende Temperaturen als Strich.
+- **Startseite → Hausplan** zeigt bei Anwesenheit die gemessene Temperatur. Wähle je Raum einen Thermostat oder eine eigene Entität. [Anleitung für das Wohnzimmer](https://github.com/Centurytom/bluzltronic/blob/main/docs/deutsch.md#klima-und-hausplan)
+- **Sicherheit** zeigt bei deaktivierter Alarmanlage „Inaktiv“.
+- **English** — Browse all thermostats horizontally, scroll through the merged room list and choose a measured temperature source for each occupancy label. The German alarm label now reads “Inaktiv”. [Configuration](https://github.com/Centurytom/bluzltronic/blob/main/docs/configuration.md#climate)
+
 ## [0.29.1] - 2026-12-30
 
 - **Startseite → Raumsteuerung → Geräte** zeigt den aktuellen Gerätestatus auch bei Kaffeemaschinen. Bei „Bereit“ erscheint ein Punkt. Während des Aufheizens, der Zubereitung oder des Spülens leuchtet die Kachel.

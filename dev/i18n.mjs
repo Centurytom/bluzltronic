@@ -15,6 +15,9 @@ for (const table of ['S','ED','WX','HVAC']) {
     if (v.trim()) assert.ok(de[table][k].trim(), k);
   }
 }
+assert.equal(de.S.alarm_disarmed,'Inaktiv');
+assert.equal(de.S.ev_disarmed,'Alarm inaktiv');
+assert.equal(en.S.alarm_disarmed,'Disarmed');
 const cfg = JSON.parse(fs.readFileSync('dev/configs/full-nova.json','utf8'));
 // Omit the user-defined title so this checks the built-in navigation label.
 delete cfg.living.title;

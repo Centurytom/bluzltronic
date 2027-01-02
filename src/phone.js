@@ -103,9 +103,12 @@ const PHONE_CSS = `
 #wrap.phone #clDays .dr b{padding:0;text-align:center}
 #wrap.phone #clHrs{order:2;height:170px;flex:none}
 #wrap.phone #clTh,#wrap.phone #clRooms{padding:16px 18px}
-#wrap.phone #clDials,#wrap.phone #clDials.n4{display:flex;flex-direction:column;gap:12px}
+#wrap.phone #clTh .hd{flex-wrap:wrap}
+#wrap.phone #clNav{display:flex;flex:0 0 100%;justify-content:center;margin:0}
+#wrap.phone #clTh #clDials{display:flex;flex-direction:row;flex:none;gap:12px;justify-content:flex-start}
+#wrap.phone #clTh #clDials .dc{flex:0 0 100%;min-width:0}
 #wrap.phone #clTh .dc,#wrap.phone #clDials.n4 .dc{display:flex;flex-direction:column;align-items:center;--dz:260px;padding:10px 14px 8px}
-#wrap.phone #clTh .dname{min-height:44px} #wrap.phone #clTh .dname::after{top:0;bottom:0} /* a full-height row: its tap area stays clear of the dial */
+#wrap.phone #clTh .dname{width:100%;min-height:44px} #wrap.phone #clTh .dname::after{top:0;bottom:0} /* a full-height row: its tap area stays clear of the dial */
 #wrap.phone #clTh .dw,#wrap.phone #clDials.n4 .dw{display:flex;flex-direction:column;align-items:center;width:auto;height:auto;margin-top:0}
 #wrap.phone #clTh .dial,#wrap.phone #clDials.n4 .dial{position:relative;inset:auto;width:var(--dz);height:var(--dz)}
 #wrap.phone #clTh .ctl2,#wrap.phone #clDials.n4 .ctl2{position:static;transform:none;margin:2px 0 4px;gap:28px} /* − + under the dial, not inside its box */

@@ -8,9 +8,10 @@ const domains = {
   openings: ['binary_sensor'], presence: ['binary_sensor', 'input_boolean'], media: ['media_player'],
   temperature: ['sensor'], humidity: ['sensor'],
 };
-const valid = (key, id) => isEnt(id) && domains[key].includes(id.split('.')[0]);
+const valid = (key, id) => isEnt(id) && (key === 'temperature' || domains[key].includes(id.split('.')[0]));
 const blindTypes = ['blind', 'curtain', 'shade', 'shutter', 'awning'];
 const roomName = (s) => String(s || '').trim().toLowerCase();
+const labelKey = name => /^(wohnzimmer|living[ _-]?room)$/.test(roomName(name)) ? 'wohnzimmer' : roomName(name);
 
 function category(id, attrs) {
   switch (id.split('.')[0]) {
@@ -98,6 +99,8 @@ export function resolveRooms(c, hass = {}) {
     if (linked) plan.set(linked, room);
   });
 
+  // Remember deliberate assignments separately from auto-detected area sensors.
+  const chosen = new Map([...map.values()].map(r => [r, r.temperature]));
   // One pass over registry entries irrespective of the number of rooms.
   const detected = new Map();
   for (const [id, key] of areaIndex(registry, devices)) {
@@ -152,7 +155,67 @@ export function resolveRooms(c, hass = {}) {
   const panelRoom = (panel?.title ? unique(candidates, r => roomName(r.name) === roomName(panel.title)) ||
     (isLiving({name: panel.title}) ? unique(candidates, isLiving) : undefined) : undefined) ??
     (isEnt(panel?.motion) ? unique(candidates, r => r.presence.includes(panel.motion)) : undefined);
+  // Bind by room identity first. Never guess which of two identically named rooms a dial belongs to.
+  const sourceFor = new Map([...plan].map(([source, profile]) => [profile, source]));
+  const byName = new Map();
+  for (const profile of profiles) {
+    for (const name of [profile.name, sourceFor.get(profile)?.name]) {
+      const key = labelKey(name);
+      if (key && byName.get(key) !== profile) byName.set(key, byName.has(key) ? null : profile);
+    }
+  }
+  const manual = new Map(), thermostats = new Map();
+  for (const item of list(c.climate?.rooms)) {
+    const profile = byName.get(labelKey(item?.name));
+    if (profile && isEnt(item.temperature) && !manual.has(profile)) manual.set(profile, item);
+  }
+  for (const dial of list(c.climate?.thermostats)) {
+    if (!isEnt(dial?.entity)) continue;
+    const profile = byName.get(labelKey(dial.name || states[dial.entity]?.attributes?.friendly_name));
+    if (profile) thermostats.set(profile, [...(thermostats.get(profile) || []), dial.entity]);
+  }
+  for (const profile of profiles) {
+    const source = sourceFor.get(profile);
+    const panelHeat = panelRoom === profile ? list(panel.heating).map(x => x?.entity) : [];
+    profile.temperatureSources = [...new Set([
+      source?.temperature, ...list(chosen.get(profile)), manual.get(profile)?.temperature,
+      ...list(profile.heating), ...list(thermostats.get(profile)),
+      ...(panelHeat.length === 1 ? panelHeat : []), ...list(profile.temperature),
+      ...list(profile.climate), source?.climate,
+      ...(profile === living ? [legacy.temperature, legacy.climate] : []),
+      profile === panelRoom ? panel.climate : '',
+    ].filter(isEnt))];
+  }
   return { rooms, plan, profiles, living, panelRoom };
+}
+
+// Manual climate rows come first. A unique name or sensor can override an existing row.
+// Keep separate rooms with identical names on different floors.
+export function climateRooms(c, resolved, states, nameOf) {
+  const rows = [], linked = new Set();
+  function add(profile, source = {}) {
+    if (!profile || profile.hidden || linked.has(profile)) return;
+    linked.add(profile);
+    rows.push({ name: source.name || profile.name, ids: profile.temperatureSources,
+      hum: isEnt(source.humidity) ? source.humidity : profile.humidity?.[0] || '' });
+  }
+  for (const [source, profile] of resolved?.plan || []) add(profile, source);
+  if (c.rooms.enabled) for (const profile of resolved?.rooms || []) add(profile);
+  const own = [];
+  for (const item of list(c.climate.rooms)) {
+    if (!item || (!isEnt(item.temperature) && !item.name)) continue;
+    const id = isEnt(item.temperature) ? item.temperature : '';
+    const match = (id && unique(rows, r => r.ids.includes(id))) ||
+      (item.name && unique(rows, r => labelKey(r.name) === labelKey(item.name)));
+    if (match) rows.splice(rows.indexOf(match), 1);
+    own.push({ name: item.name || match?.name || nameOf(id),
+      ids: [...new Set([id, ...list(match?.ids)].filter(isEnt))],
+      hum: isEnt(item.humidity) ? item.humidity : match?.hum || '' });
+  }
+  rows.sort((a, b) => Number(!a.ids.length) - Number(!b.ids.length));
+  return [...own, ...rows].map(({ name, ids, hum }) => ({
+    name, hum, entity: temperatureReading(ids, states)?.id || ids[0] || '',
+  }));
 }
 
 export const roomList = (c, hass) => resolveRooms(c, hass).rooms;
@@ -169,7 +232,28 @@ export function targetFor(state, change, pending) {
   return Math.round(next * 100) / 100;
 }
 
+// A climate entity reports its mode as state. Its temperature attribute is a setpoint.
+export function actualTemperature(state, id) {
+  if (!live(state)) return null;
+  const raw = id.startsWith('climate.') ? state.attributes?.current_temperature : state.state;
+  if (typeof raw !== 'number' && (typeof raw !== 'string' || !raw.trim())) return null;
+  const v = Number(raw);
+  return Number.isFinite(v) ? v : null;
+}
+
+export function temperatureReading(ids, states) {
+  for (const id of ids) {
+    const value = actualTemperature(states[id], id);
+    if (value != null) return { id, value, unit: states[id].attributes?.unit_of_measurement };
+  }
+  return null;
+}
+
 export function roomReading(room, states, kind) {
+  if (kind === 'temperature') {
+    const reading = temperatureReading([...room.temperature, ...room.heating, ...room.climate], states);
+    return reading ? { value: reading.value, unit: reading.unit } : null;
+  }
   const sensor = room[kind].map(id => states[id]).find(s => live(s) && Number.isFinite(parseFloat(s.state)));
   if (sensor) return { value: parseFloat(sensor.state), unit: sensor.attributes?.unit_of_measurement };
   const key = 'current_' + kind;

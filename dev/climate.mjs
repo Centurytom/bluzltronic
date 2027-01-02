@@ -78,7 +78,7 @@ const GF = 'climate.ground_floor';
   check('3 thermostats: no page errors', errors.length === 0, errors);
   await page.close();
 }
-for (const [n, label] of [[2, 'side by side'], [1, 'centred'], [5, 'Showing 4 of 5']]) {
+for (const [n, label] of [[2, 'side by side'], [1, 'centred'], [5, 'scroll to the fifth thermostat']]) {
   const ids = ['climate.ground_floor', 'climate.first_floor', 'climate.spare_room', 'climate.home', 'climate.upstairs'].slice(0, n);
   const { page } = await open(cfgWith((c) => { c.climate.thermostats = ids.map((entity) => ({ entity })); }));
   const o = await sr(page, (r) => {
@@ -87,7 +87,20 @@ for (const [n, label] of [[2, 'side by side'], [1, 'centred'], [5, 'Showing 4 of
   });
   if (n === 2) check('2 thermostats: two dials side by side', o.n === 2 && o.tops[0] === o.tops[1], o);
   if (n === 1) check('1 thermostat: one dial, centred in its card', o.n === 1 && Math.abs(o.dx) <= 10, o);
-  if (n === 5) check('5 thermostats: 4 dials and "Showing 4 of 5"', o.n === 4 && /Showing 4 of 5/.test(o.more), o);
+  if (n === 5) {
+    check('5 thermostats: no dial discarded', o.n === 5, o);
+    await page.locator('#clNav button').last().click();
+    await page.waitForTimeout(200);
+    const last = await sr(page, r => {
+      const strip = r.getElementById('clDials'), item = strip.lastElementChild;
+      return [strip.scrollLeft, item.dataset.id, item.getBoundingClientRect().right <= strip.getBoundingClientRect().right + 1,
+        r.getElementById('clRange').textContent, r.querySelector('#clNav button:last-child').disabled];
+    });
+    check('fifth dial reachable, paging never changes a target', last[0] > 0 && last[1] === 'climate.upstairs' && last[2] && last[3] === '3–5 / 5' && last[4] && !(await temps(page)).length, last);
+    await page.locator('#clNav button').first().click();
+    await page.waitForTimeout(170);
+    check('return to first thermostat', await sr(page, r => r.getElementById('clDials').scrollLeft === 0));
+  }
   await page.close();
 }
 
@@ -238,6 +251,28 @@ for (const [n, label] of [[2, 'side by side'], [1, 'centred'], [5, 'Showing 4 of
   await page.close();
 }
 
+// A long list combines manual rows with every floor. A thermostat may supply a room reading.
+{
+  const c = cfgWith(c => {
+    c.home.house.floors[0].rooms[0].temperature = 'climate.lounge';
+    c.climate.rooms = [{name:'Kitchen',temperature:'sensor.chosen'}, ...Array.from({length:13},(_,i)=>({name:'Office '+i,temperature:'sensor.office_'+i}))];
+  });
+  const { page, errors } = await open(c, {...S('climate.lounge','heat',{current_temperature:20.8,temperature:27}),...S('sensor.chosen','18.4')});
+  const result = await sr(page,r=>{
+    const list=r.getElementById('clRl'), rows=[...list.children];
+    list.scrollTop=list.scrollHeight;
+    return { names:rows.map(x=>x.querySelector('.cnm').firstChild.textContent), values:rows.map(x=>x.querySelector('b').textContent),
+      scroll:list.scrollTop, end:list.lastElementChild.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom+1 };
+  });
+  check('19 rooms including unconfigured ones, kitchen override once, actual thermostat reading', result.names.length===19 &&
+    result.names.filter(n=>n==='Kitchen').length===1 && result.values[0]==='18.4°' && result.values[result.names.indexOf('Living room')]==='20.8°',result);
+  check('room list scrolls through the last row', result.scroll>0 && result.end,result);
+  await setState(page,'climate.lounge','heat',{current_temperature:21.3});
+  const live=await sr(page,r=>[r.getElementById('clRl').scrollTop,r.getElementById('clRl').textContent.includes('21.3°')]);
+  check('actual temperature updates without losing scroll position',live[0]===result.scroll && live[1] && !errors.length, [live,errors]);
+  await page.close();
+}
+
 // ---- 11. rooms: humidity, trend, coldest and warmest, average
 {
   const { page } = await open(cfgWith((c) => { c.home.house.floors[0].rooms[0].humidity = 'sensor.living_room_humidity'; }), S('sensor.living_room_humidity', '52', { unit_of_measurement: '%' }));
@@ -338,7 +373,7 @@ for (const Z of [1, 1.3]) {
   await page.close();
 }
 
-// ---- phone (Task 5): one column — weather, dials, window alert, rooms; dials ≥ 240 px one per row; 5 days in a row;
+// ---- phone (Task 5): one column — weather, dials, window alert, rooms; dials ≥ 240 px in one strip; 5 days in a row;
 //      no sideways scroll; text ≥ 12 px; taps ≥ 44 px; text × 1.2 still fits; a touch drag sends one call
 for (const [W, H] of [[390, 844], [360, 800]]) {
   const win = S('binary_sensor.living_room_window', 'on', { device_class: 'window', friendly_name: 'Living room window' }, { last_changed: iso(T0 - 12 * 60000) });
@@ -365,7 +400,7 @@ for (const [W, H] of [[390, 844], [360, 800]]) {
       hrs: top(r.getElementById('clHrs')), dayTop: top(days[0]), sideways: pages.scrollWidth > pages.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth, small, taps };
   });
   check(`phone ${W}×${H}: phone layout; order weather, dials, window alert, rooms`, o.phone && o.wx < o.dial && o.dial < o.alert && o.alert < o.room, o);
-  check(`phone ${W}×${H}: each dial ≥ 240 px wide, one per row`, o.widths.length === 3 && o.widths.every((x) => x >= 240) && new Set(o.dtops).size === 3, [o.widths, o.dtops]);
+  check(`phone ${W}×${H}: each dial ≥ 240 px wide, all in one horizontal strip`, o.widths.length === 3 && o.widths.every((x) => x >= 240) && new Set(o.dtops).size === 1, [o.widths, o.dtops]);
   check(`phone ${W}×${H}: 5 days in one row, above the next 12 hours`, o.days === 5 && o.daytops === 1 && o.dayTop < o.hrs, o);
   check(`phone ${W}×${H}: no sideways scroll`, !o.sideways, o.sideways);
   check(`phone ${W}×${H}: all text 12 px or more`, o.small.length === 0, o.small.slice(0, 6));
@@ -375,7 +410,7 @@ for (const [W, H] of [[390, 844], [360, 800]]) {
   await page.evaluate(() => document.querySelector('oriel-shell')._update()); await page.waitForTimeout(300);
   const z = await sr(page, (r) => {
     const out = [], R = (e) => e.getBoundingClientRect();
-    r.querySelectorAll('#pgClimate .card').forEach((c) => { if (c.classList.contains('hide')) return; const cb = R(c); c.querySelectorAll('*').forEach((e) => { if (!e.getClientRects().length || e.closest('.hide') || (e.closest('svg') && e.tagName !== 'svg')) return; const b = R(e); if (b.width && (b.right > cb.right + 1 || b.left < cb.left - 1)) out.push(c.id + ' ' + (e.className || e.tagName)); }); });
+    r.querySelectorAll('#pgClimate .card').forEach((c) => { if (c.classList.contains('hide')) return; const cb = R(c); c.querySelectorAll('*').forEach((e) => { if (!e.getClientRects().length || e.closest('.hide') || (e.closest('svg') && e.tagName !== 'svg')) return; const b = R(e), bounds = e.closest('.dc')?.getBoundingClientRect() || cb; if (b.width && (b.right > bounds.right + 1 || b.left < bounds.left - 1)) out.push(c.id + ' ' + (e.className || e.tagName)); }); });
     const pages = r.getElementById('pages'); return { out: [...new Set(out)].slice(0, 6), sideways: pages.scrollWidth > pages.clientWidth + 1 };
   });
   check(`phone ${W}×${H}, text ×1.2: nothing past a card's side, no sideways scroll`, z.out.length === 0 && !z.sideways, z);
@@ -389,6 +424,19 @@ for (const [W, H] of [[390, 844], [360, 800]]) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(150);
   const sent = await temps(page);
   check(`phone ${W}×${H}: a touch drag sends one set_temperature when let go`, mid === 0 && sent.length === 1 && Math.abs(sent[0][2].temperature - 23) <= 0.5, sent.map((c) => c[2].temperature));
+  // Swiping on the dial face scrolls to the next thermostat, without adjusting either target.
+  {
+    const p = await sr(page, r => {
+      const b = r.querySelector('#clDials .dial').getBoundingClientRect();
+      return { x: b.left + b.width * .78, y: b.top + b.height * .5 };
+    });
+    await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[p] });
+    for (let i=1;i<=9;i++) await cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{x:p.x-24*i,y:p.y}] });
+    await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+    await page.waitForTimeout(500);
+    const slide = await sr(page, r => r.getElementById('clDials').scrollLeft);
+    check(`phone ${W}: horizontal swipe switches thermostats without changing temperature`, slide > 100 && (await temps(page)).length === 1, slide);
+  }
   // a vertical swipe over a dial (not on the knob) scrolls the page and sends nothing
   {
     await sr(page, (r) => r.querySelector('.dc[data-id="climate.first_floor"] .dial').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(200);

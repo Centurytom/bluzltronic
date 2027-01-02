@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { normalise } from '../src/config.js';
 import { SECTIONS } from '../src/editor/schema.js';
-import { resolveRooms } from '../src/pages/rooms-data.js';
+import { actualTemperature, climateRooms, resolveRooms, temperatureReading } from '../src/pages/rooms-data.js';
 import { updatePresence } from '../src/pages/room-presence.js';
 
 const motion = 'binary_sensor.wohnzimmer', helper = 'input_boolean.sofa';
@@ -66,6 +66,19 @@ tick('on',3602000);
 assert.deepEqual(tick('unavailable',3603000),[null,null,null,null]);
 assert.deepEqual(tick('off',3604000),[false,false,false,false]);
 
+// A target is never a substitute for the measured temperature.
+assert.equal(actualTemperature(state('heat',{temperature:28}),'climate.lounge'),null);
+assert.equal(actualTemperature(state('off',{temperature:28,current_temperature:0}),'climate.lounge'),0);
+assert.equal(actualTemperature(state('unavailable',{current_temperature:20}),'climate.lounge'),null);
+const linkedCfg = normalise({ ...cfg, rooms:{items:[{...item, heating:['climate.lounge']}]},
+  climate:{ rooms:[{ name:'Arbeitszimmer',temperature:'sensor.office' }] } });
+const linked = resolveRooms(linkedCfg,hass);
+const data = {...hass.states, 'climate.lounge':state('heat',{temperature:25,current_temperature:21.4})};
+assert.equal(temperatureReading(linked.plan.get(lounge).temperatureSources,data).value,21.4);
+assert.deepEqual(climateRooms(linkedCfg,linked,data,id=>id).map(r=>r.entity),['sensor.office','climate.lounge']);
+const twoFloors = normalise({home:{house:{floors:['EG','OG'].map(name=>({name,rooms:[{name:'Bad'}]}))}},
+  climate:{thermostats:[{name:'Bad',entity:'climate.bath'}]}});
+assert.deepEqual(climateRooms(twoFloors,resolveRooms(twoFloors,{}),data,id=>id).map(r=>r.entity),['','']);
 const browser = await chromium.launch();
 try {
   for (const width of [1280,390]) {
@@ -94,6 +107,28 @@ try {
     const glow = () => page.locator('#hsGlow-0-0').getAttribute('opacity');
     assert.equal(await visible(),1);
     assert.equal(await glow(),'1');
+    const pill = () => page.textContent('#stage .pill');
+    assert.match(await pill(),/Wohnzimmer21,1°/);
+    await page.evaluate(() => {
+      const current = structuredClone(card._c);
+      current.rooms.items[0].heating=['climate.lounge'];
+      card.setConfig(current);
+      card.hass={...card.hass,states:{...card.hass.states,
+        'climate.lounge':{state:'heat',attributes:{temperature:26,current_temperature:20.8}}}};
+    });
+    assert.match(await pill(),/Wohnzimmer20,8°/);
+    await page.evaluate(() => {
+      const current = structuredClone(card._c);
+      current.home.house.floors[0].rooms[0].temperature='input_number.actual';
+      card.setConfig(current);
+      card.hass={...card.hass,states:{...card.hass.states,'input_number.actual':{state:'19.2',attributes:{}}}};
+    });
+    assert.match(await pill(),/Wohnzimmer19,2°/);
+    await page.evaluate(() => {
+      card.hass={...card.hass,states:{...card.hass.states,'input_number.actual':{state:'unavailable',attributes:{}}}};
+    });
+    assert.match(await pill(),/Wohnzimmer20,8°/);
+    await page.evaluate(cfg=>card.setConfig(cfg),cfg);
     assert.equal(await page.locator('#mot.on').isVisible(),true);
     await page.evaluate(()=>card.shadowRoot.querySelector('#stage .pill').dispatchEvent(new MouseEvent('click',{bubbles:true})));
     assert.equal(await page.textContent('.rmTitle h2'),'Wohnzimmer');

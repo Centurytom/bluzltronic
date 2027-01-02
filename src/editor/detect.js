@@ -176,14 +176,14 @@ function listDetect(l, obj, hass, inUse) {
   } else if (l.detect === 'thermostats') {
     /* the next scheduled change: sensors with "next" in their ID on the thermostat's device, else named after it */
     const nexts = ids.filter((id) => id.startsWith('sensor.') && id.includes('next'));
-    items = ids.filter((id) => id.startsWith('climate.')).slice(0, 4).map((id) => {
+    items = ids.filter((id) => id.startsWith('climate.')).map((id) => {
       const it = { name: fname(S[id]), entity: id }, mine = nexts.filter((x) => kin(hass, id, x));
       const tm = mine.find((x) => dc(x) === 'timestamp'), tp = mine.find((x) => dc(x) === 'temperature' || /°/.test((S[x].attributes || {}).unit_of_measurement || ''));
       if (tm) it.next_time = tm; if (tp) it.next_temperature = tp; return it;
     });
   } else if (l.detect === 'rooms') {
     const hums = ids.filter((id) => id.startsWith('sensor.') && dc(id) === 'humidity');
-    items = ids.filter((id) => id.startsWith('sensor.') && dc(id) === 'temperature' && !id.includes('next')).slice(0, 8).map((id) => {
+    items = ids.filter((id) => id.startsWith('sensor.') && dc(id) === 'temperature' && !id.includes('next')).map((id) => {
       const it = { name: fname(S[id]), temperature: id }, h = pairHumidity(hass, id, hums); if (h) it.humidity = h; return it;
     });
   } else if (l.detect === 'bins' || l.detect === 'calendars') {

@@ -177,7 +177,7 @@ export const SECTIONS = [
             note: (fl) => (fl.rooms && fl.rooms.length ? '' : ED.floor_empty), /* a floor with no rooms is left out of the drawing */
             lists: [{
               key: 'rooms', label: (i) => i.name,
-              item: { roomImages: true, fields: [txt('name'), opts('type', TYPES, 'room'), icon('icon'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', 'sensor', TEMP), HUM, ent('presence', PRESENCE, { dc: ['occupancy', 'presence', 'motion'] }), num('presence_minutes', 1, 60), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
+              item: { roomImages: true, fields: [txt('name'), opts('type', TYPES, 'room'), icon('icon'), num('rect.0', 0, undefined, 0.5), num('rect.1', 0, undefined, 0.5), num('rect.2', 0.5, undefined, 0.5), num('rect.3', 0.5, undefined, 0.5), ent('temperature', null, TEMP), HUM, ent('presence', PRESENCE, { dc: ['occupancy', 'presence', 'motion'] }), num('presence_minutes', 1, 60), { name: 'area', selector: { area: {} } }, ent('climate', 'climate'), bool('pill'), num('pill_offset.0', -400, 400, 1), num('pill_offset.1', -400, 400, 1), txt('colour')] },
             }],
           },
         }, {
@@ -196,7 +196,7 @@ export const SECTIONS = [
         item: { roomImages: true, fields: [
           { name: 'area', selector: { area: {} } }, txt('name'), txt('floor'), icon('icon'), bool('hidden'),
           ent('climate', 'climate'), ents('heating', 'climate'),
-          ent('temperature', 'sensor'), HUM, ents('presence', PRESENCE), num('presence_minutes', 1, 60),
+          ent('temperature'), HUM, ents('presence', PRESENCE), num('presence_minutes', 1, 60),
           ents('lights', 'light'), ents('covers', 'cover'), ents('openings', 'binary_sensor'), ents('media', 'media_player'),
         ] },
       }],
@@ -297,7 +297,7 @@ export const SECTIONS = [
         ],
         lists: [{ key: 'thermostats', label: (i) => i.name || i.entity, detect: 'thermostats', item: { fields: [txt('name'), ent('entity', 'climate'), num('step', 0.1, 5, 0.1), ent('next_time', ['sensor', 'schedule'], undefined, { selector: { entity: { filter: [{ domain: 'sensor', device_class: 'timestamp' }, { domain: 'schedule' }] } } }), ent('next_temperature', 'sensor')] } }],
       },
-      { key: 'rooms', lists: [{ key: 'rooms', label: (i) => i.name || i.temperature, detect: 'rooms', item: { fields: [txt('name'), ent('temperature', 'sensor', TEMP), HUM] } }] },
+      { key: 'rooms', lists: [{ key: 'rooms', label: (i) => i.name || i.temperature, detect: 'rooms', item: { fields: [txt('name'), ent('temperature', null, TEMP), HUM] } }] },
     ],
   },
   {

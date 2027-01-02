@@ -4,16 +4,17 @@
    History: one request WITH attributes for the thermostats and the weather entity (current_temperature, hvac_action and
    the outside temperature are attributes), and one minimal request for the room sensors (the trend arrows). */
 import { fixed } from '../locale.js';
+import { actualTemperature, climateRooms } from './rooms-data.js';
 import { registerPage } from '../core.js';
-import { S, t, HVAC, WX } from '../strings.js';
+import { S, t, HVAC, WX, roomLabel } from '../strings.js';
 import { hasEntities } from '../config.js';
 import { isEnt, bad, cap, esc, pad, icon } from '../util.js';
 import { CARDS_CSS } from './cards.js';
 import { CLIMATE, ENERGY } from '../theme/fixed.js';
-import { dialRange, valueToAngle, angleToValue, statusOf, nextChange, soonest, trendOf, extremes, average, windowAlert, hourScale, heatingHours, attrHourly } from './climate-data.js';
+import { dialRange, valueToAngle, angleToValue, statusOf, nextChange, soonest, trendOf, extremes, average, windowAlert, hourScale, heatingHours, attrHourly, tempRows } from './climate-data.js';
 import { dialSvg, wxIcon, sparkSvg } from './climate-art.js';
 
-const FORECAST_MS = 30 * 60000, HISTORY_MS = 5 * 60000, RETRY_MS = 5 * 60000, MAX_DIALS = 4;
+const FORECAST_MS = 30 * 60000, HISTORY_MS = 5 * 60000, RETRY_MS = 5 * 60000;
 const CSS = `
 #clGrid{position:absolute;left:120px;top:96px;width:1136px;height:680px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:196px minmax(0,1fr)}
 #clGrid.nowx{grid-template-rows:minmax(0,1fr)} #clGrid.nowx #clTh,#clGrid.nowx #clRooms{grid-row:1}
@@ -39,11 +40,21 @@ const CSS = `
 #clDials.n4{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 #clTh .dc{border-radius:22px;background:rgba(var(--oriel-glass),.25);padding:8px 14px 6px;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0;--dz:206px}
 #clDials.n1 .dc{--dz:220px}
+#clDials{min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+#clDials::-webkit-scrollbar{display:none}
+#clDials.many{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc(50% - 7px)}
+#clDials .dc{scroll-snap-align:start}
+#clNav{display:none;align-items:center;gap:4px;margin:-9px 0}
+#clNav.many{display:flex}
+#clNav .sb{font-size:24px;line-height:1;background:none;border:0}
+#clRange{font-size:13px;font-variant-numeric:tabular-nums;text-align:center;min-width:64px}
+#clTh:has(#clNav.many) #clHp{margin-left:auto}
+#clDials.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
 #clTh .dname{position:relative;z-index:1;align-self:flex-start;max-width:100%;border:0;background:none;color:inherit;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;text-align:left}
 #clTh .dname span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* the ellipsis here, so the button's tap area is not clipped */
 #clTh .dname::after{content:"";position:absolute;left:-10px;right:-10px;top:-14px;bottom:-14px}
 #clTh .dw{position:relative;width:var(--dz);height:var(--dz);flex:none;margin-top:-6px}
-#clTh .dial{position:absolute;inset:0;border-radius:50%;touch-action:pan-y;outline:none}
+#clTh .dial{position:absolute;inset:0;border-radius:50%;touch-action:manipulation;outline:none}
 #clTh .khit{position:absolute;width:max(44px,22%);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:2} /* only the knob starts a drag; the rest of the dial lets the page scroll */
 #clTh .dial[aria-disabled="true"] .khit{display:none}
 #clTh .dial:focus-visible{box-shadow:0 0 0 3px rgba(var(--oriel-accent),.8)}
@@ -74,7 +85,7 @@ const CSS = `
 #clRooms{grid-column:2;grid-row:2;padding:18px 20px}
 #clAlert{margin-top:10px;border-radius:16px;padding:8px 12px;display:flex;gap:10px;align-items:center;background:rgb(var(--oriel-bad-bg));color:rgb(var(--oriel-bad-ink));cursor:pointer;flex:none;min-height:44px}
 #clAlert .ic{width:20px;height:20px} #clAlert b{display:block;font-weight:500;font-size:13px} #clAlert small{display:block;font-size:12px}
-#clRl{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:8px;overflow:hidden}
+#clRl{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:8px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
 #clRl .rr{display:grid;grid-template-columns:minmax(0,1fr) auto 58px 16px;gap:6px;align-items:center;font-size:14px;min-height:46px;border-top:1px solid rgba(var(--oriel-ink),.12);flex:none}
 #clRl .rr .cnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #clRl .rr .tag{font-size:12px;font-weight:500;padding:1px 7px;border-radius:9px;margin-left:6px}
@@ -95,7 +106,7 @@ const HTML = () => `<div class="pgc" id="clWrap"><div id="clGrid">
     <div id="clFoot"><span class="soft" id="clNext"></span></div></section>
   <section id="clRooms" class="card glass"><div class="hd"><h3>${esc(S.rooms)}</h3><span class="pill" id="clAvg"></span></div>
     <div id="clAlert" class="hide" role="button" tabindex="0">${icon('win')}<div><b></b><small></small></div></div>
-    <div id="clRl"></div></section>
+    <div id="clRl" tabindex="0" role="region" aria-label="${esc(S.rooms)}"></div></section>
 </div></div>`;
 
 const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
@@ -107,18 +118,13 @@ const ClimateExt = {
     const pg = document.createElement('div'); pg.id = 'pgClimate'; pg.innerHTML = HTML();
     const $ = (id) => pg.querySelector('#' + id), c = this._c.climate;
     const cl = this._cl = { pg, $, fc: { daily: { t: 0 }, hourly: { t: 0 } }, hist: { t: 0 }, rh: { t: 0 }, sig: {}, drag: null };
-    const all = (c.thermostats || []).filter((x) => x && isEnt(x.entity));
-    cl.th = all.slice(0, MAX_DIALS); cl.thAll = all.length;
+    cl.th = (c.thermostats || []).filter((x) => x && isEnt(x.entity));
     cl.range = dialRange(c.dial_min, c.dial_max);
     cl.wx = isEnt(c.weather) ? c.weather : '';
-    // rooms: the page's own list, else the temperature sensors of the Home house plan
-    const own = (c.rooms || []).filter((r) => r && isEnt(r.temperature));
-    const house = []; ((this._c.home.house || {}).floors || []).forEach((f) => (f.rooms || []).forEach((r) => { if (r && isEnt(r.temperature)) house.push(r); }));
-    cl.rooms = (own.length ? own : house).map((r) => ({ name: r.name || this.name(r.temperature), entity: r.temperature, hum: isEnt(r.humidity) ? r.humidity : '' }));
+    cl.rooms = [];
     $('clWx').classList.toggle('hide', !cl.wx); $('clTh').classList.toggle('hide', !cl.th.length); $('clRooms').classList.toggle('hide', !cl.rooms.length);
     const g = $('clGrid'); g.classList.toggle('nowx', !cl.wx); g.classList.toggle('noth', !cl.th.length); g.classList.toggle('norooms', !cl.rooms.length);
     if (cl.wx) this.tap($('clNow'), () => this.moreInfo(cl.wx));
-    if (cl.thAll > MAX_DIALS) $('clMore').textContent = t('showing_x_of_y', { n: MAX_DIALS, m: cl.thAll });
     // one dial card per thermostat
     const box = $('clDials'); box.className = cl.th.length <= 1 ? 'n1' : cl.th.length === 2 ? 'n2' : 'n4'; cl.dials = [];
     cl.th.forEach((x) => {
@@ -139,6 +145,7 @@ const ClimateExt = {
       box.appendChild(d);
       cl.dials.push({ x, name: nm, d, dial, bm, bp, mid: d.querySelector('.mid'), kh: d.querySelector('.khit'), art: d.querySelector('.cart'), sp: d.querySelector('.sp2') });
     });
+    if (cl.th.length > 1) this._clNavigation(cl, box);
     // boost: this page's own config, else the Home room panel's
     const B = this._boostCfg(c.boost); this._clBoost = null;
     if (cl.th.length && [B.start, B.timer, B.switch].some(isEnt)) {
@@ -149,7 +156,62 @@ const ClimateExt = {
     this.tap(al, openFirst); al.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFirst(); } });
     return pg;
   },
-  _clStop() { if (this._cl) this._cl.drag = null; this._cl = null; this._clBoost = null; },
+  _clStop() {
+    this._cl?.observer?.disconnect();
+    if (this._cl) this._cl.drag = null;
+    this._cl = null; this._clBoost = null;
+  },
+
+  _clNavigation(cl, box) {
+    const nav = document.createElement('div');
+    nav.id = 'clNav';
+    nav.classList.toggle('many', cl.th.length > 4);
+    box.classList.toggle('many', cl.th.length > 4);
+    nav.innerHTML = `<button type="button" class="sb" aria-controls="clDials" aria-label="${esc(S.thermostats_prev)}">‹</button>
+      <span id="clRange" aria-live="polite"></span>
+      <button type="button" class="sb" aria-controls="clDials" aria-label="${esc(S.thermostats_next)}">›</button>`;
+    cl.$('clTh').querySelector('.hd').appendChild(nav);
+    const [prev, next] = nav.querySelectorAll('button'), range = nav.querySelector('span');
+    const stride = () => box.firstElementChild.offsetWidth + parseFloat(getComputedStyle(box).columnGap);
+    const position = () => {
+      if (!box.clientWidth || !nav.offsetWidth) return;
+      const column = Math.round(box.scrollLeft / stride());
+      const first = (this._phone ? column : 2 * column) + 1;
+      const last = Math.min(cl.th.length, first + (this._phone ? 0 : 3));
+      const label = (first === last ? first : first + '–' + last) + ' / ' + cl.th.length;
+      if (range.textContent !== label) range.textContent = label;
+      prev.disabled = box.scrollLeft <= 1;
+      next.disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
+    };
+    const go = direction => {
+      const by = stride() * (this._phone ? 1 : 2);
+      box.scrollBy({ left: direction * by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
+    prev.onclick = () => go(-1); next.onclick = () => go(1);
+    box.addEventListener('scroll', position, { passive: true });
+    cl.observer = new ResizeObserver(position);
+    cl.observer.observe(box);
+    // Touch and trackpad use native scrolling. Mouse drags must never take over the knob.
+    let drag;
+    box.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || box.scrollWidth <= box.clientWidth || e.target.closest('button,.khit')) return;
+      drag = { start: e.clientX, left: box.scrollLeft };
+      box.setPointerCapture(e.pointerId);
+      box.classList.add('dragging');
+      e.preventDefault();
+    });
+    box.addEventListener('pointermove', e => {
+      if (drag && box.hasPointerCapture(e.pointerId)) {
+        const scale = box.getBoundingClientRect().width / box.clientWidth;
+        box.scrollLeft = drag.left + (drag.start - e.clientX) / scale;
+      }
+    });
+    box.addEventListener('lostpointercapture', e => {
+      if (e.target !== box || !drag) return;
+      drag = null; box.classList.remove('dragging');
+      box.scrollLeft = Math.round(box.scrollLeft / stride()) * stride();
+    });
+  },
   _clPal() { return this._dark ? CLIMATE.dark : CLIMATE.light; },
 
   /* ---------- dials ---------- */
@@ -344,16 +406,20 @@ const ClimateExt = {
   async _clFetchRoomHistory() {
     const cl = this._cl; if (!cl || cl.rh.busy || !this._h || !cl.rooms.length) return;
     cl.rh.busy = true;
-    const now = Date.now() / 1000, ids = cl.rooms.map((r) => r.entity);
+    const now = Date.now() / 1000;
+    const ids = [...new Set(cl.rooms.map(r => r.entity).filter(isEnt))];
+    const request = cl.rh, attributes = ids.some(id => id.startsWith('climate.'));
+    if (!ids.length) { request.t = Date.now(); request.busy = false; return; }
     try {
-      const r = await this._h.callWS({ type: 'history/history_during_period', start_time: new Date((now - 2 * 3600) * 1000).toISOString(), end_time: new Date(now * 1000).toISOString(), entity_ids: ids, include_start_time_state: true, significant_changes_only: false, minimal_response: true, no_attributes: true });
+      const r = await this._h.callWS({ type: 'history/history_during_period', start_time: new Date((now - 2 * 3600) * 1000).toISOString(), end_time: new Date(now * 1000).toISOString(), entity_ids: ids, include_start_time_state: true, significant_changes_only: false, minimal_response: !attributes, no_attributes: !attributes });
+      if (cl.rh !== request) return;
       cl.rh.trend = {};
       ids.forEach((id) => {
-        const pts = ((r && r[id]) || []).map((e) => { const s = e.s !== undefined ? e.s : e.state, tt = e.lu !== undefined ? e.lu : Date.parse(e.last_updated || e.last_changed) / 1000; return { t: tt, v: bad(s) ? null : num(s) }; }).filter((p) => Number.isFinite(p.t)).sort((a, b) => a.t - b.t);
+        const pts = id.startsWith('climate.') ? tempRows(r?.[id] || []) : ((r && r[id]) || []).map((e) => { const s = e.s !== undefined ? e.s : e.state, tt = e.lu !== undefined ? e.lu : Date.parse(e.last_updated || e.last_changed) / 1000; return { t: tt, v: bad(s) ? null : num(s) }; }).filter((p) => Number.isFinite(p.t)).sort((a, b) => a.t - b.t);
         cl.rh.trend[id] = trendOf(pts, now);
       });
       cl.rh.t = Date.now();
-    } catch (e) { cl.rh.trend = {}; cl.rh.t = Date.now() - HISTORY_MS + RETRY_MS; }
+    } catch (e) { if (cl.rh !== request) return; cl.rh.trend = {}; cl.rh.t = Date.now() - HISTORY_MS + RETRY_MS; }
     cl.rh.busy = false;
     if (this._cl === cl) this._clRenderRooms();
   },
@@ -363,7 +429,7 @@ const ClimateExt = {
     const cl = this._cl; if (!cl || !cl.rooms.length) return;
     const pal = this._clPal(), trend = cl.rh.trend || {};
     const rows = cl.rooms.map((r) => {
-      const s = this.st(r.entity), v = s && !bad(s.state) ? num(s.state) : null, hs = r.hum ? this.st(r.hum) : null, h = hs && !bad(hs.state) ? num(hs.state) : null;
+      const v = r.entity ? actualTemperature(this.st(r.entity), r.entity) : null, hs = r.hum ? this.st(r.hum) : null, h = hs && !bad(hs.state) ? num(hs.state) : null;
       return { r, v, h, tr: trend[r.entity] || null };
     });
     // the window alert: an open window while any thermostat heats
@@ -377,24 +443,25 @@ const ClimateExt = {
         e.querySelector('small').textContent = al.count === 1 && al.first.mins != null ? t('open_mins_heating', { m: al.first.mins }) : S.heating_on;
       }
     }
-    const ex = extremes(rows.map((x) => ({ id: x.r.entity, v: x.v }))), avg = average(rows.map((x) => ({ v: x.v })));
-    const sig = JSON.stringify([rows.map((x) => [x.r.entity, x.v, x.h, x.tr]), ex && [ex.cold.id, ex.warm.id], !!this._dark]); if (cl.sig.rooms === sig) return; cl.sig.rooms = sig;
+    const ex = extremes(rows.map((x) => ({ id: x.r, v: x.v }))), avg = average(rows.map((x) => ({ v: x.v })));
+    const sig = JSON.stringify([rows.map((x) => [x.r.name, x.r.entity, x.r.hum, x.v, x.h, x.tr]), ex && [ex.cold.id, ex.warm.id], !!this._dark]); if (cl.sig.rooms === sig) return; cl.sig.rooms = sig;
     const p = cl.$('clAvg'); p.textContent = avg != null ? t('avg_x', { t: deg1(avg) }) : ''; p.classList.toggle('hide', avg == null);
-    const box = cl.$('clRl'); box.innerHTML = '';
+    const box = cl.$('clRl'), previous = box.scrollTop; box.innerHTML = '';
     rows.forEach(({ r, v, h, tr }) => {
-      const div = document.createElement('div'); div.className = 'rr tap';
+      const div = document.createElement('div'); div.className = r.entity || r.hum ? 'rr tap' : 'rr';
       div.innerHTML = '<span class="cnm"></span><span class="hm soft"></span><b></b><i aria-hidden="true"></i>';
-      const nm = div.querySelector('.cnm'); nm.textContent = r.name;
-      const tag = ex && ex.cold.id === r.entity ? ['coldest', pal.coldTag, pal.coldInk] : ex && ex.warm.id === r.entity ? ['warmest', pal.heatTag, pal.heatInk] : null;
+      const nm = div.querySelector('.cnm'); nm.textContent = roomLabel(r.name); nm.title = nm.textContent;
+      const tag = ex && ex.cold.id === r ? ['coldest', pal.coldTag, pal.coldInk] : ex && ex.warm.id === r ? ['warmest', pal.heatTag, pal.heatInk] : null;
       if (tag) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = S[tag[0]]; s.style.background = tag[1]; s.style.color = tag[2]; nm.appendChild(s); }
       const hm = div.querySelector('.hm'); if (h != null) hm.innerHTML = icon('drop') + esc(Math.round(h) + '%');
       div.querySelector('b').textContent = v != null ? deg1(v) + '°' : '–';
       const ar = div.querySelector('i'); ar.textContent = tr === 'up' ? '↑' : tr === 'down' ? '↓' : tr === 'flat' ? '→' : '';
       ar.style.color = tr === 'up' ? pal.heatInk : tr === 'down' ? pal.coldInk : 'rgba(var(--oriel-ink),var(--oriel-soft,.62))';
-      div.setAttribute('aria-label', [r.name, v != null ? deg1(v) + '°' : '–', h != null ? t('humidity_x', { h: Math.round(h) }) : '', tr ? S['trend_' + tr] : '', tag ? S[tag[0]] : ''].filter(Boolean).join(', '));
-      this.tap(div, () => this.moreInfo(r.entity));
+      div.setAttribute('aria-label', [roomLabel(r.name), v != null ? deg1(v) + '°' : '–', h != null ? t('humidity_x', { h: Math.round(h) }) : '', tr ? S['trend_' + tr] : '', tag ? S[tag[0]] : ''].filter(Boolean).join(', '));
+      if (r.entity || r.hum) this.tap(div, () => this.moreInfo(r.entity || r.hum));
       box.appendChild(div);
     });
+    box.scrollTop = previous;
   },
 
   _updateClimate() {
@@ -407,6 +474,14 @@ const ClimateExt = {
       this._clRenderWeather();
     }
     if (cl.th.length) { this._renderThermo(); if (now - cl.hist.t > HISTORY_MS) this._clFetchHistory(); }
+    // Area registries may arrive after page creation. Rebind only when sources change.
+    const rooms = climateRooms(this._c, this._roomState, this._h.states, id => this.name(id));
+    const key = JSON.stringify(rooms);
+    if (key !== cl.sig.sources) {
+      cl.sig.sources = key; cl.rooms = rooms; cl.rh = { t: 0 };
+      cl.$('clRooms').classList.toggle('hide', !rooms.length);
+      cl.$('clGrid').classList.toggle('norooms', !rooms.length);
+    }
     if (cl.rooms.length && now - cl.rh.t > HISTORY_MS) this._clFetchRoomHistory();
     this._clRenderRooms(); this._renderBoost();
     if (cl.hist.data || cl.hist.err) this._clRenderHistory();

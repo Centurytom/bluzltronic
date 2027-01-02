@@ -10,13 +10,13 @@ Der [Marketplace oder HACS](raeume.md#installation) installiert die automatische
 
 ### Manuelle Installation
 
-Lade für Version 0.29.1 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
+Lade für Version 0.30.0 **eine** JavaScript-Datei aus dem Ordner [dist](../dist) herunter. Die [Release-Seite](https://github.com/Centurytom/bluzltronic/releases) listet die separat veröffentlichten Versionen. Alle drei Varianten enthalten dieselben Funktionen, Schriften und Illustrationen.
 
 | Gewünschte Sprache | Datei | Ressource in Home Assistant |
 | --- | --- | --- |
-| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.29.1` |
-| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.29.1` |
-| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.29.1` |
+| Immer Deutsch | [oriel-de.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-de.js) | `/local/oriel-rooms/oriel-de.js?v=0.30.0` |
+| Immer Englisch | [oriel-en.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel-en.js) | `/local/oriel-rooms/oriel-en.js?v=0.30.0` |
+| Automatisch | [oriel.js](https://raw.githubusercontent.com/Centurytom/bluzltronic/main/dist/oriel.js) | `/local/oriel-rooms/oriel.js?v=0.30.0` |
 
 1. Sichere bei einer bestehenden Installation die bisherige Datei und die Kartenkonfiguration. Kopiere die gewählte Datei nach `/config/www/oriel-rooms/`. Lege den Ordner bei Bedarf an.
 2. Öffne in Home Assistant **Einstellungen → Dashboards → ⋮ → Ressourcen**. Falls der Menüpunkt fehlt, aktiviere im Profil den erweiterten Modus.
@@ -28,7 +28,7 @@ Lade für Version 0.29.1 **eine** JavaScript-Datei aus dem Ordner [dist](../dist
 type: custom:oriel-shell
 ```
 
-Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.29.1&lang=de` oder `&lang=en` festlegen.
+Die Automatik prüft beim Laden die verfügbare Home-Assistant-Sprache und danach die Sprache des HTML-Dokuments. Deutsch, darunter `de-AT` und `de-CH`, aktiviert die deutsche Oberfläche. Bei anderen oder fehlenden Angaben wird Englisch verwendet. Nach einer Änderung der Profilsprache lade die Seite neu. Die automatische Datei lässt sich auch über `/local/oriel-rooms/oriel.js?v=0.30.0&lang=de` oder `&lang=en` festlegen.
 
 ![Energieansicht auf dem Tablet mit Beispieldaten](screenshots/energie-de.jpg)
 
@@ -81,12 +81,28 @@ Unter **Heizung → Anlage → Heizkreissymbol** kannst du statt einer der beide
 | Energie | Alle fünf Werte sind optional. Ohne Zuordnungen entfällt die Energieleiste. Hinterlege PV-Leistung, Netzbezug, Einspeisung, Speicher und Verbraucher. Prüfe, welche Flussrichtung bei deinem Sensor positiv ist. |
 | [EV · Elektroauto](ev.md) | Verknüpfe den Ladepunkt mit EVCC oder frei wählbaren Home-Assistant-Entitäten. Die Steuerung ist standardmäßig aus. |
 | [Heizung](#heizung) | Wähle den Wärmeerzeuger, das Heizkreissymbol und die Ausstattung. Ordne Betriebszustände, Temperaturen und Energiewerte zu. |
-| Klima | Wähle Wetter, Thermostate und Raumsensoren für Vorhersagen, Sollwerte und Temperaturverlauf. |
+| [Klima](#klima-und-hausplan) | Wähle Wetter, Thermostate und Raumsensoren für Vorhersagen, Sollwerte und Temperaturverlauf. |
 | Haushalt | Füge Kalender, Müllabfuhr, Einkaufslisten und Aufgaben hinzu. |
 | Sicherheit | Trage Alarmanlage, Kameras, Tür- und Fensterkontakte, Anwesenheit und Batterien ein. |
 | Saugroboter | Hinterlege Roboter, Räume und verfügbare Einstellungen der Reinigungsstation. |
 | Nova | Aktiviere bei vorhandener Integration Sprachsteuerung, Hinweise und Erinnerungen. |
 | System | Überwache Verbindungen, Sicherungen, Aktualisierungen und eigene Messwerte. |
+
+## Klima und Hausplan
+
+**Thermostate** — Füge unter **Klima → Thermostate** die gewünschten Geräte hinzu. Die automatische Suche bietet auch die Geräte nach dem vierten Treffer an. Auf dem Tablet sind bis zu vier Regler gleichzeitig sichtbar, auf dem Smartphone jeweils einer. Wische auf der Kartenfläche nach links oder rechts, ziehe mit der Maus oder benutze die Pfeile. Der kleine Drehknopf und die Tasten − und + ändern den Sollwert.
+
+**Raumliste** — Die Einträge unter **Klima → Räume** ergänzen die Räume des Hausplans und der aktiven Raumübersicht. Mit einem eindeutigen, übereinstimmenden Raumnamen kannst du einen Messwert gezielt ersetzen. Auf dem Tablet scrollst du direkt in der Liste, auf dem Handy auf der Seite. Ein Strich bedeutet, dass gerade kein Messwert vorliegt. Solche Räume zählen beim Durchschnitt nicht mit.
+
+**Beispiel Wohnzimmer**
+
+1. Öffne im Karteneditor **Startseite → Hausplan → Etagen**, dann die passende Etage und unter **Räume** das Wohnzimmer.
+2. Wähle bei **Ist-Temperatur (Thermostat oder Sensor)** zum Beispiel `climate.wohnzimmer` oder einen eigenen Sensor wie `sensor.wohnzimmer_temperatur`.
+3. Prüfe, ob dem Raum ein Anwesenheitssensor zugeordnet ist und die Anzeige im Hausplan aktiviert ist. Speichere die Karte. Bei Aktivität und während der eingestellten Ruhezeit steht die Temperatur neben dem Raumnamen.
+
+Bei einem Thermostat verwendet die Karte `current_temperature`. Wenn 23 °C eingestellt sind und der Raum 20,8 °C warm ist, zeigt sie **20,8°**. Bei einer anderen Entität zählt der numerische Zustand in der gewünschten Temperatureinheit. Bei leerem Feld oder einem ausgefallenen Sensor sucht die Karte einen verfügbaren Messwert im selben Raum. Sind gleichnamige Räume auf mehreren Etagen vorhanden, wähle die Quelle je Raum ausdrücklich.
+
+**Sicherheit** — Die deutsche Anzeige für eine deaktivierte Alarmanlage lautet **Inaktiv**. Die Zustände und Schaltbefehle in Home Assistant bleiben unverändert.
 
 ## Heizung
 

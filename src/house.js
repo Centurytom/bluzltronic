@@ -4,7 +4,9 @@
    labels, and on each update only changes the presence glow, the panels, the battery levels and the inverter light. */
 import { addMethods } from './core.js';
 import { S, roomLabel } from './strings.js';
-import { el, paint, isEnt, bad } from './util.js';
+import { el, paint, isEnt } from './util.js';
+import { decimal } from './locale.js';
+import { temperatureReading } from './pages/rooms-data.js';
 import { ENERGY } from './theme/fixed.js';
 import { normalisePlan } from './house-geom.js';
 import { houseSvg } from './house-art.js';
@@ -47,7 +49,7 @@ addMethods({
       const room = plan.get(x.room.source);
       if (!room?.presence.length || x.room.pill === false) return null;
       const name = roomLabel(x.room.name || room.name);
-      return name && { name, key: room.key, ids: room.presence, temperature: x.room.temperature || room.temperature?.[0] };
+      return name && { name, key: room.key, ids: room.presence, sources: room.temperatureSources };
     });
     const signature = JSON.stringify(bindings);
     if (house.signature === signature) return;
@@ -70,7 +72,7 @@ addMethods({
       g0.setAttribute('visibility', 'hidden'); g0.setAttribute('aria-hidden', 'true');
       this.tap(g0, () => {
         if (this._rooms && this._roomState.rooms.some(room => room.key === r.key)) this._selectRoom(r.key);
-        else this.moreInfo(isEnt(r.temperature) ? r.temperature : r.ids.find(id => this.sv(id) === 'on') || r.ids[0]);
+        else this.moreInfo(obj.temperatureId || r.ids.find(id => this.sv(id) === 'on') || r.ids[0]);
       });
       this._layoutPill(obj, '');
       this._pills.push(obj);
@@ -90,8 +92,9 @@ addMethods({
     if (Hs && this._roomState) this._bindHousePills();
     const occupied = source => this._roomState?.plan.get(source)?.occupied === true;
     (this._pills || []).forEach((o) => {
-      const tt = this.st(o.r.temperature);
-      const sub = tt && !bad(tt.state) && Number.isFinite(parseFloat(tt.state)) ? parseFloat(tt.state).toFixed(0) + '°' : '';
+      const reading = temperatureReading(o.r.sources, this._h.states);
+      o.temperatureId = reading?.id || o.r.sources[0];
+      const sub = reading ? decimal(Math.round(reading.value * 10) / 10) + '°' : '';
       const on = occupied(o.r.source);
       paint(o.dot, 'fill', on ? 'rgb(var(--oriel-accent-strong))' : 'rgb(var(--oriel-off-2))');
       if (on !== o.on) { o.on = on; o.g.setAttribute('visibility', on ? 'visible' : 'hidden'); if (on) o.g.removeAttribute('aria-hidden'); else o.g.setAttribute('aria-hidden', 'true'); o.g.tabIndex = on ? 0 : -1; }

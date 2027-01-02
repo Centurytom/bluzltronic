@@ -190,6 +190,16 @@ check('family auto-detect applies on Apply (bins get a colour and stay out of ca
   // by name: no device data
   const st = mkStates();
   const sug = detect('climate', { type: 'custom:oriel-shell' }, { states: st });
+  const many = {};
+  for (let i=0;i<13;i++) {
+    many['climate.r'+i] = {state:'heat',attributes:{friendly_name:'Radiator '+i}};
+    many['sensor.r'+i] = {state:'20',attributes:{friendly_name:'Room '+i,device_class:'temperature'}};
+  }
+  const matches = detect('climate',{type:'custom:oriel-shell'},{states:many});
+  for (const key of ['thermostats','rooms']) {
+    const n = matches.find(x=>x.path===key)?.items.length;
+    check('climate auto-detect: all 13 '+key,n===13,n);
+  }
   const tItems = (sug.find((x) => x.path === 'thermostats') || {}).items || [];
   const gf = tItems.find((i) => i.entity === 'climate.ground_floor') || {};
   check('climate auto-detect: next-change sensors matched to their thermostat by name', gf.next_time === 'sensor.ground_floor_next_time' && gf.next_temperature === 'sensor.ground_floor_next_temperature', gf);
